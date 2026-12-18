@@ -1,0 +1,81 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint & Format Check
+        run: npm run lint:check
+
+      - name: Build .xpi & Update Manifests
+        run: npm run build
+
+      - name: Run Unit Tests
+        run: npm test
+
+      - name: Publish Version Release (.xpi)
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          XPI=".scaffold/build/prism-notes.xpi"
+          if [[ ! -f "${XPI}" ]]; then
+            echo "Built XPI not found at ${XPI}" >&2
+            exit 1
+          fi
+          PRERELEASE_FLAG=""
+          if [[ "${TAG}" == *"-"* ]]; then
+            PRERELEASE_FLAG="--prerelease"
+          fi
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" "${XPI}" --clobber
+          else
+            gh release create "${TAG}" "${XPI}" \
+              --title "Prism Notes ${TAG}" \
+              --generate-notes \
+              ${PRERELEASE_FLAG}
+          fi
+
+      - name: Publish Update Manifest (update.json)
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          ASSETS=()
+          if [[ -f ".scaffold/build/update-beta.json" ]]; then
+            ASSETS+=(".scaffold/build/update-beta.json")
+          fi
+          if [[ "${TAG}" != *"-"* && -f ".scaffold/build/update.json" ]]; then
+            ASSETS+=(".scaffold/build/update.json")
+          fi
+          if [[ ${#ASSETS[@]} -eq 0 ]]; then
+            echo "No update manifest JSON generated" >&2
+            exit 1
+          fi
+          if gh release view "release" >/dev/null 2>&1; then
+            gh release upload "release" "${ASSETS[@]}" --clobber
+          else
+            gh release create "release" "${ASSETS[@]}" \
+              --title "Prism Notes Update Manifest" \
+              --notes "Automated Zotero update manifest (update.json / update-beta.json) for Prism Notes. Latest release: ${TAG}."
+          fi

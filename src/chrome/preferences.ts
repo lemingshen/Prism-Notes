@@ -1,0 +1,1084 @@
+import { isBuiltinTemplateModified } from "../shared/builtinTemplates";
+import {
+  ANNOTATION_TEMPLATE_PRESETS,
+  ANNOTATION_TEMPLATE_VARIABLES,
+  DEFAULT_ANNOTATION_TEMPLATE,
+  ZOTERO_ANNOTATION_COLORS,
+  extractHighlightColorFromPdfUri,
+  renderAnnotationTemplatePreview,
+} from "../shared/pdfAnnotations";
+import { createTemplateIconElement } from "../shared/templateIcons";
+import { hasAnyModifiedOrMissingBuiltin } from "../shared/templatePool";
+import {
+  DEFAULT_TYPOGRAPHY,
+  clampEditorFontSize,
+  clampEditorLineHeight,
+  clampEditorMaxWidth,
+  isTypographyFontPresetId,
+  resolveEditorFontFamilyCss,
+  sanitizeFontFamilyPreference,
+} from "../shared/typography";
+import type { NoteTemplate, TemplatePool } from "../shared/types";
+import { getString } from "../utils/locale";
+import { getPref, setPref } from "../utils/prefs";
+import {
+  applyTemplateToActiveOrNewNote,
+  getActiveContextItemMetadata,
+} from "./EmbeddedNoteHost";
+import { openTemplateGalleryWindow } from "./templateGalleryWindow";
+import {
+  deleteTemplate,
+  duplicateTemplate,
+  getTemplatePool,
+  moveTemplateRelative,
+  onTemplatePoolChange,
+  restoreAllBuiltinTemplates,
+  restoreBuiltinTemplate,
+  setDefaultNewNoteTemplateId,
+} from "./templateStore";
+import {
+  getTemplateSyncStatus,
+  onTemplateSyncStatusChange,
+  setTemplateSyncEnabled,
+  syncTemplatePoolNow,
+  type TemplateSyncStatus,
+} from "./templateSync";
+
+const XHTML_NS = "http://www.w3.org/1999/xhtml";
+const cleanupByWindow = new WeakMap<Window, () => void>();
+let registeredPaneId: string | null = null;
+
+interface XulMenulistElement extends HTMLElement {
+  value: string;
+  selectedItem?: Element | null;
+  menupopup?: Element | null;
+}
+
+function createHtmlEl<K extends keyof HTMLElementTagNameMap>(
+  doc: Document,
+  tag: K,
+): HTMLElementTagNameMap[K] {
+  return doc.createElementNS(XHTML_NS, tag) as HTMLElementTagNameMap[K];
+}
+
+function createTemplateSvgIcon(doc: Document, templateId: string): Element {
+  return createTemplateIconElement(doc, templateId, 14);
+}
+
+function confirmChromeAction(
+  win: Window,
+  title: string,
+  message: string,
+): boolean {
+  try {
+    if (typeof Services?.prompt?.confirm === "function") {
+      return Services.prompt.confirm(
+        win as unknown as mozIDOMWindowProxy,
+        title,
+        message,
+      );
+    }
+  } catch {
+    // Fall back to window.confirm below
+  }
+  return typeof win.confirm === "function" ? win.confirm(message) : true;
+}
+
+function openManagerWindow(
+  win: Window,
+  options: {
+    selectedTemplateId?: string;
+    initialAction?: "create" | "edit";
+  } = {},
+): void {
+  const mainWin =
+    (Zotero.getMainWindow?.() as Window | null | undefined) ?? win;
+  openTemplateGalleryWindow({
+    parentWindow: mainWin,
+    mode: "insert",
+    selectedTemplateId: options.selectedTemplateId,
+    initialAction: options.initialAction,
+    contextItem: getActiveContextItemMetadata(),
+    onUseTemplate: async (tpl) => {
+      await applyTemplateToActiveOrNewNote(tpl);
+    },
+  });
+}
+
+export function registerPreferencePane(): void {
+  const result = Zotero.PreferencePanes.register({
+    pluginID: addon.data.config.addonID,
+    src: `${rootURI}content/preferences.xhtml`,
+    label: getString("prefs-title"),
+    image: `chrome://${addon.data.config.addonRef}/content/icons/favicon.png`,
+    stylesheets: [`${rootURI}content/preferences.css`],
+  });
+  void Promise.resolve(result)
+    .then((paneId) => {
+      if (typeof paneId === "string" && paneId) {
+        if (!addon.data.alive) {
+          Zotero.PreferencePanes.unregister?.(paneId);
+          return;
+        }
+        registeredPaneId = paneId;
+      }
+    })
+    .catch((err) => {
+      ztoolkit.log("Failed to register Prism Notes preference pane", err);
+    });
+}
+
+/**
+ * Unregisters the Prism Notes preferences pane and detaches any active
+ * listeners on an open Zotero Preferences window during plugin shutdown (REQ-25 AC1).
+ */
+export function unregisterPreferencePane(): void {
+  const openPrefsWin = addon.data.prefsWindow;
+  if (openPrefsWin) {
+    try {
+      cleanupByWindow.get(openPrefsWin)?.();
+    } catch {
+      // Ignore cleanup errors on closing preferences window
+    }
+    cleanupByWindow.delete(openPrefsWin);
+    addon.data.prefsWindow = undefined;
+  }
+
+  if (
+    registeredPaneId &&
+    typeof Zotero.PreferencePanes?.unregister === "function"
+  ) {
+    try {
+      Zotero.PreferencePanes.unregister(registeredPaneId);
+    } catch {
+      // Ignore if Zotero already auto-unregistered the pane
+    }
+  }
+  registeredPaneId = null;
+}
+
+export function registerPrefsScripts(win: Window): void {
+  addon.data.prefsWindow = win;
+  cleanupByWindow.get(win)?.();
+  cleanupByWindow.delete(win);
+  const doc = win.document;
+  const ref = addon.data.config.addonRef;
+  const prefL10n = (key: string): string => `${ref}-${key}`;
+
+  const defaultSelect = doc.getElementById(
+    `zotero-prefpane-${ref}-defaultNewNoteTemplateId`,
+  ) as XulMenulistElement | null;
+  const countBadge = doc.getElementById(`zotero-prefpane-${ref}-templateCount`);
+  const newTemplateBtn = doc.getElementById(
+    `zotero-prefpane-${ref}-newTemplate`,
+  ) as HTMLButtonElement | null;
+  const openGalleryBtn = doc.getElementById(
+    `zotero-prefpane-${ref}-openTemplateGallery`,
+  ) as HTMLButtonElement | null;
+  const restoreAllBtn = doc.getElementById(
+    `zotero-prefpane-${ref}-restoreAllBuiltins`,
+  ) as HTMLButtonElement | null;
+  const syncCheckbox = doc.getElementById(
+    `zotero-prefpane-${ref}-syncTemplatesViaZotero`,
+  ) as (HTMLElement & { checked?: boolean }) | null;
+  const syncStatusCard = doc.getElementById(
+    `zotero-prefpane-${ref}-syncStatusCard`,
+  );
+  const syncStatusText = doc.getElementById(
+    `zotero-prefpane-${ref}-syncStatusText`,
+  );
+  const syncNowBtn = doc.getElementById(
+    `zotero-prefpane-${ref}-syncTemplatesNow`,
+  ) as HTMLButtonElement | null;
+  const listContainer = doc.getElementById(
+    `zotero-prefpane-${ref}-templateList`,
+  );
+  const fontFamilyPresetSelect = doc.getElementById(
+    `zotero-prefpane-${ref}-editorFontFamilyPreset`,
+  ) as XulMenulistElement | null;
+  const customFontRow = doc.getElementById(
+    `zotero-prefpane-${ref}-editorFontFamilyCustomRow`,
+  ) as HTMLElement | null;
+  const customFontInput = doc.getElementById(
+    `zotero-prefpane-${ref}-editorFontFamilyCustom`,
+  ) as HTMLInputElement | null;
+  const fontSizeInput = doc.getElementById(
+    `zotero-prefpane-${ref}-editorFontSize`,
+  ) as HTMLInputElement | null;
+  const lineHeightInput = doc.getElementById(
+    `zotero-prefpane-${ref}-editorLineHeight`,
+  ) as HTMLInputElement | null;
+  const maxWidthInput = doc.getElementById(
+    `zotero-prefpane-${ref}-editorMaxWidth`,
+  ) as HTMLInputElement | null;
+  const typoMetricsEl = doc.getElementById(
+    `zotero-prefpane-${ref}-typoMetrics`,
+  );
+  const typoSampleEl = doc.getElementById(
+    `zotero-prefpane-${ref}-typoSample`,
+  ) as HTMLElement | null;
+  const resetTypoBtn = doc.getElementById(
+    `zotero-prefpane-${ref}-resetTypography`,
+  ) as HTMLButtonElement | null;
+  const preserveHighlightCheckbox = doc.getElementById(
+    `zotero-prefpane-${ref}-preserveHighlightColor`,
+  ) as (HTMLElement & { checked?: boolean }) | null;
+  const annotationTemplateTextarea = doc.getElementById(
+    `zotero-prefpane-${ref}-annotationTemplate`,
+  ) as HTMLTextAreaElement | null;
+  const annotationPresetBar = doc.getElementById(
+    `zotero-prefpane-${ref}-annotationPresetBar`,
+  );
+  const resetAnnotationTemplateBtn = doc.getElementById(
+    `zotero-prefpane-${ref}-resetAnnotationTemplate`,
+  ) as HTMLButtonElement | null;
+  const annotationVarChips = doc.getElementById(
+    `zotero-prefpane-${ref}-annotationVarChips`,
+  );
+  const annotationColorSwatches = doc.getElementById(
+    `zotero-prefpane-${ref}-annotationColorSwatches`,
+  );
+  const annotationRenderedPreview = doc.getElementById(
+    `zotero-prefpane-${ref}-annotationRenderedPreview`,
+  );
+  const annotationMarkdownPreview = doc.getElementById(
+    `zotero-prefpane-${ref}-annotationMarkdownPreview`,
+  );
+
+  if (
+    !listContainer &&
+    !defaultSelect &&
+    !restoreAllBtn &&
+    !fontFamilyPresetSelect &&
+    !annotationTemplateTextarea
+  ) {
+    return;
+  }
+
+  const populateDefaultSelector = (pool: TemplatePool): void => {
+    if (!defaultSelect) {
+      return;
+    }
+    const popup =
+      defaultSelect.menupopup ?? defaultSelect.querySelector("menupopup");
+    if (!popup) {
+      return;
+    }
+    popup.textContent = "";
+    const createXul = (
+      doc as unknown as { createXULElement?: (tag: string) => Element }
+    ).createXULElement;
+    let selectedMenuItem: Element | null = null;
+    for (const tpl of pool.templates) {
+      const item =
+        typeof createXul === "function"
+          ? createXul.call(doc, "menuitem")
+          : doc.createElement("menuitem");
+      item.setAttribute("value", tpl.id);
+      item.setAttribute("label", tpl.name);
+      if (tpl.id === pool.defaultNewNoteTemplateId) {
+        item.setAttribute("selected", "true");
+        selectedMenuItem = item;
+      }
+      popup.appendChild(item);
+    }
+    defaultSelect.value = pool.defaultNewNoteTemplateId;
+    defaultSelect.setAttribute("value", pool.defaultNewNoteTemplateId);
+    if (selectedMenuItem && "selectedItem" in defaultSelect) {
+      try {
+        defaultSelect.selectedItem = selectedMenuItem;
+      } catch {
+        // Ignore if XUL custom element has not upgraded selectedItem yet
+      }
+    }
+  };
+
+  const renderTemplateCard = (
+    tpl: NoteTemplate,
+    idx: number,
+    pool: TemplatePool,
+  ): HTMLElement => {
+    const isDefault = tpl.id === pool.defaultNewNoteTemplateId;
+    const total = pool.templates.length;
+    const prevTpl = idx > 0 ? pool.templates[idx - 1] : null;
+    const nextTpl = idx < total - 1 ? pool.templates[idx + 1] : null;
+
+    const card = createHtmlEl(doc, "div");
+    card.className = "prism-pref-template-card";
+    card.dataset.templateId = tpl.id;
+
+    const row = createHtmlEl(doc, "div");
+    row.className = "prism-pref-template-row";
+
+    const lead = createHtmlEl(doc, "div");
+    lead.className = "prism-pref-template-lead";
+
+    const iconWrap = createHtmlEl(doc, "span");
+    iconWrap.className = "prism-pref-template-icon";
+    iconWrap.appendChild(createTemplateSvgIcon(doc, tpl.id));
+    lead.appendChild(iconWrap);
+
+    const info = createHtmlEl(doc, "div");
+    info.className = "prism-pref-template-info";
+
+    const titleLine = createHtmlEl(doc, "div");
+    titleLine.className = "prism-pref-template-title-line";
+
+    const nameEl = createHtmlEl(doc, "span");
+    nameEl.className = "prism-pref-template-name";
+    nameEl.textContent = tpl.name;
+    titleLine.appendChild(nameEl);
+
+    if (tpl.category) {
+      const catPill = createHtmlEl(doc, "span");
+      catPill.className = "prism-pref-template-pill";
+      catPill.textContent = tpl.category;
+      titleLine.appendChild(catPill);
+    }
+
+    const modified = tpl.isBuiltin && isBuiltinTemplateModified(tpl);
+    const originPill = createHtmlEl(doc, "span");
+    if (tpl.isBuiltin) {
+      originPill.className = modified
+        ? "prism-pref-template-pill is-modified"
+        : "prism-pref-template-pill is-builtin";
+      originPill.setAttribute(
+        "data-l10n-id",
+        prefL10n(
+          modified
+            ? "pref-template-badge-customized"
+            : "pref-template-badge-builtin",
+        ),
+      );
+      originPill.textContent = modified ? "Customized" : "Built-in";
+    } else {
+      originPill.className = "prism-pref-template-pill";
+      originPill.setAttribute(
+        "data-l10n-id",
+        prefL10n("pref-template-badge-custom"),
+      );
+      originPill.textContent = "Custom";
+    }
+    titleLine.appendChild(originPill);
+
+    if (isDefault) {
+      const defaultPill = createHtmlEl(doc, "span");
+      defaultPill.className = "prism-pref-template-pill is-default";
+      defaultPill.setAttribute(
+        "data-l10n-id",
+        prefL10n("pref-template-badge-default"),
+      );
+      defaultPill.textContent = "Default";
+      titleLine.appendChild(defaultPill);
+    }
+
+    info.appendChild(titleLine);
+
+    if (tpl.description) {
+      const descEl = createHtmlEl(doc, "div");
+      descEl.className = "prism-pref-template-desc";
+      descEl.textContent = tpl.description;
+      info.appendChild(descEl);
+    }
+
+    lead.appendChild(info);
+
+    const actions = createHtmlEl(doc, "div");
+    actions.className = "prism-pref-template-actions";
+
+    const editBtn = createHtmlEl(doc, "button");
+    editBtn.type = "button";
+    editBtn.className = "prism-pref-btn";
+    editBtn.setAttribute("data-l10n-id", prefL10n("pref-template-edit-studio"));
+    editBtn.textContent = "Edit";
+    editBtn.addEventListener("click", () => {
+      openManagerWindow(win, {
+        selectedTemplateId: tpl.id,
+        initialAction: "edit",
+      });
+    });
+    actions.appendChild(editBtn);
+
+    const dupBtn = createHtmlEl(doc, "button");
+    dupBtn.type = "button";
+    dupBtn.className = "prism-pref-btn";
+    dupBtn.setAttribute("data-l10n-id", prefL10n("pref-template-duplicate"));
+    dupBtn.textContent = "Duplicate";
+    dupBtn.addEventListener("click", () => {
+      duplicateTemplate(tpl.id);
+    });
+    actions.appendChild(dupBtn);
+
+    const upBtn = createHtmlEl(doc, "button");
+    upBtn.type = "button";
+    upBtn.className = "prism-pref-btn prism-pref-btn-icon";
+    upBtn.textContent = "↑";
+    upBtn.title = "Move Up";
+    upBtn.disabled = !prevTpl;
+    upBtn.addEventListener("click", () => {
+      if (prevTpl) {
+        moveTemplateRelative(tpl.id, prevTpl.id, "before");
+      }
+    });
+    actions.appendChild(upBtn);
+
+    const downBtn = createHtmlEl(doc, "button");
+    downBtn.type = "button";
+    downBtn.className = "prism-pref-btn prism-pref-btn-icon";
+    downBtn.textContent = "↓";
+    downBtn.title = "Move Down";
+    downBtn.disabled = !nextTpl;
+    downBtn.addEventListener("click", () => {
+      if (nextTpl) {
+        moveTemplateRelative(tpl.id, nextTpl.id, "after");
+      }
+    });
+    actions.appendChild(downBtn);
+
+    if (tpl.isBuiltin && modified) {
+      const restoreBtn = createHtmlEl(doc, "button");
+      restoreBtn.type = "button";
+      restoreBtn.className = "prism-pref-btn";
+      restoreBtn.setAttribute(
+        "data-l10n-id",
+        prefL10n("pref-template-restore-default"),
+      );
+      restoreBtn.textContent = "Restore Default";
+      restoreBtn.addEventListener("click", () => {
+        restoreBuiltinTemplate(tpl.id);
+      });
+      actions.appendChild(restoreBtn);
+    }
+
+    const deleteBtn = createHtmlEl(doc, "button");
+    deleteBtn.type = "button";
+    deleteBtn.className = "prism-pref-btn prism-pref-btn-danger";
+    deleteBtn.setAttribute("data-l10n-id", prefL10n("pref-template-delete"));
+    deleteBtn.textContent = "Delete";
+    deleteBtn.disabled = total <= 1;
+    deleteBtn.addEventListener("click", () => {
+      if (total <= 1) {
+        return;
+      }
+      const message = tpl.isBuiltin
+        ? `Remove built-in template "${tpl.name}" from your pool? You can restore it anytime via Restore All Built-in Defaults.`
+        : `Permanently delete custom template "${tpl.name}"? This action cannot be undone.`;
+      if (confirmChromeAction(win, "Delete Template", message)) {
+        deleteTemplate(tpl.id);
+      }
+    });
+    actions.appendChild(deleteBtn);
+
+    row.appendChild(lead);
+    row.appendChild(actions);
+    card.appendChild(row);
+    return card;
+  };
+
+  const renderPool = (pool: TemplatePool): void => {
+    populateDefaultSelector(pool);
+    if (countBadge) {
+      countBadge.textContent = String(pool.templates.length);
+    }
+    if (restoreAllBtn) {
+      restoreAllBtn.disabled = !hasAnyModifiedOrMissingBuiltin(pool);
+    }
+    if (listContainer) {
+      listContainer.textContent = "";
+      pool.templates.forEach((tpl, idx) => {
+        listContainer.appendChild(renderTemplateCard(tpl, idx, pool));
+      });
+      const docL10n = (
+        doc as unknown as {
+          l10n?: { translateFragment?: (el: Element) => Promise<void> };
+        }
+      ).l10n;
+      void docL10n?.translateFragment?.(listContainer);
+    }
+  };
+
+  const renderSyncStatus = (status: TemplateSyncStatus): void => {
+    if (syncStatusCard) {
+      syncStatusCard.setAttribute("data-state", status.state);
+    }
+    if (syncNowBtn) {
+      syncNowBtn.disabled = !status.enabled || status.state === "syncing";
+    }
+    if (!syncStatusText) {
+      return;
+    }
+    const countLabel = `${status.templateCount} ${status.templateCount === 1 ? "template" : "templates"}`;
+    if (!status.enabled || status.state === "disabled") {
+      syncStatusText.textContent = `Local only (${countLabel}) — enable to sync across devices via Zotero`;
+    } else if (status.state === "syncing") {
+      syncStatusText.textContent = "Syncing template pool with Zotero…";
+    } else if (status.state === "error") {
+      syncStatusText.textContent =
+        status.errorMessage || "Template sync error — click Sync Now to retry";
+    } else if (status.lastSyncedAt) {
+      let timeStr: string;
+      try {
+        timeStr = new Date(status.lastSyncedAt).toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        });
+      } catch {
+        timeStr = status.lastSyncedAt;
+      }
+      syncStatusText.textContent = `Synced via Zotero · ${countLabel} · ${timeStr}`;
+    } else {
+      syncStatusText.textContent = `Zotero Sync enabled · ${countLabel}`;
+    }
+  };
+
+  const renderTypographyPreview = (): void => {
+    const familyPref = sanitizeFontFamilyPreference(
+      getPref("editorFontFamily"),
+    );
+    const fontSize = clampEditorFontSize(
+      fontSizeInput?.value ?? getPref("editorFontSize"),
+    );
+    const lineHeight = clampEditorLineHeight(
+      lineHeightInput?.value ?? getPref("editorLineHeight"),
+    );
+    const maxWidth = clampEditorMaxWidth(
+      maxWidthInput?.value ?? getPref("editorMaxWidth"),
+    );
+    if (typoMetricsEl) {
+      typoMetricsEl.textContent = `${fontSize} px · ${lineHeight.toFixed(2).replace(/0$/, "")}× · ${maxWidth} px max`;
+    }
+    if (typoSampleEl) {
+      typoSampleEl.style.fontFamily = resolveEditorFontFamilyCss(familyPref);
+      typoSampleEl.style.fontSize = `${fontSize}px`;
+      typoSampleEl.style.lineHeight = String(lineHeight);
+    }
+    if (resetTypoBtn) {
+      const isDefault =
+        familyPref === DEFAULT_TYPOGRAPHY.editorFontFamily &&
+        fontSize === DEFAULT_TYPOGRAPHY.editorFontSize &&
+        Math.abs(lineHeight - DEFAULT_TYPOGRAPHY.editorLineHeight) < 0.005 &&
+        maxWidth === DEFAULT_TYPOGRAPHY.editorMaxWidth;
+      resetTypoBtn.disabled = isDefault;
+    }
+  };
+
+  const syncTypographyControlsFromPrefs = (): void => {
+    const familyPref = sanitizeFontFamilyPreference(
+      getPref("editorFontFamily"),
+    );
+    const isPreset = isTypographyFontPresetId(familyPref);
+    const selectVal = isPreset ? familyPref : "custom";
+    if (fontFamilyPresetSelect) {
+      fontFamilyPresetSelect.value = selectVal;
+      fontFamilyPresetSelect.setAttribute("value", selectVal);
+      const popup =
+        fontFamilyPresetSelect.menupopup ??
+        fontFamilyPresetSelect.querySelector("menupopup");
+      const matchedItem = popup?.querySelector(
+        `menuitem[value="${selectVal}"]`,
+      );
+      if (matchedItem && "selectedItem" in fontFamilyPresetSelect) {
+        try {
+          fontFamilyPresetSelect.selectedItem = matchedItem;
+        } catch {
+          // Ignore if XUL custom element has not upgraded selectedItem yet
+        }
+      }
+    }
+    if (customFontRow) {
+      customFontRow.hidden = isPreset;
+    }
+    if (customFontInput && !isPreset) {
+      customFontInput.value = familyPref;
+    }
+    if (lineHeightInput) {
+      lineHeightInput.value = String(
+        clampEditorLineHeight(getPref("editorLineHeight")),
+      );
+    }
+    if (fontSizeInput) {
+      fontSizeInput.value = String(
+        clampEditorFontSize(getPref("editorFontSize")),
+      );
+    }
+    if (maxWidthInput) {
+      maxWidthInput.value = String(
+        clampEditorMaxWidth(getPref("editorMaxWidth")),
+      );
+    }
+    renderTypographyPreview();
+  };
+
+  const handleFontPresetChange = (): void => {
+    const val = fontFamilyPresetSelect?.value ?? "system";
+    if (val === "custom") {
+      if (customFontRow) {
+        customFontRow.hidden = false;
+      }
+      const existingCustom = customFontInput?.value.trim() ?? "";
+      if (existingCustom) {
+        setPref(
+          "editorFontFamily",
+          sanitizeFontFamilyPreference(existingCustom),
+        );
+      }
+      customFontInput?.focus();
+    } else {
+      if (customFontRow) {
+        customFontRow.hidden = true;
+      }
+      setPref("editorFontFamily", sanitizeFontFamilyPreference(val));
+    }
+    renderTypographyPreview();
+  };
+
+  const handleCustomFontChange = (): void => {
+    const raw = customFontInput?.value ?? "";
+    const sanitized = sanitizeFontFamilyPreference(raw);
+    setPref("editorFontFamily", sanitized);
+    renderTypographyPreview();
+  };
+
+  const handleLineHeightInput = (): void => {
+    const raw = Number(lineHeightInput?.value);
+    if (Number.isFinite(raw) && raw >= 1.2 && raw <= 2.6) {
+      setPref("editorLineHeight", String(clampEditorLineHeight(raw)));
+    }
+    renderTypographyPreview();
+  };
+
+  const handleLineHeightBlur = (): void => {
+    const clamped = clampEditorLineHeight(lineHeightInput?.value);
+    if (lineHeightInput) {
+      lineHeightInput.value = String(clamped);
+    }
+    setPref("editorLineHeight", String(clamped));
+    renderTypographyPreview();
+  };
+
+  const handleFontSizeInput = (): void => {
+    const raw = Number(fontSizeInput?.value);
+    if (Number.isFinite(raw) && raw >= 12 && raw <= 28) {
+      setPref("editorFontSize", clampEditorFontSize(raw));
+    }
+    renderTypographyPreview();
+  };
+
+  const handleFontSizeBlur = (): void => {
+    const clamped = clampEditorFontSize(fontSizeInput?.value);
+    if (fontSizeInput) {
+      fontSizeInput.value = String(clamped);
+    }
+    setPref("editorFontSize", clamped);
+    renderTypographyPreview();
+  };
+
+  const handleMaxWidthInput = (): void => {
+    const raw = Number(maxWidthInput?.value);
+    if (Number.isFinite(raw) && raw >= 480 && raw <= 1600) {
+      setPref("editorMaxWidth", clampEditorMaxWidth(raw));
+    }
+    renderTypographyPreview();
+  };
+
+  const handleMaxWidthBlur = (): void => {
+    const clamped = clampEditorMaxWidth(maxWidthInput?.value);
+    if (maxWidthInput) {
+      maxWidthInput.value = String(clamped);
+    }
+    setPref("editorMaxWidth", clamped);
+    renderTypographyPreview();
+  };
+
+  const handleResetTypographyClick = (): void => {
+    setPref("editorFontFamily", DEFAULT_TYPOGRAPHY.editorFontFamily);
+    setPref("editorFontSize", DEFAULT_TYPOGRAPHY.editorFontSize);
+    setPref("editorLineHeight", String(DEFAULT_TYPOGRAPHY.editorLineHeight));
+    setPref("editorMaxWidth", DEFAULT_TYPOGRAPHY.editorMaxWidth);
+    if (customFontInput) {
+      customFontInput.value = "";
+    }
+    syncTypographyControlsFromPrefs();
+  };
+
+  // ── REQ-23: Customizable Annotation Insertion Template & Highlight Color Preview ──
+  let activePreviewColor = ZOTERO_ANNOTATION_COLORS[0].hex;
+  const presetButtonById = new Map<string, HTMLButtonElement>();
+  const swatchButtonByHex = new Map<string, HTMLButtonElement>();
+
+  const appendFormattedPreviewInline = (
+    parent: HTMLElement,
+    lineText: string,
+    preserveColor: boolean,
+  ): void => {
+    const tokenRegex =
+      /(\*\*[^*]+\*\*|\*[^*\n]+\*|`[^`\n]+`|\[[^\]]+\]\(zotero:\/\/open-pdf\/[^\s)]+\)|(?:^|\s)#[A-Za-z0-9_-]+)/g;
+    let lastIndex = 0;
+    let match: RegExpExecArray | null;
+    while ((match = tokenRegex.exec(lineText)) !== null) {
+      if (match.index > lastIndex) {
+        parent.appendChild(
+          doc.createTextNode(lineText.slice(lastIndex, match.index)),
+        );
+      }
+      const token = match[0];
+      if (token.startsWith("**") && token.endsWith("**")) {
+        const strong = createHtmlEl(doc, "strong");
+        strong.textContent = token.slice(2, -2);
+        parent.appendChild(strong);
+      } else if (token.startsWith("*") && token.endsWith("*")) {
+        const em = createHtmlEl(doc, "em");
+        em.textContent = token.slice(1, -1);
+        parent.appendChild(em);
+      } else if (token.startsWith("`") && token.endsWith("`")) {
+        const code = createHtmlEl(doc, "code");
+        code.className = "prism-pref-ann-code";
+        code.textContent = token.slice(1, -1);
+        parent.appendChild(code);
+      } else if (token.trimStart().startsWith("#")) {
+        const leadingSpace = token.slice(0, token.indexOf("#"));
+        if (leadingSpace) {
+          parent.appendChild(doc.createTextNode(leadingSpace));
+        }
+        const tag = createHtmlEl(doc, "span");
+        tag.className = "prism-pref-ann-tag";
+        tag.textContent = token.trimStart();
+        parent.appendChild(tag);
+      } else {
+        const linkMatch = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(token);
+        if (linkMatch) {
+          const badge = createHtmlEl(doc, "span");
+          const hrefColor = preserveColor
+            ? extractHighlightColorFromPdfUri(linkMatch[2])
+            : null;
+          badge.className = hrefColor
+            ? "prism-pref-ann-badge is-colored"
+            : "prism-pref-ann-badge";
+          if (hrefColor) {
+            badge.style.setProperty("--prism-preview-hl", hrefColor);
+            const dot = createHtmlEl(doc, "span");
+            dot.className = "prism-pref-ann-badge-dot";
+            dot.style.backgroundColor = hrefColor;
+            badge.appendChild(dot);
+          }
+          badge.appendChild(doc.createTextNode(linkMatch[1]));
+          parent.appendChild(badge);
+        } else {
+          parent.appendChild(doc.createTextNode(token));
+        }
+      }
+      lastIndex = match.index + token.length;
+    }
+    if (lastIndex < lineText.length) {
+      parent.appendChild(doc.createTextNode(lineText.slice(lastIndex)));
+    }
+  };
+
+  const renderAnnotationPreview = (): void => {
+    const templateVal =
+      annotationTemplateTextarea?.value || DEFAULT_ANNOTATION_TEMPLATE;
+    const preserveColor =
+      preserveHighlightCheckbox !== null
+        ? Boolean(preserveHighlightCheckbox.checked)
+        : Boolean(getPref("preserveHighlightColor") ?? true);
+
+    for (const preset of ANNOTATION_TEMPLATE_PRESETS) {
+      const btn = presetButtonById.get(preset.id);
+      if (btn) {
+        btn.classList.toggle(
+          "is-active",
+          templateVal.trim() === preset.template.trim(),
+        );
+      }
+    }
+    for (const [hex, btn] of swatchButtonByHex.entries()) {
+      btn.classList.toggle("is-active", hex === activePreviewColor);
+      btn.setAttribute(
+        "aria-pressed",
+        hex === activePreviewColor ? "true" : "false",
+      );
+    }
+
+    const previewMd = renderAnnotationTemplatePreview(templateVal, {
+      preserveHighlightColor: preserveColor,
+      sampleColor: activePreviewColor,
+    });
+
+    if (annotationMarkdownPreview) {
+      annotationMarkdownPreview.textContent = previewMd;
+    }
+    if (!annotationRenderedPreview) {
+      return;
+    }
+    annotationRenderedPreview.textContent = "";
+
+    const blocks = previewMd.split(/\n{2,}/).filter((b) => b.trim().length > 0);
+    for (const block of blocks) {
+      const lines = block.split("\n");
+      const isBq = lines.every((l) => /^\s*>/.test(l));
+      if (isBq) {
+        const callout = createHtmlEl(doc, "div");
+        callout.className = preserveColor
+          ? "prism-pref-ann-callout is-colored"
+          : "prism-pref-ann-callout";
+        if (preserveColor) {
+          callout.style.setProperty("--prism-preview-hl", activePreviewColor);
+        }
+        lines.forEach((rawLine, idx) => {
+          if (idx > 0) {
+            callout.appendChild(createHtmlEl(doc, "br"));
+          }
+          const stripped = rawLine.replace(/^\s*>\s?/, "");
+          appendFormattedPreviewInline(callout, stripped, preserveColor);
+        });
+        annotationRenderedPreview.appendChild(callout);
+      } else {
+        const plain = createHtmlEl(doc, "div");
+        plain.className = "prism-pref-ann-plain";
+        lines.forEach((rawLine, idx) => {
+          if (idx > 0) {
+            plain.appendChild(createHtmlEl(doc, "br"));
+          }
+          appendFormattedPreviewInline(plain, rawLine, preserveColor);
+        });
+        annotationRenderedPreview.appendChild(plain);
+      }
+    }
+  };
+
+  const syncAnnotationControlsFromPrefs = (): void => {
+    const savedTpl = String(getPref("annotationTemplate") ?? "");
+    if (annotationTemplateTextarea) {
+      annotationTemplateTextarea.value =
+        savedTpl.trim() || DEFAULT_ANNOTATION_TEMPLATE;
+    }
+    if (preserveHighlightCheckbox) {
+      preserveHighlightCheckbox.checked = Boolean(
+        getPref("preserveHighlightColor") ?? true,
+      );
+    }
+    renderAnnotationPreview();
+  };
+
+  const commitAnnotationTemplate = (nextValue: string): void => {
+    setPref("annotationTemplate", nextValue);
+    renderAnnotationPreview();
+  };
+
+  const handleAnnotationTemplateInput = (): void => {
+    if (!annotationTemplateTextarea) {
+      return;
+    }
+    commitAnnotationTemplate(annotationTemplateTextarea.value);
+  };
+
+  const handleAnnotationTemplateBlur = (): void => {
+    if (!annotationTemplateTextarea) {
+      return;
+    }
+    if (!annotationTemplateTextarea.value.trim()) {
+      annotationTemplateTextarea.value = DEFAULT_ANNOTATION_TEMPLATE;
+      commitAnnotationTemplate(DEFAULT_ANNOTATION_TEMPLATE);
+    }
+  };
+
+  const handlePreserveHighlightCommand = (): void => {
+    const checked = Boolean(preserveHighlightCheckbox?.checked);
+    setPref("preserveHighlightColor", checked);
+    renderAnnotationPreview();
+  };
+
+  const handleResetAnnotationTemplateClick = (): void => {
+    if (annotationTemplateTextarea) {
+      annotationTemplateTextarea.value = DEFAULT_ANNOTATION_TEMPLATE;
+    }
+    commitAnnotationTemplate(DEFAULT_ANNOTATION_TEMPLATE);
+  };
+
+  if (annotationPresetBar) {
+    annotationPresetBar.textContent = "";
+    for (const preset of ANNOTATION_TEMPLATE_PRESETS) {
+      const btn = createHtmlEl(doc, "button");
+      btn.type = "button";
+      btn.className = "prism-pref-ann-preset-btn";
+      btn.textContent = preset.label;
+      btn.title = preset.template;
+      btn.addEventListener("click", () => {
+        if (annotationTemplateTextarea) {
+          annotationTemplateTextarea.value = preset.template;
+        }
+        commitAnnotationTemplate(preset.template);
+      });
+      presetButtonById.set(preset.id, btn);
+      annotationPresetBar.appendChild(btn);
+    }
+  }
+
+  if (annotationVarChips) {
+    annotationVarChips.textContent = "";
+    for (const variable of ANNOTATION_TEMPLATE_VARIABLES) {
+      const chip = createHtmlEl(doc, "button");
+      chip.type = "button";
+      chip.className = "prism-pref-var-chip";
+      chip.textContent = variable.token;
+      chip.title = variable.description;
+      chip.addEventListener("click", () => {
+        if (!annotationTemplateTextarea) {
+          return;
+        }
+        const cur = annotationTemplateTextarea.value;
+        const start = annotationTemplateTextarea.selectionStart ?? cur.length;
+        const end = annotationTemplateTextarea.selectionEnd ?? cur.length;
+        const nextVal = `${cur.slice(0, start)}${variable.token}${cur.slice(end)}`;
+        annotationTemplateTextarea.value = nextVal;
+        const caret = start + variable.token.length;
+        annotationTemplateTextarea.focus();
+        annotationTemplateTextarea.setSelectionRange(caret, caret);
+        commitAnnotationTemplate(nextVal);
+      });
+      annotationVarChips.appendChild(chip);
+    }
+  }
+
+  if (annotationColorSwatches) {
+    annotationColorSwatches.textContent = "";
+    for (const swatch of ZOTERO_ANNOTATION_COLORS) {
+      const btn = createHtmlEl(doc, "button");
+      btn.type = "button";
+      btn.className = "prism-pref-ann-swatch";
+      btn.style.backgroundColor = swatch.hex;
+      btn.title = `Preview ${swatch.name} (${swatch.hex})`;
+      btn.setAttribute("aria-label", `Preview ${swatch.name} highlight color`);
+      btn.addEventListener("click", () => {
+        activePreviewColor = swatch.hex;
+        renderAnnotationPreview();
+      });
+      swatchButtonByHex.set(swatch.hex, btn);
+      annotationColorSwatches.appendChild(btn);
+    }
+  }
+
+  const handleDefaultChange = (): void => {
+    if (defaultSelect?.value) {
+      setDefaultNewNoteTemplateId(defaultSelect.value);
+    }
+  };
+  const handleSyncToggleCommand = (): void => {
+    const checked = Boolean(syncCheckbox?.checked);
+    void setTemplateSyncEnabled(checked);
+  };
+  const handleSyncNowClick = (): void => {
+    void syncTemplatePoolNow({ triggerZoteroSync: true });
+  };
+  const handleNewTemplateClick = (): void => {
+    openManagerWindow(win, { initialAction: "create" });
+  };
+  const handleOpenGalleryClick = (): void => {
+    openManagerWindow(win);
+  };
+  const handleRestoreAllClick = (): void => {
+    if (
+      confirmChromeAction(
+        win,
+        "Restore All Built-in Defaults",
+        "Reset all built-in templates back to their factory defaults and re-add any removed built-ins? Your custom templates will be preserved.",
+      )
+    ) {
+      restoreAllBuiltinTemplates();
+    }
+  };
+
+  defaultSelect?.addEventListener("command", handleDefaultChange);
+  syncCheckbox?.addEventListener("command", handleSyncToggleCommand);
+  syncNowBtn?.addEventListener("click", handleSyncNowClick);
+  newTemplateBtn?.addEventListener("click", handleNewTemplateClick);
+  openGalleryBtn?.addEventListener("click", handleOpenGalleryClick);
+  restoreAllBtn?.addEventListener("click", handleRestoreAllClick);
+  fontFamilyPresetSelect?.addEventListener("command", handleFontPresetChange);
+  customFontInput?.addEventListener("input", handleCustomFontChange);
+  customFontInput?.addEventListener("change", handleCustomFontChange);
+  lineHeightInput?.addEventListener("input", handleLineHeightInput);
+  lineHeightInput?.addEventListener("change", handleLineHeightBlur);
+  fontSizeInput?.addEventListener("input", handleFontSizeInput);
+  fontSizeInput?.addEventListener("change", handleFontSizeBlur);
+  maxWidthInput?.addEventListener("input", handleMaxWidthInput);
+  maxWidthInput?.addEventListener("change", handleMaxWidthBlur);
+  resetTypoBtn?.addEventListener("click", handleResetTypographyClick);
+  preserveHighlightCheckbox?.addEventListener(
+    "command",
+    handlePreserveHighlightCommand,
+  );
+  annotationTemplateTextarea?.addEventListener(
+    "input",
+    handleAnnotationTemplateInput,
+  );
+  annotationTemplateTextarea?.addEventListener(
+    "change",
+    handleAnnotationTemplateBlur,
+  );
+  resetAnnotationTemplateBtn?.addEventListener(
+    "click",
+    handleResetAnnotationTemplateClick,
+  );
+
+  const unsubscribe = onTemplatePoolChange((updatedPool) => {
+    renderPool(updatedPool);
+  });
+  const unsubscribeSyncStatus = onTemplateSyncStatusChange((status) => {
+    renderSyncStatus(status);
+  });
+
+  const cleanup = (): void => {
+    unsubscribe();
+    unsubscribeSyncStatus();
+    defaultSelect?.removeEventListener("command", handleDefaultChange);
+    syncCheckbox?.removeEventListener("command", handleSyncToggleCommand);
+    syncNowBtn?.removeEventListener("click", handleSyncNowClick);
+    newTemplateBtn?.removeEventListener("click", handleNewTemplateClick);
+    openGalleryBtn?.removeEventListener("click", handleOpenGalleryClick);
+    restoreAllBtn?.removeEventListener("click", handleRestoreAllClick);
+    fontFamilyPresetSelect?.removeEventListener(
+      "command",
+      handleFontPresetChange,
+    );
+    customFontInput?.removeEventListener("input", handleCustomFontChange);
+    customFontInput?.removeEventListener("change", handleCustomFontChange);
+    lineHeightInput?.removeEventListener("input", handleLineHeightInput);
+    lineHeightInput?.removeEventListener("change", handleLineHeightBlur);
+    fontSizeInput?.removeEventListener("input", handleFontSizeInput);
+    fontSizeInput?.removeEventListener("change", handleFontSizeBlur);
+    maxWidthInput?.removeEventListener("input", handleMaxWidthInput);
+    maxWidthInput?.removeEventListener("change", handleMaxWidthBlur);
+    resetTypoBtn?.removeEventListener("click", handleResetTypographyClick);
+    preserveHighlightCheckbox?.removeEventListener(
+      "command",
+      handlePreserveHighlightCommand,
+    );
+    annotationTemplateTextarea?.removeEventListener(
+      "input",
+      handleAnnotationTemplateInput,
+    );
+    annotationTemplateTextarea?.removeEventListener(
+      "change",
+      handleAnnotationTemplateBlur,
+    );
+    resetAnnotationTemplateBtn?.removeEventListener(
+      "click",
+      handleResetAnnotationTemplateClick,
+    );
+    win.removeEventListener("unload", cleanup);
+    cleanupByWindow.delete(win);
+    if (addon.data.prefsWindow === win) {
+      addon.data.prefsWindow = undefined;
+    }
+  };
+
+  cleanupByWindow.set(win, cleanup);
+  win.addEventListener("unload", cleanup, { once: true });
+
+  renderPool(getTemplatePool());
+  renderSyncStatus(getTemplateSyncStatus());
+  syncTypographyControlsFromPrefs();
+  syncAnnotationControlsFromPrefs();
+}

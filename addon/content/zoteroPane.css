@@ -1,0 +1,146 @@
+/* Styles injected into Zotero main windows by Prism Notes */
+
+.prismnotes-host-bar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 32px;
+  padding: 0 10px 0 12px;
+  border-bottom: 1px solid var(--color-border50, rgba(128, 128, 128, 0.16));
+  background: var(
+    --color-toolbar,
+    var(--material-toolbar, rgba(128, 128, 128, 0.08))
+  );
+  box-shadow: inset 3px 0 0 var(--accent-blue, #4072e5);
+  color: var(--fill-secondary, inherit);
+  font-size: 11.5px;
+  flex-shrink: 0;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  user-select: none;
+}
+
+.prismnotes-host-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.prismnotes-host-badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-blue, #4072e5);
+  flex-shrink: 0;
+}
+
+.prismnotes-host-toggle {
+  appearance: none;
+  flex-shrink: 0;
+  white-space: nowrap;
+  border: 1px solid var(--color-border, rgba(128, 128, 128, 0.25));
+  border-radius: 5px;
+  padding: 2px 9px;
+  background: var(--color-background, transparent);
+  color: var(--fill-primary, inherit);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    transform 100ms ease;
+}
+
+.prismnotes-host-toggle:hover {
+  border-color: var(--accent-blue, #4072e5);
+  background: color-mix(in srgb, var(--accent-blue, #4072e5) 12%, transparent);
+  color: var(--accent-blue, #4072e5);
+}
+
+.prismnotes-host-toggle:active {
+  transform: scale(0.96);
+}
+
+.prismnotes-host-toggle:focus-visible {
+  outline: 2px solid var(--accent-blue, #4072e5);
+  outline-offset: 1px;
+}
+
+note-editor,
+note-editor > box,
+note-editor #note-editor {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.prismnotes-iframe-host {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  flex: 1 1 auto;
+  border: 0;
+  min-height: 0;
+  box-sizing: border-box;
+  background-color: var(
+    --color-background,
+    var(--material-background, transparent)
+  );
+}
+
+.prismnotes-embed-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 2;
+}
+
+.prismnotes-embed-slot {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+  box-sizing: border-box;
+}
+
+.prismnotes-embed-slot.is-loaded {
+  pointer-events: auto;
+}
+
+.prismnotes-embed-slot.is-error {
+  pointer-events: none;
+}
+
+.prismnotes-embed-browser {
+  position: absolute;
+  display: block;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
+
+.prismnotes-embed-slot.is-loaded .prismnotes-embed-browser {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.prismnotes-embed-slot.is-error .prismnotes-embed-browser {
+  opacity: 0;
+  pointer-events: none;
+}

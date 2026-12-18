@@ -1,0 +1,91 @@
+{
+  "name": "prism-notes",
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Enhanced Markdown note editor, template pool, Typora-style standalone window, and PDF annotation linking for Zotero.",
+  "config": {
+    "addonName": "Prism Notes",
+    "addonID": "prism-notes@lemingshen.github.io",
+    "addonRef": "prismnotes",
+    "addonInstance": "PrismNotes",
+    "prefsPrefix": "extensions.zotero.prismnotes"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lemingshen/Prism-Notes.git"
+  },
+  "author": "lemingshen",
+  "bugs": {
+    "url": "https://github.com/lemingshen/Prism-Notes/issues"
+  },
+  "homepage": "https://github.com/lemingshen/Prism-Notes#readme",
+  "license": "MIT",
+  "scripts": {
+    "dev": "zotero-plugin serve",
+    "start": "zotero-plugin serve",
+    "build": "zotero-plugin build && npm run typecheck",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.editor.json --noEmit && tsc -p tsconfig.tests.json --noEmit",
+    "lint:check": "prettier --check . && eslint .",
+    "lint:fix": "prettier --write . && eslint . --fix",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "zotero-plugin test",
+    "release": "zotero-plugin release"
+  },
+  "dependencies": {
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-markdown": "^6.5.3",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.3",
+    "@lezer/highlight": "^1.2.5",
+    "dompurify": "^3.5.1",
+    "fflate": "^0.8.4",
+    "highlight.js": "^11.13.0",
+    "katex": "^0.19.1",
+    "markdown-it": "^15.1.0",
+    "markdown-it-footnote": "^4.0.0",
+    "turndown": "^7.2.5",
+    "zotero-plugin-toolkit": "^6.0.0"
+  },
+  "devDependencies": {
+    "@types/chai": "^5.2.3",
+    "@types/dompurify": "^3.0.5",
+    "@types/katex": "^0.16.8",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^24.0.0",
+    "@types/turndown": "^5.0.6",
+    "@vitest/coverage-v8": "^5.1.2",
+    "@zotero-plugin/eslint-config": "^0.6.10",
+    "chai": "^6.3.0",
+    "eslint": "^10.17.0",
+    "jsdom": "^29.1.1",
+    "mocha": "^12.0.3",
+    "prettier": "^3.10.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "zotero-plugin-scaffold": "^0.9.4",
+    "zotero-types": "^4.1.3"
+  },
+  "prettier": {
+    "printWidth": 80,
+    "tabWidth": 2,
+    "endOfLine": "lf",
+    "overrides": [
+      {
+        "files": [
+          "*.xhtml"
+        ],
+        "options": {
+          "htmlWhitespaceSensitivity": "css"
+        }
+      }
+    ]
+  },
+  "overrides": {
+    "typescript-eslint": {
+      "typescript": "6.0.3"
+    }
+  }
+}

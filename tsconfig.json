@@ -1,0 +1,8 @@
+{
+  "extends": "zotero-types/entries/sandbox/",
+  "compilerOptions": {
+    "strict": true
+  },
+  "include": ["src", "typings"],
+  "exclude": ["src/editor", "build", "addon", ".scaffold", "node_modules"]
+}

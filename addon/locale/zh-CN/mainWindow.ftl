@@ -1,0 +1,16 @@
+menu-open-standalone =
+    .label = 在 Prism Notes 独立窗口中打开
+menu-new-from-template =
+    .label = 从模板新建笔记
+menu-template-entry =
+    .label = { $name }
+menu-template-entry-default =
+    .label = { $name }（默认）
+menu-manage-templates =
+    .label = 管理模板…
+menu-save-as-template =
+    .label = 另存为模板…
+menu-tools-template-manager =
+    .label = Prism Notes 模板管理器…
+host-native-banner = 当前正在使用 Zotero 原生编辑器
+host-switch-prism = 返回 Prism Notes

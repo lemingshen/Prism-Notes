@@ -1,0 +1,16 @@
+menu-open-standalone =
+    .label = Open in Prism Notes Standalone Window
+menu-new-from-template =
+    .label = New Note from Template
+menu-template-entry =
+    .label = { $name }
+menu-template-entry-default =
+    .label = { $name } (Default)
+menu-manage-templates =
+    .label = Manage Templates…
+menu-save-as-template =
+    .label = Save as Template…
+menu-tools-template-manager =
+    .label = Prism Notes Template Manager…
+host-native-banner = Viewing in Zotero Native Editor
+host-switch-prism = Return to Prism Notes

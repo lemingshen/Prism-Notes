@@ -1,0 +1,961 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: zotero: https: http:; media-src 'self' data: blob: https: http:; frame-src https: http:; child-src https: http:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none';"
+    />
+    <title>Prism Notes</title>
+    <link rel="stylesheet" href="./katex.css" />
+    <link rel="stylesheet" href="./editor.css" />
+  </head>
+  <body>
+    <div id="prism-notes-app" class="prism-app" role="application">
+      <aside
+        id="prism-outline-sidebar"
+        class="prism-outline"
+        aria-label="Document Outline"
+        hidden
+      ></aside>
+      <div
+        id="prism-outline-resizer"
+        class="prism-outline-resizer"
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Resize Outline Sidebar"
+        tabindex="0"
+        title="Drag to resize outline sidebar · Double-click to reset"
+        hidden
+      ></div>
+      <div class="prism-workspace">
+        <header class="prism-toolbar" role="toolbar" aria-label="Note Status">
+          <div class="prism-toolbar-left">
+            <button
+              type="button"
+              id="prism-sidebar-toggle-btn"
+              class="prism-ghost-btn prism-sidebar-toggle-btn"
+              aria-pressed="true"
+              title="Toggle Outline Sidebar (Cmd/Ctrl+Shift+L)"
+              aria-label="Toggle Outline Sidebar"
+              hidden
+            >
+              <svg
+                class="prism-ghost-icon"
+                viewBox="0 0 16 16"
+                width="13"
+                height="13"
+                aria-hidden="true"
+              >
+                <rect
+                  x="1.8"
+                  y="2.4"
+                  width="12.4"
+                  height="11.2"
+                  rx="1.8"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.3"
+                />
+                <line
+                  x1="5.8"
+                  y1="2.8"
+                  x2="5.8"
+                  y2="13.2"
+                  stroke="currentColor"
+                  stroke-width="1.25"
+                />
+                <line
+                  x1="3.4"
+                  y1="5.5"
+                  x2="4.6"
+                  y2="5.5"
+                  stroke="currentColor"
+                  stroke-width="1.15"
+                  stroke-linecap="round"
+                />
+                <line
+                  x1="3.4"
+                  y1="8"
+                  x2="4.6"
+                  y2="8"
+                  stroke="currentColor"
+                  stroke-width="1.15"
+                  stroke-linecap="round"
+                />
+                <line
+                  x1="3.4"
+                  y1="10.5"
+                  x2="4.6"
+                  y2="10.5"
+                  stroke="currentColor"
+                  stroke-width="1.15"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </button>
+            <svg
+              class="prism-brand-icon"
+              viewBox="0 0 16 16"
+              width="14"
+              height="14"
+              aria-hidden="true"
+            >
+              <rect
+                x="3"
+                y="1.5"
+                width="10.5"
+                height="13"
+                rx="2"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.35"
+              />
+              <line
+                x1="5.8"
+                y1="1.8"
+                x2="5.8"
+                y2="14.2"
+                stroke="currentColor"
+                stroke-width="1.2"
+              />
+              <line
+                x1="1.5"
+                y1="4.8"
+                x2="3.8"
+                y2="4.8"
+                stroke="currentColor"
+                stroke-width="1.35"
+                stroke-linecap="round"
+              />
+              <line
+                x1="1.5"
+                y1="8"
+                x2="3.8"
+                y2="8"
+                stroke="currentColor"
+                stroke-width="1.35"
+                stroke-linecap="round"
+              />
+              <line
+                x1="1.5"
+                y1="11.2"
+                x2="3.8"
+                y2="11.2"
+                stroke="currentColor"
+                stroke-width="1.35"
+                stroke-linecap="round"
+              />
+            </svg>
+            <span class="prism-brand">Prism Notes</span>
+            <div
+              id="prism-standalone-breadcrumb"
+              class="prism-standalone-breadcrumb"
+              hidden
+            >
+              <span
+                id="prism-standalone-title"
+                class="prism-standalone-title"
+              ></span>
+              <span
+                id="prism-standalone-parent-sep"
+                class="prism-standalone-parent-sep"
+                aria-hidden="true"
+                hidden
+                >&middot;</span
+              >
+              <span
+                id="prism-standalone-parent"
+                class="prism-standalone-parent"
+                hidden
+              ></span>
+            </div>
+          </div>
+          <div
+            class="prism-mode-switcher"
+            role="group"
+            aria-label="Editor View Mode"
+            title="Switch view mode (Cmd/Ctrl + /)"
+          >
+            <button
+              type="button"
+              class="prism-mode-btn"
+              data-mode="live"
+              aria-pressed="true"
+            >
+              Live
+            </button>
+            <button
+              type="button"
+              class="prism-mode-btn"
+              data-mode="split"
+              aria-pressed="false"
+            >
+              Split
+            </button>
+            <button
+              type="button"
+              class="prism-mode-btn"
+              data-mode="source"
+              aria-pressed="false"
+            >
+              Source
+            </button>
+          </div>
+          <button
+            type="button"
+            id="prism-window-title-btn"
+            class="prism-window-title-btn"
+            title="Click to edit note title"
+            aria-label="Note Title"
+          >
+            <span id="prism-window-title-text" class="prism-window-title-text"
+              >Untitled Note</span
+            >
+          </button>
+          <div class="prism-toolbar-meta">
+            <button
+              type="button"
+              id="prism-done-edit-btn"
+              class="prism-edit-pill"
+              hidden
+              title="Finish editing Markdown source (Esc)"
+              aria-label="Finish editing Markdown source"
+            >
+              Done · Esc
+            </button>
+            <span id="prism-word-stats" class="prism-status-meta">0 words</span>
+            <span
+              id="prism-save-status"
+              class="prism-status-pill"
+              data-state="ready"
+              title="Ready"
+            >
+              <span class="prism-status-dot" aria-hidden="true"></span>
+              <span class="prism-status-label">Ready</span>
+            </span>
+            <span
+              class="prism-toolbar-sep prism-toolbar-sep-status"
+              aria-hidden="true"
+            ></span>
+            <button
+              type="button"
+              id="prism-format-toggle-btn"
+              class="prism-ghost-btn prism-fmt-toggle-pill"
+              aria-pressed="true"
+              title="Hide Markdown Formatting Bar"
+              aria-label="Toggle Markdown Formatting Bar"
+            >
+              <span class="prism-fmt-toggle-glyph" aria-hidden="true">Aa</span>
+            </button>
+            <button
+              type="button"
+              id="prism-templates-btn"
+              class="prism-ghost-btn"
+              aria-haspopup="dialog"
+              aria-expanded="false"
+              title="Insert Template (/template)"
+              aria-label="Insert Template"
+            >
+              <svg
+                class="prism-ghost-icon"
+                viewBox="0 0 16 16"
+                width="13"
+                height="13"
+                aria-hidden="true"
+              >
+                <rect
+                  x="2.2"
+                  y="2.2"
+                  width="11.6"
+                  height="11.6"
+                  rx="1.8"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.35"
+                />
+                <line
+                  x1="2.6"
+                  y1="6"
+                  x2="13.4"
+                  y2="6"
+                  stroke="currentColor"
+                  stroke-width="1.25"
+                />
+                <line
+                  x1="6.4"
+                  y1="6.2"
+                  x2="6.4"
+                  y2="13.4"
+                  stroke="currentColor"
+                  stroke-width="1.25"
+                />
+              </svg>
+              <span class="prism-templates-label">Templates</span>
+            </button>
+            <button
+              type="button"
+              id="prism-save-template-btn"
+              class="prism-ghost-btn"
+              aria-haspopup="dialog"
+              aria-expanded="false"
+              title="Save Note as Template"
+              aria-label="Save Note as Template"
+            >
+              <svg
+                class="prism-ghost-icon"
+                viewBox="0 0 16 16"
+                width="13"
+                height="13"
+                aria-hidden="true"
+              >
+                <path
+                  d="M3.6 2.2A1.2 1.2 0 0 1 4.8 1h6.4a1.2 1.2 0 0 1 1.2 1.2v12.2L8 11.6l-4.4 2.8V2.2Z"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.35"
+                  stroke-linejoin="round"
+                />
+                <line
+                  x1="8"
+                  y1="4.2"
+                  x2="8"
+                  y2="8.4"
+                  stroke="currentColor"
+                  stroke-width="1.3"
+                  stroke-linecap="round"
+                />
+                <line
+                  x1="5.9"
+                  y1="6.3"
+                  x2="10.1"
+                  y2="6.3"
+                  stroke="currentColor"
+                  stroke-width="1.3"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <span class="prism-save-tpl-label">Save Template</span>
+            </button>
+            <span
+              class="prism-toolbar-sep prism-toolbar-sep-window"
+              aria-hidden="true"
+            ></span>
+            <button
+              type="button"
+              id="prism-popout-btn"
+              class="prism-ghost-btn prism-popout-btn"
+              title="Open in Standalone Window"
+              aria-label="Open in Standalone Window"
+            >
+              <svg
+                class="prism-ghost-icon"
+                viewBox="0 0 16 16"
+                width="13"
+                height="13"
+                aria-hidden="true"
+              >
+                <path
+                  d="M6.6 3H3.4A1.4 1.4 0 0 0 2 4.4v8.2A1.4 1.4 0 0 0 3.4 14h8.2a1.4 1.4 0 0 0 1.4-1.4V9.4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.35"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M9.4 2H14v4.6M13.6 2.4 7.8 8.2"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.35"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <span class="prism-popout-label">Pop Out</span>
+            </button>
+            <button
+              type="button"
+              id="prism-native-btn"
+              class="prism-ghost-btn"
+              title="Open in Native Zotero Editor"
+              aria-label="Open in Native Zotero Editor"
+            >
+              <svg
+                class="prism-ghost-icon"
+                viewBox="0 0 16 16"
+                width="13"
+                height="13"
+                aria-hidden="true"
+              >
+                <path
+                  d="M3 5.2h9.2M9.4 2.5 12.2 5.2 9.4 7.9M13 10.8H3.8M6.6 8.1 3.8 10.8 6.6 13.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.35"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <span class="prism-native-label">Native</span>
+            </button>
+          </div>
+        </header>
+        <div
+          id="prism-format-bar"
+          class="prism-format-bar"
+          role="toolbar"
+          aria-label="Markdown Formatting"
+        ></div>
+        <div
+          id="prism-legacy-banner"
+          class="prism-legacy-banner"
+          role="status"
+          aria-live="polite"
+          hidden
+        >
+          <div class="prism-legacy-lead">
+            <svg
+              class="prism-legacy-icon"
+              viewBox="0 0 16 16"
+              width="14"
+              height="14"
+              aria-hidden="true"
+            >
+              <circle
+                cx="8"
+                cy="8"
+                r="6.2"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.35"
+              />
+              <line
+                x1="8"
+                y1="7"
+                x2="8"
+                y2="11.2"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linecap="round"
+              />
+              <circle cx="8" cy="4.8" r="0.85" fill="currentColor" />
+            </svg>
+            <span class="prism-legacy-text">
+              <strong class="prism-legacy-title">Legacy Zotero HTML</strong>
+              <span class="prism-legacy-sep" aria-hidden="true">&middot;</span>
+              <span class="prism-legacy-sub"
+                >Original note stays untouched until you edit.</span
+              >
+            </span>
+          </div>
+          <div class="prism-legacy-actions">
+            <button
+              type="button"
+              id="prism-legacy-native-btn"
+              class="prism-legacy-btn"
+              title="Revert this note view to Zotero's built-in editor without modifying it"
+            >
+              Open in Native Zotero Editor
+            </button>
+            <button
+              type="button"
+              id="prism-legacy-dismiss-btn"
+              class="prism-legacy-dismiss-btn"
+              title="Dismiss for this note"
+              aria-label="Dismiss legacy note notice"
+            >
+              <svg
+                viewBox="0 0 12 12"
+                width="10"
+                height="10"
+                aria-hidden="true"
+              >
+                <line
+                  x1="2.2"
+                  y1="2.2"
+                  x2="9.8"
+                  y2="9.8"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                />
+                <line
+                  x1="9.8"
+                  y1="2.2"
+                  x2="2.2"
+                  y2="9.8"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div
+          id="prism-conflict-banner"
+          class="prism-conflict-banner"
+          role="status"
+          aria-live="polite"
+          hidden
+        >
+          <div class="prism-conflict-lead">
+            <svg
+              class="prism-conflict-icon"
+              viewBox="0 0 16 16"
+              width="14"
+              height="14"
+              aria-hidden="true"
+            >
+              <path
+                d="M8 1.6 14.4 13a.8.8 0 0 1-.7 1.2H2.3a.8.8 0 0 1-.7-1.2L8 1.6Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.35"
+                stroke-linejoin="round"
+              />
+              <line
+                x1="8"
+                y1="5.8"
+                x2="8"
+                y2="9.4"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linecap="round"
+              />
+              <circle cx="8" cy="11.7" r="0.85" fill="currentColor" />
+            </svg>
+            <span class="prism-conflict-text">
+              External edits detected — synced from HTML.
+            </span>
+          </div>
+          <div class="prism-conflict-actions">
+            <button
+              type="button"
+              id="prism-conflict-diff-btn"
+              class="prism-conflict-btn prism-conflict-btn-primary"
+              aria-expanded="false"
+              aria-controls="prism-diff-drawer"
+            >
+              View Diff
+            </button>
+            <button
+              type="button"
+              id="prism-conflict-accept-btn"
+              class="prism-conflict-btn"
+              title="Keep synced HTML edits and clear conflict"
+            >
+              Accept Synced
+            </button>
+            <button
+              type="button"
+              id="prism-conflict-dismiss-btn"
+              class="prism-conflict-dismiss-btn"
+              title="Dismiss for this session"
+              aria-label="Dismiss external edit notice"
+            >
+              <svg
+                viewBox="0 0 12 12"
+                width="10"
+                height="10"
+                aria-hidden="true"
+              >
+                <line
+                  x1="2.2"
+                  y1="2.2"
+                  x2="9.8"
+                  y2="9.8"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                />
+                <line
+                  x1="9.8"
+                  y1="2.2"
+                  x2="2.2"
+                  y2="9.8"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <section
+          id="prism-diff-drawer"
+          class="prism-diff-drawer"
+          role="region"
+          aria-label="Previous Markdown Diff"
+          hidden
+        >
+          <div class="prism-diff-header">
+            <div class="prism-diff-heading">
+              <span class="prism-diff-title"
+                >Previous Markdown &rarr; Synced HTML</span
+              >
+              <span id="prism-diff-stats" class="prism-diff-stats"></span>
+            </div>
+            <div class="prism-diff-actions">
+              <button
+                type="button"
+                id="prism-diff-copy-btn"
+                class="prism-diff-action-btn"
+                title="Copy previous raw Markdown to clipboard"
+              >
+                Copy Previous
+              </button>
+              <button
+                type="button"
+                id="prism-diff-restore-btn"
+                class="prism-diff-action-btn prism-diff-action-restore"
+                title="Restore previous raw Markdown into the editor"
+              >
+                Restore Previous
+              </button>
+              <button
+                type="button"
+                id="prism-diff-close-btn"
+                class="prism-diff-action-btn"
+                aria-label="Close diff panel"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+          <div id="prism-diff-content" class="prism-diff-content"></div>
+        </section>
+        <div
+          id="prism-deleted-banner"
+          class="prism-deleted-banner"
+          role="alert"
+          aria-live="assertive"
+          hidden
+        >
+          <div class="prism-deleted-lead">
+            <svg
+              class="prism-deleted-icon"
+              viewBox="0 0 16 16"
+              width="14"
+              height="14"
+              aria-hidden="true"
+            >
+              <path
+                d="M8 1.6 14.4 13a.8.8 0 0 1-.7 1.2H2.3a.8.8 0 0 1-.7-1.2L8 1.6Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.35"
+                stroke-linejoin="round"
+              />
+              <line
+                x1="8"
+                y1="5.8"
+                x2="8"
+                y2="9.4"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linecap="round"
+              />
+              <circle cx="8" cy="11.7" r="0.85" fill="currentColor" />
+            </svg>
+            <span class="prism-deleted-text">
+              <strong id="prism-deleted-title" class="prism-deleted-title"
+                >Note moved to Trash in Zotero</strong
+              >
+              <span class="prism-deleted-sep" aria-hidden="true">&middot;</span>
+              <span id="prism-deleted-sub" class="prism-deleted-sub"
+                >Read-only — copy or export your Markdown before closing.</span
+              >
+            </span>
+          </div>
+          <div class="prism-deleted-actions">
+            <button
+              type="button"
+              id="prism-deleted-copy-btn"
+              class="prism-deleted-btn prism-deleted-btn-primary"
+              title="Copy full Markdown text to clipboard"
+            >
+              <svg
+                class="prism-deleted-btn-icon"
+                viewBox="0 0 16 16"
+                width="12"
+                height="12"
+                aria-hidden="true"
+              >
+                <rect
+                  x="5.2"
+                  y="5.2"
+                  width="8.2"
+                  height="8.8"
+                  rx="1.5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.35"
+                />
+                <path
+                  d="M3.4 10.6H3a1.4 1.4 0 0 1-1.4-1.4V3A1.4 1.4 0 0 1 3 1.6h6.2A1.4 1.4 0 0 1 10.6 3v.4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.35"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <span class="prism-deleted-btn-label">Copy Markdown</span>
+            </button>
+            <button
+              type="button"
+              id="prism-deleted-export-btn"
+              class="prism-deleted-btn"
+              title="Save note as a .md file"
+            >
+              <svg
+                class="prism-deleted-btn-icon"
+                viewBox="0 0 16 16"
+                width="12"
+                height="12"
+                aria-hidden="true"
+              >
+                <path
+                  d="M8 2.2v7.2M5.2 6.8 8 9.6l2.8-2.8"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.35"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M2.6 10.6v1.8A1.4 1.4 0 0 0 4 13.8h8a1.4 1.4 0 0 0 1.4-1.4v-1.8"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.35"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <span class="prism-deleted-btn-label">Export .md&hellip;</span>
+            </button>
+            <button
+              type="button"
+              id="prism-deleted-close-btn"
+              class="prism-deleted-btn prism-deleted-btn-close"
+              title="Close this standalone note window safely"
+              hidden
+            >
+              <svg
+                class="prism-deleted-btn-icon"
+                viewBox="0 0 16 16"
+                width="11"
+                height="11"
+                aria-hidden="true"
+              >
+                <path
+                  d="M4 4l8 8M12 4l-8 8"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.45"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <span class="prism-deleted-btn-label">Close Window</span>
+            </button>
+          </div>
+        </div>
+        <main id="prism-editor-canvas" class="prism-canvas">
+          <div id="prism-note-title-header" class="prism-note-title-header">
+            <div class="prism-note-title-inner">
+              <textarea
+                id="prism-note-title-input"
+                class="prism-note-title-input"
+                rows="1"
+                maxlength="240"
+                placeholder="Untitled Note"
+                aria-label="Note Title"
+                spellcheck="true"
+              ></textarea>
+            </div>
+          </div>
+          <div id="prism-editor-mount" class="prism-editor-mount"></div>
+          <div id="prism-floating-toc" class="prism-floating-toc" hidden></div>
+        </main>
+        <footer
+          id="prism-standalone-statusbar"
+          class="prism-statusbar"
+          role="contentinfo"
+          aria-label="Document Status"
+          hidden
+        >
+          <div class="prism-statusbar-left">
+            <button
+              type="button"
+              id="prism-statusbar-sidebar-btn"
+              class="prism-statusbar-btn"
+              aria-pressed="true"
+              title="Toggle Outline Sidebar (Cmd/Ctrl+Shift+L)"
+              aria-label="Toggle Outline Sidebar"
+            >
+              <svg
+                viewBox="0 0 16 16"
+                width="12"
+                height="12"
+                aria-hidden="true"
+              >
+                <rect
+                  x="1.8"
+                  y="2.4"
+                  width="12.4"
+                  height="11.2"
+                  rx="1.8"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.3"
+                />
+                <line
+                  x1="5.8"
+                  y1="2.8"
+                  x2="5.8"
+                  y2="13.2"
+                  stroke="currentColor"
+                  stroke-width="1.25"
+                />
+              </svg>
+              <span>Outline</span>
+            </button>
+            <span class="prism-statusbar-sep" aria-hidden="true"></span>
+            <button
+              type="button"
+              id="prism-focus-mode-btn"
+              class="prism-statusbar-btn prism-writing-mode-btn"
+              aria-pressed="false"
+              title="Focus Mode — dim inactive blocks (F8)"
+              aria-label="Toggle Focus Mode"
+            >
+              <svg
+                viewBox="0 0 16 16"
+                width="12"
+                height="12"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="8"
+                  cy="8"
+                  r="5.6"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.25"
+                  opacity="0.55"
+                />
+                <circle
+                  cx="8"
+                  cy="8"
+                  r="2.4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.4"
+                />
+                <circle cx="8" cy="8" r="0.8" fill="currentColor" />
+              </svg>
+              <span>Focus</span>
+            </button>
+            <button
+              type="button"
+              id="prism-typewriter-mode-btn"
+              class="prism-statusbar-btn prism-writing-mode-btn"
+              aria-pressed="false"
+              title="Typewriter Mode — keep active line centered (F9)"
+              aria-label="Toggle Typewriter Mode"
+            >
+              <svg
+                viewBox="0 0 16 16"
+                width="12"
+                height="12"
+                aria-hidden="true"
+              >
+                <line
+                  x1="2.6"
+                  y1="4.4"
+                  x2="13.4"
+                  y2="4.4"
+                  stroke="currentColor"
+                  stroke-width="1.15"
+                  stroke-linecap="round"
+                  opacity="0.45"
+                />
+                <line
+                  x1="2.6"
+                  y1="8"
+                  x2="13.4"
+                  y2="8"
+                  stroke="currentColor"
+                  stroke-width="1.65"
+                  stroke-linecap="round"
+                />
+                <line
+                  x1="2.6"
+                  y1="11.6"
+                  x2="10.2"
+                  y2="11.6"
+                  stroke="currentColor"
+                  stroke-width="1.15"
+                  stroke-linecap="round"
+                  opacity="0.45"
+                />
+              </svg>
+              <span>Typewriter</span>
+            </button>
+            <span class="prism-statusbar-sep" aria-hidden="true"></span>
+            <span
+              id="prism-standalone-save-status"
+              class="prism-statusbar-save"
+              data-state="ready"
+            >
+              <span class="prism-status-dot" aria-hidden="true"></span>
+              <span class="prism-status-label">Ready</span>
+            </span>
+          </div>
+          <div class="prism-statusbar-right">
+            <span
+              id="prism-standalone-stats"
+              class="prism-statusbar-stats"
+              aria-live="polite"
+            >
+              0 words &middot; 0 chars &middot; &lt; 1 min read
+            </span>
+            <div
+              class="prism-mode-switcher prism-statusbar-mode-switcher"
+              role="group"
+              aria-label="Editor View Mode"
+              title="Switch view mode (Cmd/Ctrl + /)"
+            >
+              <button
+                type="button"
+                class="prism-mode-btn"
+                data-mode="live"
+                aria-pressed="true"
+              >
+                Live
+              </button>
+              <button
+                type="button"
+                class="prism-mode-btn"
+                data-mode="split"
+                aria-pressed="false"
+              >
+                Split
+              </button>
+              <button
+                type="button"
+                class="prism-mode-btn"
+                data-mode="source"
+                aria-pressed="false"
+              >
+                Source
+              </button>
+            </div>
+          </div>
+        </footer>
+      </div>
+    </div>
+    <script src="./editor.js"></script>
+  </body>
+</html>

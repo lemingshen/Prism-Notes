@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: zotero:; frame-src 'none'; child-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none';"
+    />
+    <title>Prism Notes — Template Gallery &amp; Manager</title>
+    <link rel="stylesheet" href="../editor/katex.css" />
+    <link rel="stylesheet" href="../editor/editor.css" />
+    <link rel="stylesheet" href="./gallery.css" />
+  </head>
+  <body>
+    <div id="prism-gallery-app" class="prism-gallery-app" role="application">
+      <!-- ── 1. Gallery Browse & Organization View ── -->
+      <div id="prism-gallery-browse-view" class="prism-gallery-view">
+        <header class="prism-gallery-header">
+          <div class="prism-gallery-brand">
+            <span class="prism-gallery-brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 16 16" width="15" height="15">
+                <rect
+                  x="3"
+                  y="1.5"
+                  width="10.5"
+                  height="13"
+                  rx="2"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.35"
+                />
+                <line
+                  x1="5.8"
+                  y1="1.8"
+                  x2="5.8"
+                  y2="14.2"
+                  stroke="currentColor"
+                  stroke-width="1.2"
+                />
+                <line
+                  x1="1.5"
+                  y1="4.8"
+                  x2="3.8"
+                  y2="4.8"
+                  stroke="currentColor"
+                  stroke-width="1.35"
+                  stroke-linecap="round"
+                />
+                <line
+                  x1="1.5"
+                  y1="8"
+                  x2="3.8"
+                  y2="8"
+                  stroke="currentColor"
+                  stroke-width="1.35"
+                  stroke-linecap="round"
+                />
+                <line
+                  x1="1.5"
+                  y1="11.2"
+                  x2="3.8"
+                  y2="11.2"
+                  stroke="currentColor"
+                  stroke-width="1.35"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </span>
+            <div class="prism-gallery-brand-copy">
+              <h1 class="prism-gallery-title">
+                Template Gallery &amp; Manager
+              </h1>
+              <span id="prism-gallery-subtitle" class="prism-gallery-subtitle"
+                >Preview, create, organize, and apply Markdown templates</span
+              >
+            </div>
+            <span id="prism-gallery-count" class="prism-gallery-count">0</span>
+          </div>
+
+          <div class="prism-gallery-header-actions">
+            <div class="prism-gallery-search-wrap">
+              <svg
+                class="prism-gallery-search-icon"
+                viewBox="0 0 16 16"
+                width="13"
+                height="13"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="7.2"
+                  cy="7.2"
+                  r="4.8"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.4"
+                />
+                <line
+                  x1="10.8"
+                  y1="10.8"
+                  x2="14"
+                  y2="14"
+                  stroke="currentColor"
+                  stroke-width="1.4"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <input
+                type="search"
+                id="prism-gallery-search"
+                class="prism-gallery-search"
+                placeholder="Search templates by name, topic, or section…"
+                aria-label="Search templates"
+                autocomplete="off"
+              />
+              <button
+                type="button"
+                id="prism-gallery-search-clear"
+                class="prism-gallery-search-clear"
+                aria-label="Clear search"
+                hidden
+              >
+                &times;
+              </button>
+            </div>
+
+            <button
+              type="button"
+              id="prism-gallery-restore-all-btn"
+              class="prism-gallery-btn prism-gallery-btn-warn"
+              hidden
+              title="Restore all built-in templates to factory defaults while preserving custom templates"
+            >
+              Restore Built-ins
+            </button>
+
+            <button
+              type="button"
+              id="prism-gallery-new-btn"
+              class="prism-gallery-btn prism-gallery-btn-accent"
+              title="Create a new Markdown template (Cmd/Ctrl+N)"
+            >
+              <svg
+                viewBox="0 0 16 16"
+                width="13"
+                height="13"
+                aria-hidden="true"
+              >
+                <line
+                  x1="8"
+                  y1="3"
+                  x2="8"
+                  y2="13"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                />
+                <line
+                  x1="3"
+                  y1="8"
+                  x2="13"
+                  y2="8"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <span>New Template</span>
+            </button>
+          </div>
+        </header>
+
+        <nav
+          id="prism-gallery-categories"
+          class="prism-gallery-categories"
+          aria-label="Template Categories"
+        ></nav>
+
+        <main class="prism-gallery-body">
+          <section
+            class="prism-gallery-grid-pane"
+            aria-label="Available Templates"
+          >
+            <div
+              id="prism-gallery-grid"
+              class="prism-gallery-grid"
+              role="listbox"
+              aria-label="Template Market Cards"
+            ></div>
+            <div id="prism-gallery-empty" class="prism-gallery-empty" hidden>
+              <p class="prism-gallery-empty-title">
+                No templates match your filter
+              </p>
+              <p class="prism-gallery-empty-sub">
+                Try a different keyword, browse all categories, or create a new
+                template.
+              </p>
+              <div class="prism-gallery-empty-actions">
+                <button
+                  type="button"
+                  id="prism-gallery-reset-filters"
+                  class="prism-gallery-btn"
+                >
+                  Reset filters
+                </button>
+                <button
+                  type="button"
+                  id="prism-gallery-empty-new-btn"
+                  class="prism-gallery-btn prism-gallery-btn-accent"
+                >
+                  + New Template
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <aside
+            id="prism-gallery-inspector"
+            class="prism-gallery-inspector"
+            aria-label="Template Preview and Actions"
+          >
+            <div class="prism-inspector-header">
+              <div class="prism-inspector-lead">
+                <span
+                  id="prism-inspector-icon"
+                  class="prism-inspector-icon"
+                  aria-hidden="true"
+                ></span>
+                <div class="prism-inspector-meta">
+                  <div class="prism-inspector-title-row">
+                    <h2
+                      id="prism-inspector-title"
+                      class="prism-inspector-title"
+                    >
+                      Select a template
+                    </h2>
+                    <div
+                      id="prism-inspector-badges"
+                      class="prism-inspector-badges"
+                    ></div>
+                  </div>
+                  <p id="prism-inspector-desc" class="prism-inspector-desc"></p>
+                </div>
+              </div>
+
+              <div class="prism-inspector-manage-row">
+                <div
+                  class="prism-inspector-actions"
+                  role="toolbar"
+                  aria-label="Manage Selected Template"
+                >
+                  <button
+                    type="button"
+                    id="prism-gallery-edit-btn"
+                    class="prism-action-btn"
+                    title="Edit template in Prism Notes Markdown editor"
+                  >
+                    <svg
+                      viewBox="0 0 16 16"
+                      width="12"
+                      height="12"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M11.6 2.4 13.6 4.4 6 12l-2.8.8.8-2.8z"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.35"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                    <span>Edit</span>
+                  </button>
+                  <button
+                    type="button"
+                    id="prism-gallery-duplicate-btn"
+                    class="prism-action-btn"
+                    title="Duplicate template as a custom copy"
+                  >
+                    <svg
+                      viewBox="0 0 16 16"
+                      width="12"
+                      height="12"
+                      aria-hidden="true"
+                    >
+                      <rect
+                        x="5"
+                        y="5"
+                        width="8.4"
+                        height="8.4"
+                        rx="1.4"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.3"
+                      />
+                      <path
+                        d="M11 5V3.6A1.2 1.2 0 0 0 9.8 2.4H3.6A1.2 1.2 0 0 0 2.4 3.6v6.2A1.2 1.2 0 0 0 3.6 11H5"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.3"
+                      />
+                    </svg>
+                    <span>Duplicate</span>
+                  </button>
+                  <span class="prism-action-divider" aria-hidden="true"></span>
+                  <button
+                    type="button"
+                    id="prism-gallery-move-up-btn"
+                    class="prism-action-btn prism-action-btn-icon"
+                    title="Move earlier in template list (Alt+Up)"
+                    aria-label="Move template earlier"
+                  >
+                    <svg
+                      viewBox="0 0 16 16"
+                      width="12"
+                      height="12"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M4.2 9.8 8 6l3.8 3.8"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    id="prism-gallery-move-down-btn"
+                    class="prism-action-btn prism-action-btn-icon"
+                    title="Move later in template list (Alt+Down)"
+                    aria-label="Move template later"
+                  >
+                    <svg
+                      viewBox="0 0 16 16"
+                      width="12"
+                      height="12"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M4.2 6.2 8 10l3.8-3.8"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </button>
+                  <span class="prism-action-divider" aria-hidden="true"></span>
+                  <button
+                    type="button"
+                    id="prism-gallery-delete-btn"
+                    class="prism-action-btn prism-action-btn-danger"
+                    title="Delete template"
+                  >
+                    <svg
+                      viewBox="0 0 16 16"
+                      width="12"
+                      height="12"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M3 4.4h10M6.2 4.4V3.1c0-.5.4-.9.9-.9h1.8c.5 0 .9.4.9.9v1.3M4.4 4.4l.7 8.4c0 .6.5 1 1.1 1h3.6c.6 0 1.1-.4 1.1-1l.7-8.4"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.3"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                    <span>Delete</span>
+                  </button>
+                </div>
+
+                <div
+                  class="prism-preview-toggle"
+                  role="group"
+                  aria-label="Preview Format"
+                >
+                  <button
+                    type="button"
+                    class="prism-preview-toggle-btn"
+                    data-preview-mode="rendered"
+                    aria-pressed="true"
+                  >
+                    Rendered
+                  </button>
+                  <button
+                    type="button"
+                    class="prism-preview-toggle-btn"
+                    data-preview-mode="markdown"
+                    aria-pressed="false"
+                  >
+                    Markdown
+                  </button>
+                </div>
+              </div>
+
+              <div
+                id="prism-inspector-features"
+                class="prism-inspector-features"
+              ></div>
+              <div
+                id="prism-inspector-context"
+                class="prism-inspector-context"
+                hidden
+              ></div>
+            </div>
+
+            <div class="prism-inspector-stage">
+              <article
+                id="prism-inspector-rendered"
+                class="prism-preview-paper prism-preview-body"
+                aria-label="Rendered Markdown Preview"
+              ></article>
+              <pre
+                id="prism-inspector-source"
+                class="prism-preview-source"
+                aria-label="Raw Markdown Template Source"
+                hidden
+              ><code id="prism-inspector-source-code"></code></pre>
+            </div>
+
+            <footer class="prism-inspector-footer">
+              <div class="prism-inspector-footer-left">
+                <button
+                  type="button"
+                  id="prism-gallery-default-btn"
+                  class="prism-gallery-btn"
+                  title="Make this the default template for new notes"
+                >
+                  Set as Default
+                </button>
+                <button
+                  type="button"
+                  id="prism-gallery-restore-btn"
+                  class="prism-gallery-btn prism-gallery-btn-warn"
+                  hidden
+                  title="Restore built-in template back to its factory default"
+                >
+                  Restore Default
+                </button>
+              </div>
+              <div class="prism-inspector-footer-right">
+                <button
+                  type="button"
+                  id="prism-gallery-use-btn"
+                  class="prism-gallery-btn prism-gallery-btn-primary"
+                  title="Apply this template directly to your note (Enter)"
+                >
+                  <span>Use this template</span>
+                  <kbd class="prism-btn-kbd" aria-hidden="true">&crarr;</kbd>
+                </button>
+              </div>
+            </footer>
+          </aside>
+        </main>
+      </div>
+
+      <!-- ── 2. Template Markdown Editor Studio View (REQ-09 AC2) ── -->
+      <div
+        id="prism-gallery-studio-view"
+        class="prism-gallery-view prism-studio-view"
+        hidden
+      >
+        <header class="prism-studio-topbar">
+          <div class="prism-studio-topbar-left">
+            <button
+              type="button"
+              id="prism-studio-back-btn"
+              class="prism-gallery-btn"
+              title="Back to Template Gallery (Esc)"
+            >
+              <svg
+                viewBox="0 0 16 16"
+                width="13"
+                height="13"
+                aria-hidden="true"
+              >
+                <path
+                  d="M10.2 3.6 5.6 8l4.6 4.4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <span>Back</span>
+            </button>
+            <span id="prism-studio-heading" class="prism-studio-heading"
+              >New Template</span
+            >
+            <span
+              id="prism-studio-dirty-pill"
+              class="prism-studio-dirty-pill"
+              hidden
+              >Unsaved</span
+            >
+          </div>
+
+          <div
+            class="prism-preview-toggle prism-studio-mode-switcher"
+            role="group"
+            aria-label="Template Editor View Mode"
+          >
+            <button
+              type="button"
+              class="prism-studio-mode-btn"
+              data-studio-mode="live"
+              aria-pressed="true"
+              title="Live Render Mode (Cmd/Ctrl+/)"
+            >
+              Live
+            </button>
+            <button
+              type="button"
+              class="prism-studio-mode-btn"
+              data-studio-mode="split"
+              aria-pressed="false"
+              title="Split Preview Mode (Cmd/Ctrl+/)"
+            >
+              Split
+            </button>
+            <button
+              type="button"
+              class="prism-studio-mode-btn"
+              data-studio-mode="source"
+              aria-pressed="false"
+              title="Raw Markdown Source Mode (Cmd/Ctrl+/)"
+            >
+              Source
+            </button>
+          </div>
+
+          <div class="prism-studio-topbar-right">
+            <button
+              type="button"
+              id="prism-studio-cancel-btn"
+              class="prism-gallery-btn"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              id="prism-studio-save-btn"
+              class="prism-gallery-btn prism-gallery-btn-accent"
+              title="Save template to pool (Cmd/Ctrl+S)"
+            >
+              Save Template
+            </button>
+            <button
+              type="button"
+              id="prism-studio-save-use-btn"
+              class="prism-gallery-btn prism-gallery-btn-primary"
+              title="Save template and apply directly to your note (Cmd/Ctrl+Enter)"
+            >
+              Save &amp; Use
+            </button>
+          </div>
+        </header>
+
+        <section class="prism-studio-meta-bar" aria-label="Template Metadata">
+          <div class="prism-studio-field prism-studio-field-name">
+            <label for="prism-studio-name" class="prism-studio-field-label"
+              >Template Name <span aria-hidden="true">*</span></label
+            >
+            <input
+              type="text"
+              id="prism-studio-name"
+              class="prism-studio-input"
+              placeholder="e.g., Robotics Paper Review"
+              autocomplete="off"
+              required
+            />
+          </div>
+          <div class="prism-studio-field prism-studio-field-category">
+            <label for="prism-studio-category" class="prism-studio-field-label"
+              >Category</label
+            >
+            <input
+              type="text"
+              id="prism-studio-category"
+              class="prism-studio-input"
+              list="prism-studio-category-list"
+              placeholder="Academic"
+              autocomplete="off"
+            />
+            <datalist id="prism-studio-category-list"></datalist>
+          </div>
+          <div class="prism-studio-field prism-studio-field-desc">
+            <label for="prism-studio-desc" class="prism-studio-field-label"
+              >Description</label
+            >
+            <input
+              type="text"
+              id="prism-studio-desc"
+              class="prism-studio-input"
+              placeholder="Short summary shown in the Template Gallery…"
+              autocomplete="off"
+            />
+          </div>
+        </section>
+
+        <div class="prism-studio-workspace">
+          <div class="prism-studio-editor-pane">
+            <div
+              id="prism-studio-editor-mount"
+              class="prism-studio-editor-mount"
+              aria-label="Template Markdown Editor"
+            ></div>
+            <footer class="prism-studio-statusbar">
+              <span id="prism-studio-stats" class="prism-studio-stats"
+                >0 lines · 0 words</span
+              >
+              <span id="prism-studio-hint" class="prism-studio-hint"
+                >Cmd/Ctrl+S save · Cmd/Ctrl+/ view mode · Click variables to
+                insert at cursor</span
+              >
+            </footer>
+          </div>
+
+          <aside
+            id="prism-studio-vars-pane"
+            class="prism-studio-vars-pane"
+            aria-label="Template Variable Placeholders"
+          >
+            <div class="prism-studio-vars-header">
+              <div class="prism-studio-vars-title-row">
+                <h2 class="prism-studio-vars-title">Variables</h2>
+                <span
+                  id="prism-studio-var-feedback"
+                  class="prism-studio-var-feedback"
+                  aria-live="polite"
+                ></span>
+              </div>
+              <p class="prism-studio-vars-sub">
+                Click any placeholder to insert it at your cursor.
+              </p>
+              <input
+                type="search"
+                id="prism-studio-var-search"
+                class="prism-studio-var-search"
+                placeholder="Filter variables…"
+                aria-label="Filter template variables"
+                autocomplete="off"
+              />
+            </div>
+            <div
+              id="prism-studio-vars-list"
+              class="prism-studio-vars-list"
+            ></div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- ── 3. Accessible Confirmation Modal (Delete / Restore All / Discard) ── -->
+      <div
+        id="prism-gallery-confirm-backdrop"
+        class="prism-confirm-backdrop"
+        hidden
+      >
+        <div
+          class="prism-confirm-dialog"
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="prism-confirm-title"
+          aria-describedby="prism-confirm-message"
+        >
+          <h2 id="prism-confirm-title" class="prism-confirm-title">
+            Confirm Action
+          </h2>
+          <p id="prism-confirm-message" class="prism-confirm-message"></p>
+          <div class="prism-confirm-actions">
+            <button
+              type="button"
+              id="prism-confirm-cancel"
+              class="prism-gallery-btn"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              id="prism-confirm-ok"
+              class="prism-gallery-btn prism-gallery-btn-danger"
+            >
+              Delete
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="./gallery.js"></script>
+  </body>
+</html>

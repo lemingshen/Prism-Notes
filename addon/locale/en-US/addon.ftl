@@ -1,0 +1,3 @@
+startup-begin = Prism Notes is loading...
+startup-finish = Prism Notes is ready
+prefs-title = Prism Notes

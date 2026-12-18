@@ -1,0 +1,3 @@
+startup-begin = Prism Notes 正在加载...
+startup-finish = Prism Notes 已就绪
+prefs-title = Prism Notes

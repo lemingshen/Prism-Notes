@@ -1,0 +1,10 @@
+.scaffold
+.vscode
+build
+coverage
+logs
+node_modules
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+requirements.md

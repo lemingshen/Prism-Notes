@@ -1,0 +1,40 @@
+<?xml version="1.0"?>
+<?xml-stylesheet href="chrome://global/skin/" type="text/css"?>
+<?xml-stylesheet href="chrome://zotero/skin/zotero.css" type="text/css"?>
+<window
+  id="prismnotes-save-template-window"
+  windowtype="prismnotes:save-template"
+  title="Prism Notes — Save Note as Template"
+  orient="vertical"
+  width="540"
+  height="600"
+  minwidth="420"
+  minheight="480"
+  persist="screenX screenY width height"
+  onload="Zotero.__addonInstance__?.hooks.onSaveTemplateWindowLoad?.(window)"
+  style="margin: 0; padding: 0; display: flex; flex-direction: column"
+  xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
+  xmlns:html="http://www.w3.org/1999/xhtml"
+>
+  <script src="chrome://zotero/content/include.js" />
+  <keyset>
+    <key
+      id="prismnotes-save-tpl-key-close"
+      key="W"
+      modifiers="accel"
+      oncommand="window.close()"
+    />
+  </keyset>
+  <vbox
+    id="prism-save-template-root"
+    flex="1"
+    style="
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      height: 100%;
+    "
+  />
+</window>
