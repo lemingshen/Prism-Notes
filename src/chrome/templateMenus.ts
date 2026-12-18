@@ -10,6 +10,7 @@ import { openSaveTemplateDialogWindow } from "./saveTemplateDialog";
 import { openStandaloneNoteWindow } from "./standaloneWindowManager";
 import { openTemplateGalleryWindow } from "./templateGalleryWindow";
 import { getTemplatePool, onTemplatePoolChange } from "./templateStore";
+import { checkForPluginUpdatesNow } from "./updateService";
 
 const registeredMenuIds: string[] = [];
 let unsubscribePool: (() => void) | null = null;
@@ -306,6 +307,30 @@ function syncTemplateMenus(): void {
     }
   } catch (err) {
     ztoolkit.log(`Failed to register menu ${toolsMenuID}`, err);
+  }
+
+  // Also add a top-level Tools menu shortcut to check for Prism Notes updates
+  const toolsUpdateMenuID = `${ref}-tools-check-updates`;
+  try {
+    const registered = menuManager.registerMenu({
+      menuID: toolsUpdateMenuID,
+      pluginID,
+      target: "main/menubar/tools",
+      menus: [
+        {
+          menuType: "menuitem",
+          l10nID: `${ref}-menu-tools-check-updates`,
+          onCommand: () => {
+            void checkForPluginUpdatesNow("manual");
+          },
+        },
+      ],
+    });
+    if (registered) {
+      registeredMenuIds.push(registered);
+    }
+  } catch (err) {
+    ztoolkit.log(`Failed to register menu ${toolsUpdateMenuID}`, err);
   }
 }
 

@@ -33,6 +33,7 @@ import {
   startTemplateSyncService,
   stopTemplateSyncService,
 } from "./chrome/templateSync";
+import { startUpdateChecker, stopUpdateChecker } from "./chrome/updateService";
 import { initLocale } from "./utils/locale";
 import { createZToolkit } from "./utils/ztoolkit";
 
@@ -187,6 +188,7 @@ async function onStartup(): Promise<void> {
   registerDefaultTemplateAutoApplyObserver();
   registerNoteWindowObserver();
   registerQuitObserver();
+  startUpdateChecker();
 
   await Promise.all(
     Zotero.getMainWindows().map((win) => onMainWindowLoad(win)),
@@ -220,6 +222,7 @@ async function onMainWindowUnload(win: Window): Promise<void> {
  * SQLite note saves across embedded and standalone windows before Zotero closes.
  */
 async function onAppShutdown(): Promise<void> {
+  stopUpdateChecker();
   unregisterQuitObserver();
   try {
     await flushAllNoteHosts();
@@ -259,6 +262,7 @@ async function onShutdown(): Promise<void> {
   closeAllStandaloneNoteWindows();
   closeSaveTemplateDialogWindow();
   closeTemplateGalleryWindow();
+  stopUpdateChecker();
   stopNoteSyncBus();
   stopTemplateSyncService();
   unregisterTemplateMenus();

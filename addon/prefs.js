@@ -22,3 +22,6 @@ pref("standaloneWindowX", "");
 pref("standaloneWindowY", "");
 pref("standaloneSidebarWidth", 252);
 pref("standaloneSidebarCollapsed", false);
+pref("autoCheckUpdates", true);
+pref("lastUpdateCheckAt", "");
+pref("skippedUpdateVersion", "");

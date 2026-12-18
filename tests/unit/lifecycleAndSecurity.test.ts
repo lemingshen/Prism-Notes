@@ -415,6 +415,7 @@ describe("REQ-25: Zotero 7 & 8 Bootstrapped Lifecycle & Sandboxed Security Host"
       expect(hooksSrc).toContain("unregisterPreferencePane()");
       expect(hooksSrc).toContain("unregisterTemplateMenus()");
       expect(hooksSrc).toContain("stopNoteSyncBus()");
+      expect(hooksSrc).toContain("stopUpdateChecker()");
       expect(hooksSrc).toContain("stopTemplateSyncService()");
       expect(hooksSrc).toContain(
         "unregisterDefaultTemplateAutoApplyObserver()",

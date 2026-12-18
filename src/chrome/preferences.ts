@@ -43,6 +43,15 @@ import {
   syncTemplatePoolNow,
   type TemplateSyncStatus,
 } from "./templateSync";
+import {
+  checkForPluginUpdatesNow,
+  getUpdateCheckStatus,
+  installAvailablePluginUpdate,
+  onUpdateStatusChange,
+  openReleasesPage,
+  setAutoCheckUpdatesEnabled,
+  type UpdateCheckStatus,
+} from "./updateService";
 
 const XHTML_NS = "http://www.w3.org/1999/xhtml";
 const cleanupByWindow = new WeakMap<Window, () => void>();
@@ -190,6 +199,27 @@ export function registerPrefsScripts(win: Window): void {
   const syncNowBtn = doc.getElementById(
     `zotero-prefpane-${ref}-syncTemplatesNow`,
   ) as HTMLButtonElement | null;
+  const autoUpdatesCheckbox = doc.getElementById(
+    `zotero-prefpane-${ref}-autoCheckUpdates`,
+  ) as (HTMLElement & { checked?: boolean }) | null;
+  const updateStatusCard = doc.getElementById(
+    `zotero-prefpane-${ref}-updateStatusCard`,
+  );
+  const updateStatusText = doc.getElementById(
+    `zotero-prefpane-${ref}-updateStatusText`,
+  );
+  const updateStatusSub = doc.getElementById(
+    `zotero-prefpane-${ref}-updateStatusSub`,
+  );
+  const checkUpdatesBtn = doc.getElementById(
+    `zotero-prefpane-${ref}-checkUpdatesNow`,
+  ) as HTMLButtonElement | null;
+  const installUpdateBtn = doc.getElementById(
+    `zotero-prefpane-${ref}-installUpdateBtn`,
+  ) as HTMLButtonElement | null;
+  const releaseNotesBtn = doc.getElementById(
+    `zotero-prefpane-${ref}-releaseNotesBtn`,
+  ) as HTMLButtonElement | null;
   const listContainer = doc.getElementById(
     `zotero-prefpane-${ref}-templateList`,
   );
@@ -250,7 +280,8 @@ export function registerPrefsScripts(win: Window): void {
     !defaultSelect &&
     !restoreAllBtn &&
     !fontFamilyPresetSelect &&
-    !annotationTemplateTextarea
+    !annotationTemplateTextarea &&
+    !checkUpdatesBtn
   ) {
     return;
   }
@@ -529,6 +560,75 @@ export function registerPrefsScripts(win: Window): void {
       syncStatusText.textContent = `Synced via Zotero · ${countLabel} · ${timeStr}`;
     } else {
       syncStatusText.textContent = `Zotero Sync enabled · ${countLabel}`;
+    }
+  };
+
+  const renderUpdateStatus = (status: UpdateCheckStatus): void => {
+    if (updateStatusCard) {
+      updateStatusCard.setAttribute("data-state", status.state);
+    }
+    if (autoUpdatesCheckbox) {
+      autoUpdatesCheckbox.checked = status.enabled;
+    }
+    if (checkUpdatesBtn) {
+      checkUpdatesBtn.disabled =
+        status.state === "checking" || status.state === "installing";
+    }
+    const hasUpdate = Boolean(status.availableUpdate);
+    if (installUpdateBtn) {
+      installUpdateBtn.hidden = !hasUpdate || status.state === "installed";
+      installUpdateBtn.disabled = status.state === "installing";
+    }
+    if (releaseNotesBtn) {
+      releaseNotesBtn.hidden = !hasUpdate;
+    }
+    if (updateStatusText) {
+      if (status.state === "checking") {
+        updateStatusText.textContent = "Checking GitHub Releases for updates…";
+      } else if (status.state === "installing" && status.availableUpdate) {
+        updateStatusText.textContent = `Installing Prism Notes v${status.availableUpdate.version}…`;
+      } else if (status.state === "installed" && status.availableUpdate) {
+        updateStatusText.textContent = `Updated to v${status.availableUpdate.version}`;
+      } else if (status.state === "available" && status.availableUpdate) {
+        updateStatusText.textContent = `Update available: v${status.availableUpdate.version} (current: v${status.currentVersion})`;
+      } else if (status.state === "up-to-date") {
+        updateStatusText.textContent = `Prism Notes v${status.currentVersion} · Up to date`;
+      } else if (status.state === "error") {
+        updateStatusText.textContent =
+          status.errorMessage ||
+          "Update check failed — click Check for Updates to retry";
+      } else {
+        updateStatusText.textContent = `Prism Notes v${status.currentVersion}`;
+      }
+    }
+    if (updateStatusSub) {
+      const scheduleLabel = status.enabled
+        ? "Checks on Zotero startup & daily (every 24h)"
+        : "Automatic checks paused";
+      if (status.lastCheckedAt) {
+        updateStatusSub.removeAttribute("data-l10n-id");
+        let checkedStr: string;
+        try {
+          checkedStr = new Date(status.lastCheckedAt).toLocaleString([], {
+            month: "short",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+          });
+        } catch {
+          checkedStr = String(status.lastCheckedAt);
+        }
+        updateStatusSub.textContent = `Last checked: ${checkedStr} · ${scheduleLabel}`;
+      } else if (!status.enabled) {
+        updateStatusSub.removeAttribute("data-l10n-id");
+        updateStatusSub.textContent = scheduleLabel;
+      } else {
+        updateStatusSub.setAttribute(
+          "data-l10n-id",
+          prefL10n("pref-updates-schedule-note"),
+        );
+        updateStatusSub.textContent = scheduleLabel;
+      }
     }
   };
 
@@ -971,6 +1071,18 @@ export function registerPrefsScripts(win: Window): void {
   const handleSyncNowClick = (): void => {
     void syncTemplatePoolNow({ triggerZoteroSync: true });
   };
+  const handleAutoUpdatesCommand = (): void => {
+    setAutoCheckUpdatesEnabled(Boolean(autoUpdatesCheckbox?.checked));
+  };
+  const handleCheckUpdatesClick = (): void => {
+    void checkForPluginUpdatesNow("manual");
+  };
+  const handleInstallUpdateClick = (): void => {
+    void installAvailablePluginUpdate();
+  };
+  const handleReleaseNotesClick = (): void => {
+    openReleasesPage();
+  };
   const handleNewTemplateClick = (): void => {
     openManagerWindow(win, { initialAction: "create" });
   };
@@ -992,6 +1104,10 @@ export function registerPrefsScripts(win: Window): void {
   defaultSelect?.addEventListener("command", handleDefaultChange);
   syncCheckbox?.addEventListener("command", handleSyncToggleCommand);
   syncNowBtn?.addEventListener("click", handleSyncNowClick);
+  autoUpdatesCheckbox?.addEventListener("command", handleAutoUpdatesCommand);
+  checkUpdatesBtn?.addEventListener("click", handleCheckUpdatesClick);
+  installUpdateBtn?.addEventListener("click", handleInstallUpdateClick);
+  releaseNotesBtn?.addEventListener("click", handleReleaseNotesClick);
   newTemplateBtn?.addEventListener("click", handleNewTemplateClick);
   openGalleryBtn?.addEventListener("click", handleOpenGalleryClick);
   restoreAllBtn?.addEventListener("click", handleRestoreAllClick);
@@ -1028,13 +1144,24 @@ export function registerPrefsScripts(win: Window): void {
   const unsubscribeSyncStatus = onTemplateSyncStatusChange((status) => {
     renderSyncStatus(status);
   });
+  const unsubscribeUpdateStatus = onUpdateStatusChange((status) => {
+    renderUpdateStatus(status);
+  });
 
   const cleanup = (): void => {
     unsubscribe();
     unsubscribeSyncStatus();
+    unsubscribeUpdateStatus();
     defaultSelect?.removeEventListener("command", handleDefaultChange);
     syncCheckbox?.removeEventListener("command", handleSyncToggleCommand);
     syncNowBtn?.removeEventListener("click", handleSyncNowClick);
+    autoUpdatesCheckbox?.removeEventListener(
+      "command",
+      handleAutoUpdatesCommand,
+    );
+    checkUpdatesBtn?.removeEventListener("click", handleCheckUpdatesClick);
+    installUpdateBtn?.removeEventListener("click", handleInstallUpdateClick);
+    releaseNotesBtn?.removeEventListener("click", handleReleaseNotesClick);
     newTemplateBtn?.removeEventListener("click", handleNewTemplateClick);
     openGalleryBtn?.removeEventListener("click", handleOpenGalleryClick);
     restoreAllBtn?.removeEventListener("click", handleRestoreAllClick);
@@ -1079,6 +1206,7 @@ export function registerPrefsScripts(win: Window): void {
 
   renderPool(getTemplatePool());
   renderSyncStatus(getTemplateSyncStatus());
+  renderUpdateStatus(getUpdateCheckStatus());
   syncTypographyControlsFromPrefs();
   syncAnnotationControlsFromPrefs();
 }

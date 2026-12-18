@@ -27,6 +27,67 @@
       preference="openStandaloneOnDoubleClick"
       data-l10n-id="pref-open-standalone-dblclick"
     />
+    <checkbox
+      id="zotero-prefpane-__addonRef__-autoCheckUpdates"
+      preference="autoCheckUpdates"
+      data-l10n-id="pref-auto-check-updates"
+    />
+    <html:div
+      id="zotero-prefpane-__addonRef__-updateStatusCard"
+      class="prism-pref-update-card"
+      data-state="idle"
+    >
+      <html:div class="prism-pref-sync-info">
+        <html:div class="prism-pref-sync-headline">
+          <html:span
+            class="prism-pref-update-dot"
+            aria-hidden="true"
+          ></html:span>
+          <html:span
+            id="zotero-prefpane-__addonRef__-updateStatusText"
+            class="prism-pref-sync-text"
+          >
+            Prism Notes v__buildVersion__
+          </html:span>
+        </html:div>
+        <html:div
+          id="zotero-prefpane-__addonRef__-updateStatusSub"
+          class="prism-pref-sync-sub"
+          data-l10n-id="pref-updates-schedule-note"
+        >
+          Automatically checks GitHub Releases on Zotero startup and once every
+          24 hours.
+        </html:div>
+      </html:div>
+      <html:div class="prism-pref-update-actions">
+        <html:button
+          type="button"
+          id="zotero-prefpane-__addonRef__-releaseNotesBtn"
+          class="prism-pref-btn"
+          data-l10n-id="pref-updates-release-notes"
+          hidden="hidden"
+        >
+          Release Notes
+        </html:button>
+        <html:button
+          type="button"
+          id="zotero-prefpane-__addonRef__-installUpdateBtn"
+          class="prism-pref-btn prism-pref-btn-primary"
+          data-l10n-id="pref-updates-install"
+          hidden="hidden"
+        >
+          Install Update
+        </html:button>
+        <html:button
+          type="button"
+          id="zotero-prefpane-__addonRef__-checkUpdatesNow"
+          class="prism-pref-btn"
+          data-l10n-id="pref-updates-check-now"
+        >
+          Check for Updates
+        </html:button>
+      </html:div>
+    </html:div>
   </groupbox>
 
   <groupbox>

@@ -377,6 +377,62 @@
   color: var(--fill-secondary, currentColor);
 }
 
+/* REQ-25: Automatic Startup & Daily Update Status Card */
+.prism-pref-update-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 4px 0 6px 20px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border50, rgba(128, 128, 128, 0.24));
+  background: var(--color-sidepane, rgba(128, 128, 128, 0.05));
+  max-width: 640px;
+}
+
+.prism-pref-update-card[data-state="available"] {
+  border-color: var(--accent-blue30, rgba(64, 114, 229, 0.42));
+  background: var(--accent-blue10, rgba(64, 114, 229, 0.08));
+}
+
+.prism-pref-update-dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--fill-secondary, #888888);
+}
+
+.prism-pref-update-card[data-state="up-to-date"] .prism-pref-update-dot,
+.prism-pref-update-card[data-state="installed"] .prism-pref-update-dot {
+  background: #16a34a;
+}
+
+.prism-pref-update-card[data-state="checking"] .prism-pref-update-dot,
+.prism-pref-update-card[data-state="installing"] .prism-pref-update-dot {
+  background: var(--accent-blue, #4072e5);
+}
+
+.prism-pref-update-card[data-state="available"] .prism-pref-update-dot {
+  background: #d97706;
+}
+
+.prism-pref-update-card[data-state="error"] .prism-pref-update-dot {
+  background: #dc2626;
+}
+
+.prism-pref-update-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.prism-pref-update-actions button[hidden] {
+  display: none !important;
+}
+
 /* REQ-18: Appearance, Typography Controls & Live Preview Card */
 .prism-pref-typo-note {
   font-size: 11.5px;

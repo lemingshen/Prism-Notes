@@ -28,6 +28,9 @@ declare namespace _ZoteroTypes {
       "standaloneWindowY": string;
       "standaloneSidebarWidth": number;
       "standaloneSidebarCollapsed": boolean;
+      "autoCheckUpdates": boolean;
+      "lastUpdateCheckAt": string;
+      "skippedUpdateVersion": string;
     };
   }
 }
