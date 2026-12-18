@@ -1,0 +1,59 @@
+---
+title: 无损同步与原生兼容
+description: 了解 Prism Notes 的双负载 HTML + Gzip Markdown 存储信封、Zotero 与 WebDAV 同步、历史笔记保护、外部编辑冲突对比与退出前同步落盘机制。
+---
+
+import { DocScreenshot } from "../../../components/DocScreenshot";
+import { EditorPreviewMock } from "../../../components/EditorPreviewMock";
+
+# 无损同步与原生兼容
+
+科研文献库往往伴随我们数十年。Prism Notes 采用**双负载无损存储信封（Dual-Payload Envelope）**，将全部笔记数据严格保存在 Zotero 原生笔记 HTML 字段中 —— 在桌面端为你提供 100% 原汁原味的 Markdown 体验，同时在 Zotero iOS、Android、网页版及原生桌面端始终可读可用，彻底告别格式锁定。
+
+<DocScreenshot
+  name="tour-export-sync"
+  title="Prism Notes — 双负载无损存储信封与同步"
+  caption="每次保存同时写入标准 Zotero HTML 与确定性 Gzip 压缩 Markdown 负载，并附带规范化 SHA-256 哈希用于冲突检测。"
+  fallbackVisual={<EditorPreviewMock kind="export-sync" />}
+/>
+
+## 双负载存储架构原理
+
+每当你在 Prism Notes 中保存一篇笔记，插件都会向 Zotero 写入一份完全合法的标准 HTML 文档，内部包含同步维护的两层内容：
+
+1. **标准可见 HTML 正文层：** 经由安全清洗的规范 HTML（标题、列表、表格、引用块、链接、内嵌图片与批注徽章）。Zotero 全文检索索引的是这一层，Zotero 移动端、网页版与未安装插件的原生桌面端直接渲染的也是这一层。
+2. **嵌入式无损 Markdown 负载层：** 以确定性 `gzip`（`level: 6`, `mtime: 0`）压缩封装的精确 Markdown 原文，并计算同步 **SHA-256** 规范正文哈希（`computeCanonicalBodyHash`）。
+
+### 为什么这样设计？
+
+- **零数据锁定：** 即使日后卸载或禁用 Prism Notes，你的每一篇笔记在 Zotero 原生编辑器中依然排版工整、可自由继续编辑。
+- **零语法损毁：** 复杂 LaTeX 公式、Mermaid 图表源码、自定义 `<details>`、书签卡片、网页嵌入与精确缩进在重启、Zotero Data Sync 与 WebDAV 同步后一字不差。
+- **原生全文检索可用：** Zotero 自带的快速搜索与高级搜索无需任何额外配置即可搜到 Prism 笔记中的所有内容。
+
+## Zotero Data Sync 与 WebDAV 完整支持
+
+无论你使用官方 **Zotero Storage** 还是自建 **WebDAV** 网盘（如坚果云、Nextcloud、群晖 NAS）：
+
+- **笔记正文与 Markdown 源码：** 直接保存在 Zotero 笔记 HTML 字段内，随 Zotero Data Sync 自动加密同步。
+- **粘贴图片与 PDF 区域截图：** 均保存为 Zotero 原生内嵌图片附件（`zotero://note-image/...`），随 Zotero Storage 或 WebDAV 无缝同步与去重。
+- **自定义模板池：** 在 **设置 → Prism Notes → 模板** 中启用 **通过 Zotero 同步自定义模板** 后，自定义模板同样自动跨设备同步。
+
+## 历史笔记无损打开与原生一键切换
+
+- **历史 HTML 笔记零改动：** 打开安装插件前已有的 Zotero 笔记时，界面顶部仅展示轻量提示 **历史 Zotero HTML · 未编辑前原笔记保持不变**；除非你主动修改，否则原笔记字节不改。
+- **一键切换原生编辑器：** 随时点击顶部工具栏右侧的 **原生（Native）** 按钮，即可在当前面板切回 Zotero 原生编辑器；再次点击即可随时切回 Prism Notes。
+
+## 外部编辑冲突检测与可视化 Diff 抽屉
+
+如果你在 **Zotero iOS/Android**、**Zotero 网页版** 或另一台未装插件的电脑上修改了某篇 Prism 笔记：
+
+1. 当桌面端 Prism Notes 重新打开该笔记时，会即时重新计算可见 HTML 正文的规范化 SHA-256 哈希，并与上次 Prism 保存时记录的哈希比对。
+2. 一旦检测到外部修改，Prism Notes **绝不会静默覆盖**你的移动端编辑！
+3. 编辑器顶部会弹出非阻塞的 **外部编辑冲突提示条**，点击即可展开 **可视化 Diff 对比抽屉**，清晰对比外部修改与原 Markdown 源码，任选 **采纳外部修改** 或 **保留 Prism Markdown**。
+
+## 关闭与切换前同步落盘
+
+刚打完最后一句就立即切换文献、关闭独立窗口或按下 `Cmd/Ctrl + Q` 退出 Zotero？
+
+- Prism Notes 全程使用同步 SHA-256 与 `fflate.gzipSync`，确保所有待保存修改在标签切换、条目录切换与窗口销毁钩子中同步完成落盘，杜绝丢字。
+- 当 Prism Notes 接管某笔记面板时，Zotero 底层隐藏的原生 `EditorInstance` 会被安全静默，杜绝后台旧定时器误覆盖刚刚保存的 Prism 内容。

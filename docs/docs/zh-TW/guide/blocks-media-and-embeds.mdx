@@ -1,0 +1,68 @@
+---
+title: Notion 區塊、圖片與網頁嵌入
+description: 透過 Notion 風格區塊手把拖曳排序、貼上本機圖片並支援 WebDAV 同步與燈箱縮放，以及將網址轉為書籤卡片或互動網頁/影片嵌入。
+---
+
+import { DocScreenshot } from "../../../components/DocScreenshot";
+import { EditorPreviewMock } from "../../../components/EditorPreviewMock";
+
+# Notion 區塊、圖片與網頁嵌入
+
+Prism Notes 將現代區塊編輯器的直覺操作帶進 Zotero，同時維持 100% 標準可攜的純文字 Markdown。每個段落、標題、清單、表格、程式碼、圖片或嵌入卡片都可在滑鼠懸停時流暢調整順序或轉換類型。
+
+<DocScreenshot
+  name="tour-blocks-embeds"
+  title="Prism Notes — Notion 風格區塊手把與富媒體書籤"
+  caption="懸停任意 Markdown 區塊即可顯示 + 新增與 ⋮⋮ 拖曳手把；貼上網址即可選擇轉換為書籤卡片或網頁/影片嵌入。"
+  fallbackVisual={<EditorPreviewMock kind="blocks-embeds" />}
+/>
+
+## Notion 風格區塊手把（`+` 與 `⋮⋮`）
+
+在即時模式下將游標移至區塊左側邊距，即會顯示兩個清爽操作按鈕：
+
+1. **`+`（快速插入區塊）：** 於目前區塊下方開啟分類選單，一鍵插入標題（`H1–H3`）、清單、待辦核取方塊、引用、程式碼區塊、數學公式、表格、Mermaid 圖表、摺疊 `<details>` 或分隔線。
+2. **`⋮⋮`（拖曳手把與區塊選單）：**
+   - **垂直拖曳：** 按住 `⋮⋮` 上下移動即可重新排列整段文字、多行程式碼、表格、公式或整個清單，並顯示清晰放置指示線。
+   - **點擊選單：**
+     - **編輯原始碼**（`F2` / `Cmd/Ctrl + Shift + E`）
+     - **轉換為…**（在段落、標題、清單、待辦與引用間快速切換）
+     - **上移 / 下移區塊**（`Alt + ↑` / `Alt + ↓`）
+     - **複製區塊（Duplicate）**（`Cmd/Ctrl + Shift + D`）
+     - **複製區塊 Markdown**
+     - **刪除區塊**
+
+:::tip 全鍵盤區塊操控
+無需切換滑鼠：按 `Alt + ↑` / `Alt + ↓` 上下移動區塊，`Cmd/Ctrl + Shift + D` 複製目前區塊，`Cmd/Ctrl + Shift + B` 直接於下方插入新區塊。
+:::
+
+## 本機圖片貼上、WebDAV 同步與燈箱縮放
+
+- **剪貼簿直接貼上（`Cmd/Ctrl + V`）：** 支援直接貼上螢幕截圖、瀏覽器複製圖像或繪圖軟體輸出。
+- **拖曳本機檔案：** 直接將 `.png`、`.jpg`、`.jpeg`、`.webp`、`.gif` 或 `.svg` 拖進編輯器。
+- **Zotero 原生附件格式：** 圖片會以標準 Zotero 筆記內嵌附件（`zotero://note-image/...`）儲存，避免膨脹的 base64 編碼，原生相容 **Zotero Storage** 與第三方 **WebDAV**。
+- **自動清理孤立圖片：** 刪除筆記中的圖片參考並儲存後，外掛會安全清理不再被引用的多餘附件。
+- **互動式圖片燈箱（Lightbox）：** 點擊圖片或 **放大** 按鈕可開啟全視窗檢視器，支援滾輪縮放、拖曳平移、重設 `1:1` 與 `Esc` 關閉。
+
+## Notion 風格網址貼上選單
+
+在即時模式單獨貼上 `http://` 或 `https://` 網址時，下方會彈出俐落的轉換選單：
+
+| 選項                           | 效果                                                                                                              |
+| :----------------------------- | :---------------------------------------------------------------------------------------------------------------- |
+| **保留為網址（URL）**          | 保留簡潔可點擊連結（按住 `Cmd/Ctrl + 點擊` 於外部瀏覽器開啟）。                                                   |
+| **建立書籤卡片（Bookmark）**   | 透過 Zotero 橋接自動擷取網頁標題、簡介、網站圖示與 Open Graph 縮圖，呈現為精緻書籤卡片並持久保存。                |
+| **建立網頁/影片嵌入（Embed）** | 直接在筆記中內嵌互動網頁或影片播放器（支援 YouTube、Bilibili、Vimeo、Desmos、GitHub Gist、Figma 等 HTTPS 網站）。 |
+
+:::info 原生 Chrome 門戶確保影片與網頁流暢載入
+為突破 Zotero 沙箱 iframe 對第三方網站的載入限制，Prism Notes 透過受控管的原生 Zotero Chrome `<browser>` 門戶精準對齊疊合於筆記畫布之上，使 YouTube、Desmos 等內容在主側邊欄與獨立視窗皆可正常播放，並於標題列提供 **編輯** 與 **外部開啟** 按鈕。
+:::
+
+## 安全 HTML 支援與文末空白行
+
+Prism Notes 允許常用結構化 HTML 並全面經由 **DOMPurify** 與屬性白名單淨化：
+
+- **可摺疊區塊（`<details>` / `<summary>`）：** 適合收納完整證明推導、附錄表格或長段實驗日誌。
+- **行內語意標籤：** `<mark>`、`<kbd>`、`<sub>`、`<sup>`、`<u>`、`<abbr>`、`<br>`、`<figure>`、`<figcaption>` 與 `<div align="center">`。
+- **安全 `<iframe>` 限制：** 僅允許 `https://` 與 `http://` 網址（自動升級 `//...` 為 `https://`），移除 `srcdoc` 與 `on*` 屬性，強制 `loading="lazy"` 並以白名單過濾行內 `style`。
+- **文末常駐空白行：** 筆記尾端始終維持一行空列，點擊底部可直接繼續書寫，絕不會誤觸編輯最後一個複雜區塊。

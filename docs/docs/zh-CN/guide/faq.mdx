@@ -1,0 +1,61 @@
+---
+title: 常见问题、安全架构与贡献
+description: 常见使用排障、沙箱隔离与 DOMPurify 安全架构说明，以及本地开发与贡献指南。
+---
+
+# 常见问题、安全架构与贡献
+
+## 常见问题（FAQ）
+
+### 安装 Prism Notes 会覆盖或破坏我现有的 Zotero 笔记吗？
+
+**不会。** 历史 Zotero HTML 笔记打开时保持只读原貌，只有你主动编辑时才会写入 Prism 存储信封。即便保存之后，笔记依然同时包含标准 Zotero HTML 正文，日后即使卸载 Prism Notes，你的全部笔记在原生 Zotero、移动端与网页版中依旧完整可读。
+
+### 为什么单击表格、代码块或标题没有直接变成源码？
+
+这是刻意设计的优雅体验：单击或鼠标拖选已渲染内容时始终保持渲染态，避免页面突然跳动，让你像在阅读器中一样轻松划词复制。如需编辑源码，可悬停点击 **编辑（Edit）**、按 `F2` / `Cmd/Ctrl + Shift + E`、双击行内公式，或按 `Cmd/Ctrl + /` 切换至 **分栏/源码** 模式。
+
+### 数学公式、流程图和多语言切换需要联网吗？
+
+**完全不需要。** KaTeX 字体与引擎、Mermaid、Flowchart/Sequence、Highlight.js、CodeMirror 6、矢量国旗以及 6 套 Fluent 语言包全部离线打包在 `.xpi` 内。仅以下两类按需操作会发起网络请求：
+
+1. 检查 GitHub Releases 插件更新（可在设置中关闭）；
+2. 粘贴 URL 后主动选择 **创建书签卡片** 或 **创建网页/视频嵌入** 时加载网页预览或内容。
+
+### 为什么嵌入的 YouTube 或网页能够正常播放，偶尔又提示需要外部打开？
+
+Prism Notes 通过原生 Zotero Chrome `<browser>` 门户在笔记画布上精准叠加网页/视频内容，绕过了沙箱 iframe 的嵌套限制。但如果目标网站自身服务端响应头明确禁止嵌入，点击卡片右上角的 **外部打开（Open）** 即可在默认浏览器查看。
+
+### 出现“外部编辑冲突”提示条怎么办？
+
+这表示该笔记在 Prism Notes 之外被修改过（例如在 Zotero iOS、网页版或原生编辑器）。点击提示条上的 **查看差异（Review Diff）** 即可并排对比两份内容，自由选择 **采纳外部修改** 或 **保留 Prism Markdown**，绝不丢稿。
+
+## 安全与隐私架构
+
+- **严格沙箱 `<iframe>` 隔离：** 所有编辑器 UI 均运行在开启严格 CSP 的非特权 `<iframe type="content">` 中。编辑器前端包（`src/editor/`）无法直接访问 `Zotero`、`Services`、`Components` 或 XPCOM，全部特权操作均经过结构化校验的 `postMessage` IPC 通道（`src/shared/ipc.ts`）。
+- **DOMPurify 与防 mXSS 清洗：** 所有渲染后的 Markdown HTML 与图表 SVG 均经过强化版 DOMPurify 管道清洗，无条件剔除 `javascript:`、`srcdoc`、`on*` 事件与白名单外行内样式。
+- **零遥测与本地优先：** 不收集任何分析数据、日志或使用习惯，所有笔记仅存于你自己的 Zotero / WebDAV 账户。
+
+## 本地开发与参与贡献
+
+欢迎前往 [GitHub](https://github.com/lemingshen/Prism-Notes) 提交 Issue、新模板提案、翻译改进或 Pull Request！
+
+```bash
+git clone https://github.com/lemingshen/Prism-Notes.git
+cd Prism-Notes
+npm install
+
+# 完整质量检查门禁（Prettier、ESLint 10、3 份严格 tsconfig、.xpi 构建、Vitest）
+npm run lint:fix && npm run lint:check && npm run build && npm test
+
+# 启动热重载开发实例（请确保 .env 指向本地非云盘目录）
+npm start
+
+# 本地预览 Rspress 多语言文档站
+npm --prefix docs install
+npm run docs:dev
+```
+
+:::warning 请勿将 Zotero 开发配置目录放在云盘同步文件夹内
+请务必让 `.env` 中的 `ZOTERO_PLUGIN_PROFILE_PATH` 与 `ZOTERO_PLUGIN_DATA_DIR` 指向纯本地路径（如 `~/.zotero-dev/prism-notes/`），切勿置于 Google Drive、iCloud、OneDrive 或 Dropbox 中，以免 SQLite 数据库损坏。
+:::

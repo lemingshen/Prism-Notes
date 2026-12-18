@@ -4,6 +4,73 @@ import {
   type ParsedZoteroPdfDeepLink,
 } from "../shared/pdfAnnotations";
 
+function resolveLocalizedPdfJumpToast(
+  messageId: string,
+  fallback: string,
+  args?: Record<string, string | number | null>,
+): string {
+  try {
+    const runtimeAddon = (
+      globalThis as unknown as {
+        addon?: {
+          data?: {
+            config?: { addonRef?: string };
+            locale?: {
+              resolveMessage?: (
+                id: string,
+                args?: Record<string, string | number | null>,
+              ) => string | null;
+              current?: {
+                formatMessagesSync?: (
+                  ids: Array<{
+                    id: string;
+                    args?: Record<string, string | number | null>;
+                  }>,
+                ) => Array<{ value?: string } | undefined>;
+              };
+            };
+          };
+        };
+      }
+    ).addon;
+    const direct = runtimeAddon?.data?.locale?.resolveMessage?.(
+      messageId,
+      args,
+    );
+    if (direct) {
+      return direct;
+    }
+    const prefix = runtimeAddon?.data?.config?.addonRef;
+    const l10n = runtimeAddon?.data?.locale?.current;
+    if (prefix && typeof l10n?.formatMessagesSync === "function") {
+      const prefixedId = `${prefix}-${messageId}`;
+      const formatted = l10n.formatMessagesSync([{ id: prefixedId, args }])[0]
+        ?.value;
+      if (formatted && formatted !== prefixedId) {
+        return formatted;
+      }
+    }
+  } catch {
+    // Fall back gracefully when Localization is not initialized
+  }
+  return fallback;
+}
+
+function formatPdfNotFoundToast(): string {
+  return resolveLocalizedPdfJumpToast(
+    "mdnote-pdf-jump-not-found",
+    "Source PDF attachment not found",
+  );
+}
+
+function formatAnnotationDeletedToast(page: string): string {
+  return resolveLocalizedPdfJumpToast(
+    "mdnote-pdf-jump-ann-deleted",
+    `Original annotation was deleted; jumped to page ${page}.`,
+    { page },
+  );
+}
+
 export type PdfJumpStatus =
   | "jumped"
   | "annotation-deleted"
@@ -1407,7 +1474,7 @@ export async function animateJumpInsidePdfReader(
           status: "annotation-deleted",
           page: fallbackPage,
           toast: {
-            message: `Original annotation was deleted; jumped to page ${displayPage}.`,
+            message: formatAnnotationDeletedToast(displayPage),
             tone: "warning",
           },
         };
@@ -1604,7 +1671,9 @@ export async function animateJumpInsidePdfReader(
   const resolvedPage = targetPageIndex + 1;
   if (annotationDeleted) {
     const toast: PdfJumpToast = {
-      message: `Original annotation was deleted; jumped to page ${parsed.pageLabel || String(resolvedPage)}.`,
+      message: formatAnnotationDeletedToast(
+        parsed.pageLabel || String(resolvedPage),
+      ),
       tone: "warning",
     };
     if (options.showReaderOverlayToast) {
@@ -1669,7 +1738,7 @@ export async function jumpToPdfAnnotationDetailed(
       status: "attachment-missing",
       selectedParentItemId,
       toast: {
-        message: "Source PDF attachment not found",
+        message: formatPdfNotFoundToast(),
         tone: "error",
       },
     };
@@ -1744,7 +1813,7 @@ export async function jumpToPdfAnnotationDetailed(
           status: "annotation-deleted",
           page: targetPage,
           toast: {
-            message: `Original annotation was deleted; jumped to page ${displayPage}.`,
+            message: formatAnnotationDeletedToast(displayPage),
             tone: "warning",
           },
         };
@@ -1851,7 +1920,7 @@ export async function jumpToPdfAnnotationDetailed(
       ...(definitelyDeletedInDb
         ? {
             toast: {
-              message: `Original annotation was deleted; jumped to page ${displayPage}.`,
+              message: formatAnnotationDeletedToast(displayPage),
               tone: "warning" as const,
             },
           }
@@ -1879,7 +1948,7 @@ export async function jumpToPdfAnnotationDetailed(
       status: "annotation-deleted",
       page: targetPage,
       toast: {
-        message: `Original annotation was deleted; jumped to page ${displayPage}.`,
+        message: formatAnnotationDeletedToast(displayPage),
         tone: "warning",
       },
     };

@@ -1,3 +1,4 @@
+import { t } from "../shared/i18n";
 import {
   buildOutlineTree,
   collectOutlineBranchIds,
@@ -339,7 +340,8 @@ export class StandaloneOutlineController {
 
     const title = document.createElement("span");
     title.className = "prism-outline-title";
-    title.textContent = "Outline";
+    title.setAttribute("data-i18n", "mdnote-outline-header");
+    title.textContent = t("mdnote-outline-header", undefined, "Outline");
 
     const count = document.createElement("span");
     count.className = "prism-outline-count";
@@ -397,8 +399,20 @@ export class StandaloneOutlineController {
     filterInput.type = "search";
     filterInput.id = "prism-outline-filter-input";
     filterInput.className = "prism-outline-filter-input";
-    filterInput.placeholder = "Filter headings…";
-    filterInput.setAttribute("aria-label", "Filter outline headings");
+    filterInput.setAttribute(
+      "data-i18n-placeholder",
+      "mdnote-outline-search-placeholder",
+    );
+    filterInput.setAttribute("data-i18n-aria", "mdnote-outline-search-aria");
+    filterInput.placeholder = t(
+      "mdnote-outline-search-placeholder",
+      undefined,
+      "Filter headings…",
+    );
+    filterInput.setAttribute(
+      "aria-label",
+      t("mdnote-outline-search-aria", undefined, "Filter outline headings"),
+    );
     filterInput.spellcheck = false;
     filterInput.autocomplete = "off";
     this.filterInputEl = filterInput;

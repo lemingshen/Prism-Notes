@@ -1,4 +1,5 @@
 import type { EditorView } from "@codemirror/view";
+import { t } from "../shared/i18n";
 import { buildFallbackLinkPreview } from "../shared/linkPreviewUtils";
 import type { LinkPreviewMetadata } from "../shared/types";
 import {
@@ -68,12 +69,18 @@ export class LinkPasteMenuController {
     this.close();
 
     const fallback = buildFallbackLinkPreview(url);
-    const embedLabel = fallback.embedKind === "video" ? "Embed video" : "Embed";
+    const embedLabel =
+      fallback.embedKind === "video"
+        ? t("mdnote-link-paste-embed-video", undefined, "Embed video")
+        : t("mdnote-link-paste-embed", undefined, "Embed");
     const menuOptions: Array<{ action: LinkPasteAction; label: string }> = [
       { action: "mention", label: "Mention" },
       { action: "embed", label: embedLabel },
-      { action: "bookmark", label: "Bookmark" },
-      { action: "url", label: "URL" },
+      {
+        action: "bookmark",
+        label: t("mdnote-link-paste-bookmark", undefined, "Bookmark"),
+      },
+      { action: "url", label: t("mdnote-link-paste-url", undefined, "URL") },
     ];
 
     const session: ActivePasteSession = {

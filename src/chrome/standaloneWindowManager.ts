@@ -20,6 +20,7 @@ import {
 } from "../shared/standaloneWindowRegistry";
 import { renderTemplate } from "../shared/templateEngine";
 import type { NoteTemplate } from "../shared/types";
+import { getEditorI18nBundle, onLocaleChange } from "../utils/locale";
 import { getPref, setPref } from "../utils/prefs";
 import { ChromeEmbedPortalHost } from "./embedPortalHost";
 import { extractZoteroItemMetadata } from "./itemMetadata";
@@ -36,6 +37,10 @@ import {
   resolveNoteImageDataUrl,
   storeNoteImageAttachment,
 } from "./noteBridgeOps";
+import {
+  executeNoteExport,
+  saveMarkdownExportOptions,
+} from "./noteExportService";
 import {
   beginNoteSyncSave,
   endNoteSyncSave,
@@ -127,6 +132,7 @@ const pendingLoadByWindow = new Map<Window, StandaloneWindowSession>();
 let sessionSeq = 0;
 let stopAppearanceObserver: (() => void) | null = null;
 let stopThemeObserver: (() => void) | null = null;
+let stopLocaleObserver: (() => void) | null = null;
 
 function createStandaloneInstanceId(noteId: number): string {
   sessionSeq += 1;
@@ -179,6 +185,13 @@ function ensureGlobalObservers(): void {
       });
     }
   }
+  if (!stopLocaleObserver) {
+    stopLocaleObserver = onLocaleChange(() => {
+      for (const session of registry.getAll()) {
+        session.pushThemeUpdate();
+      }
+    });
+  }
 }
 
 function teardownGlobalObserversIfIdle(): void {
@@ -189,6 +202,8 @@ function teardownGlobalObserversIfIdle(): void {
   stopAppearanceObserver = null;
   stopThemeObserver?.();
   stopThemeObserver = null;
+  stopLocaleObserver?.();
+  stopLocaleObserver = null;
 }
 
 function getCssToDesktopScale(win: Window): number {
@@ -868,6 +883,7 @@ export async function openStandaloneNoteWindow(
 
       const themeWin = getThemeSourceWindow(session.win);
       const sidebarLayout = readPersistedSidebarLayout();
+      const i18nBundle = getEditorI18nBundle();
       postToIframe({
         channel: IPC_CHANNEL,
         instanceId,
@@ -885,6 +901,8 @@ export async function openStandaloneNoteWindow(
           parentTitle: meta.parentTitle,
           sidebarWidth: sidebarLayout.width,
           sidebarCollapsed: sidebarLayout.collapsed,
+          locale: i18nBundle.locale,
+          i18n: i18nBundle.messages,
         },
       });
       if (session.isNoteDeleted) {
@@ -902,6 +920,7 @@ export async function openStandaloneNoteWindow(
         return;
       }
       const themeWin = getThemeSourceWindow(session.win);
+      const i18nBundle = getEditorI18nBundle();
       postToIframe({
         channel: IPC_CHANNEL,
         instanceId,
@@ -909,6 +928,8 @@ export async function openStandaloneNoteWindow(
         payload: {
           theme: detectZoteroTheme(themeWin),
           surfaceColors: sampleZoteroSurfaceColors(themeWin),
+          locale: i18nBundle.locale,
+          i18n: i18nBundle.messages,
         },
       });
     };
@@ -1321,6 +1342,53 @@ export async function openStandaloneNoteWindow(
           }
           break;
         }
+        case "EXPORT_NOTE": {
+          const fetchedItem =
+            message.payload.noteId > 0
+              ? Zotero.Items.get(message.payload.noteId)
+              : false;
+          const liveNote = fetchedItem || session.noteItem || null;
+          const outcome = await executeNoteExport({
+            win: session.win,
+            noteItem: liveNote,
+            format: message.payload.format,
+            title: message.payload.title,
+            markdown: message.payload.markdown,
+            renderedHtml: message.payload.renderedHtml,
+            hasMath: message.payload.hasMath,
+            options: {
+              includeYamlFrontmatter: message.payload.includeYamlFrontmatter,
+              keepZoteroDeepLinks: message.payload.keepZoteroDeepLinks,
+            },
+            showToast: false,
+          });
+          if (!session.disposed && session.iframeReady) {
+            postToIframe({
+              channel: IPC_CHANNEL,
+              instanceId,
+              type: "EXPORT_NOTE_RESULT",
+              payload: {
+                requestId: message.payload.requestId,
+                noteId: message.payload.noteId,
+                format: outcome.format,
+                status: outcome.status,
+                fileName: outcome.fileName,
+                assetCount: outcome.assetCount,
+                message: outcome.message,
+              },
+            });
+          }
+          break;
+        }
+        case "EXPORT_OPTIONS_UPDATE": {
+          saveMarkdownExportOptions({
+            includeYamlFrontmatter: message.payload.includeYamlFrontmatter,
+            keepZoteroDeepLinks: message.payload.keepZoteroDeepLinks,
+          });
+          break;
+        }
+        case "RENDER_EXPORT_RESPONSE":
+          break;
         case "EMBED_SYNC": {
           session.embedPortalHost?.sync(message.payload.embeds);
           break;

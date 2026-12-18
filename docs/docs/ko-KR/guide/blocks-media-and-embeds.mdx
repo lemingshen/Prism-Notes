@@ -1,0 +1,42 @@
+---
+title: Notion 블록, 이미지 및 임베드
+description: Notion 스타일 블록 핸들 드래그 재정렬, WebDAV 동기화 로컬 이미지 및 라이트박스 확대, URL 붙여넣기 북마크/임베드 메뉴, 안전한 HTML 지원을 소개합니다.
+---
+
+import { DocScreenshot } from "../../../components/DocScreenshot";
+import { EditorPreviewMock } from "../../../components/EditorPreviewMock";
+
+# Notion 블록, 이미지 및 임베드
+
+순수 Markdown의 이식성을 유지하면서도 Notion처럼 직관적인 블록 편집과 리치 미디어 워크플로를 Zotero 안에서 경험할 수 있습니다.
+
+<DocScreenshot
+  name="tour-blocks-embeds"
+  title="Prism Notes — Notion 스타일 블록 핸들 및 북마크 카드"
+  caption="블록 왼쪽 여백에 마우스를 올려 + 삽입 및 ⋮⋮ 드래그 재정렬을 실행하고, URL을 붙여넣어 북마크 카드나 실시간 웹/동영상 임베드로 변환하세요."
+  fallbackVisual={<EditorPreviewMock kind="blocks-embeds" />}
+/>
+
+## Notion 스타일 블록 핸들 (`+` 및 `⋮⋮`)
+
+1. **`+` (빠른 블록 삽입):** 제목, 목록, 체크리스트, 인용문, 코드 블록, 수식, 표, Mermaid 다이어그램, 접기 `<details>`, 구분선을 현재 블록 아래에 즉시 삽입.
+2. **`⋮⋮` (드래그 핸들 및 메뉴):** 수직 드래그로 문단·표·코드·목록 전체를 재정렬하거나 클릭해 **원본 편집**(`F2`), **블록 변환**, **위/아래 이동**(`Alt + ↑/↓`), **복제**(`Cmd/Ctrl + Shift + D`), **Markdown 복사**, **삭제**를 실행할 수 있습니다.
+
+## 로컬 이미지 붙여넣기, WebDAV 동기화 및 라이트박스
+
+- **클립보드 붙여넣기 (`Cmd/Ctrl + V`) & 파일 드래그:** 스크린샷과 `.png`, `.jpg`, `.webp`, `.gif`, `.svg` 파일을 즉시 삽입합니다.
+- **Zotero 기본 첨부 저장:** 표준 `zotero://note-image/...` 첨부로 저장되어 **Zotero Storage**와 **WebDAV**에서 깔끔하게 동기화되며, 삭제된 고아 이미지도 안전하게 정리됩니다.
+- **이미지 라이트박스:** 이미지를 클릭하거나 **확대** 버튼을 눌러 확대/축소, 드래그 이동, `1:1` 초기화, `Esc` 닫기를 지원합니다.
+
+## Notion 스타일 URL 붙여넣기 메뉴
+
+독립된 줄에 `http://` 또는 `https://` URL을 붙여넣으면 즉시 선택 메뉴가 나타납니다:
+
+- **URL로 유지:** 깔끔한 클릭 링크 유지 (`Cmd/Ctrl + 클릭`으로 열기).
+- **북마크 만들기:** 제목, 요약, 파비콘, Open Graph 썸네일을 가져와 재시작·동기화 후에도 유지되는 리치 북마크 카드 생성.
+- **임베드 만들기:** YouTube, Bilibili, Vimeo, Desmos, GitHub Gist, Figma 및 일반 HTTPS 웹페이지를 노트 안에 직접 임베드 (네이티브 Zotero Chrome `<browser>` 포털을 통해 메인 패널과 독립 창 모두에서 안정적으로 재생).
+
+## 안전한 HTML 지원 및 끝 빈 줄
+
+- **DOMPurify 정제 HTML:** `<details>` / `<summary>`, `<mark>`, `<kbd>`, `<sub>`, `<sup>`, `<u>`, `<figure>` 및 `https://` / `http://` 전용 `<iframe>` (`srcdoc` 및 `on*` 제거, `loading="lazy"`, CSS 화이트리스트 적용) 지원.
+- **항상 유지되는 끝 빈 줄:** 노트 마지막 블록 아래에 빈 줄을 자동 유지해 오편집을 방지합니다.

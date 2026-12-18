@@ -1,0 +1,85 @@
+---
+title: PDF 批注拖拽与回跳高亮
+description: 从 Zotero PDF 阅读器直接拖拽高亮文字与区域截图到 Prism Notes，保留高亮色彩并支持点击引文平滑回跳与闪烁高亮。
+---
+
+import { DocScreenshot } from "../../../components/DocScreenshot";
+import { EditorPreviewMock } from "../../../components/EditorPreviewMock";
+
+# PDF 批注拖拽与回跳高亮
+
+让笔记中的每一条论点都可溯源至论文原句。Prism Notes 与 Zotero 内置 PDF 阅读器深度联动，支持**文字高亮与区域截图拖拽摘录**、**原色高亮还原**以及**点击引文平滑回跳闪烁高亮**。
+
+<DocScreenshot
+  name="tour-pdf-annotations"
+  title="Prism Notes — PDF 批注双向联动"
+  caption="直接从 Zotero PDF 阅读器拖拽文字高亮或图表框选截图，保留原色边框并支持点击引文徽章平滑回跳闪烁定位。"
+  fallbackVisual={<EditorPreviewMock kind="pdf-annotations" />}
+/>
+
+## 拖拽文字高亮与批注
+
+1. 在 Zotero 内置 PDF 阅读器中打开论文，在左侧批注栏或正文页面上选中一条或多条高亮/便签批注。
+2. 直接将其拖入 Prism Notes 编辑器（支持主窗口侧栏与独立窗口）。
+3. 拖动过程中，编辑器内会实时显示清晰的 **落点光标指示线**。
+4. 松手即自动插入规范的 Markdown 引用块，并附带指向精确页码与批注 Key 的可点击引用徽章。
+
+## 拖拽区域截图批注（图表/公式框选）
+
+需要摘录论文中的架构图、实验曲线或复杂公式截图？
+
+- 在 Zotero PDF 阅读器中使用 **区域选择（Area Annotation）** 框选目标图表。
+- 直接将该区域批注拖入 Prism Notes。
+- 插件会自动提取裁剪后的图像，按 Zotero 原生内嵌图片（`zotero://note-image/...`）保存（支持 Zotero Storage / WebDAV 同步），在笔记内实时渲染并支持灯箱放大，同时在图片下方附上可点击回跳的页码引文。
+
+## 高亮原色保真渲染
+
+在 **设置 → Prism Notes → PDF 批注** 中开启 **保留 PDF 高亮颜色**（默认开启）后：
+
+- 拖入的引用会自动继承 Zotero 原始高亮色（黄、红、绿、蓝、紫、品红、橙、灰）。
+- 笔记中以 `3.5 px` 精致彩色左边框、适配亮暗主题的柔和半透明底色，以及引用徽章内的彩色圆点直观呈现，不同颜色分类（如黄色=结论、红色=质疑、蓝色=方法）一目了然。
+
+## 点击引文平滑回跳与闪烁高亮
+
+单击 Prism Notes 中任意 PDF 引用徽章（如 `(Vaswani et al., 2017, p. 4)`）：
+
+1. 自动切换至对应的 Zotero PDF 阅读标签页（若尚未打开则自动打开该附件）。
+2. 平滑滚动至该批注所在的精确页码与垂直位置。
+3. 在目标高亮或框选区域上触发醒目的 **闪烁高亮动画**，让你一眼锁定原始出处。
+
+### 完善的异常兜底机制
+
+- **原批注已被删除但 PDF 仍在：** 自动打开 PDF 并跳转至当时记录的页码，同时给出温和提示。
+- **PDF 已移入回收站或附件缺失：** 弹出友好提示而非毫无反应。
+- **配置了外部 PDF 阅读器：** 自动交由 Zotero 附件打开程序平滑降级打开本地 PDF。
+
+## 自定义批注插入模板
+
+在 **设置 → Prism Notes → PDF 批注 → 批注插入模板** 中自由定制拖入后的 Markdown 格式。
+
+**默认模板：**
+
+```markdown
+> {{quote}} [({{citation}}, p. {{page}})]({{pdfLink}})
+```
+
+### 支持的批注变量
+
+| 变量                  | 说明                                                |
+| :-------------------- | :-------------------------------------------------- |
+| `` `{{quote}}` ``     | 批注摘录文本（区域批注时自动为内嵌图片 Markdown）   |
+| `` `{{citation}}` ``  | 作者与年份引文（如 `Vaswani et al., 2017`）         |
+| `` `{{page}}` ``      | PDF 页码标签                                        |
+| `` `{{pdfLink}}` ``   | Zotero 内部 PDF 定位深链（`zotero://open-pdf/...`） |
+| `` `{{comment}}` ``   | 你在 PDF 批注上附加的个人评论                       |
+| `` `{{color}}` ``     | 十六进制高亮色值（如 `#ffd400`）                    |
+| `` `{{colorName}}` `` | 颜色名称（如 `yellow`、`blue`、`green`）            |
+| `` `{{tags}}` ``      | 该 PDF 批注携带的标签                               |
+
+**附带个人批注的模板示例：**
+
+```markdown
+> {{quote}} [({{citation}}, p. {{page}})]({{pdfLink}})
+>
+> **个人思考：** {{comment}}
+```

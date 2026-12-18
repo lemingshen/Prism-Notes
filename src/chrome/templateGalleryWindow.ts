@@ -21,6 +21,7 @@ import {
   setDefaultNewNoteTemplateId,
   updateTemplate,
 } from "./templateStore";
+import { getEditorI18nBundle, onLocaleChange } from "../utils/locale";
 import { detectZoteroTheme, sampleZoteroSurfaceColors } from "./zoteroTheme";
 
 export interface OpenTemplateGalleryOptions {
@@ -111,6 +112,7 @@ export function openTemplateGalleryWindow(
   let disposed = false;
   let initialized = false;
   let unsubscribePool: (() => void) | null = null;
+  let unsubscribeLocale: (() => void) | null = null;
   let themeQuery: MediaQueryList | null = null;
   let pendingSelectedTemplateId: string | undefined;
   let suppressPoolPush = false;
@@ -149,6 +151,7 @@ export function openTemplateGalleryWindow(
     const initialAction = session.options.initialAction;
     session.options.initialAction = undefined;
 
+    const i18nBundle = getEditorI18nBundle();
     postToGallery({
       channel: IPC_CHANNEL,
       instanceId,
@@ -163,6 +166,8 @@ export function openTemplateGalleryWindow(
         selectedTemplateId: resolvedSelectedId,
         initialAction,
         contextItem: session.options.contextItem ?? null,
+        locale: i18nBundle.locale,
+        i18n: i18nBundle.messages,
       },
     });
   };
@@ -172,6 +177,7 @@ export function openTemplateGalleryWindow(
       return;
     }
     const themeWin = getThemeSourceWindow(session);
+    const i18nBundle = getEditorI18nBundle();
     postToGallery({
       channel: IPC_CHANNEL,
       instanceId,
@@ -179,6 +185,8 @@ export function openTemplateGalleryWindow(
       payload: {
         theme: detectZoteroTheme(themeWin),
         surfaceColors: sampleZoteroSurfaceColors(themeWin),
+        locale: i18nBundle.locale,
+        i18n: i18nBundle.messages,
       },
     });
   };
@@ -370,6 +378,8 @@ export function openTemplateGalleryWindow(
     }
     unsubscribePool?.();
     unsubscribePool = null;
+    unsubscribeLocale?.();
+    unsubscribeLocale = null;
     if (themeQuery) {
       try {
         themeQuery.removeEventListener("change", handleThemeMediaChange);
@@ -440,6 +450,9 @@ export function openTemplateGalleryWindow(
       if (!suppressPoolPush) {
         pushState();
       }
+    });
+    unsubscribeLocale = onLocaleChange(() => {
+      pushThemeUpdate();
     });
 
     try {

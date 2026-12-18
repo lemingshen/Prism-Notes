@@ -1,0 +1,61 @@
+---
+title: Lossless Sync & Compatibility
+description: Understand Prism Notes' dual-payload HTML + gzip Markdown storage envelope, Zotero & WebDAV sync, legacy note preservation, external edit conflict resolution, and teardown persistence.
+---
+
+import { DocScreenshot } from "../../../components/DocScreenshot";
+import { EditorPreviewMock } from "../../../components/EditorPreviewMock";
+
+# Lossless Sync & Compatibility
+
+Your research library is meant to last decades. Prism Notes stores notes strictly inside Zotero's native note HTML using a **Dual-Payload Lossless Envelope** — giving you 100% Markdown source fidelity on desktop while remaining readable on Zotero iOS, Android, Zotero Web, and native Zotero Desktop without ever locking you in.
+
+<DocScreenshot
+  name="tour-export-sync"
+  title="Prism Notes — Lossless Dual-Payload Envelope & Sync"
+  caption="Every saved note writes standard Zotero HTML for universal compatibility alongside a deterministic gzipped Markdown payload and canonical SHA-256 hash."
+  fallbackVisual={<EditorPreviewMock kind="export-sync" />}
+/>
+
+## Dual-Payload Storage Architecture
+
+Whenever you edit and save a note in Prism Notes, it writes a single valid Zotero note HTML document containing two synchronised layers:
+
+1. **Standard Visible HTML Body:** Clean, sanitised HTML rendered from your Markdown (headings, lists, tables, blockquotes, links, images, and citation badges). This is what Zotero Search indexes and what Zotero Mobile, Zotero Web, and native Zotero display immediately.
+2. **Embedded Lossless Markdown Payload:** A compact, deterministic `gzip`-compressed (`level: 6`, `mtime: 0`) copy of your exact raw Markdown source, paired with a synchronous **SHA-256** canonical body hash (`computeCanonicalBodyHash`).
+
+### Why This Design Matters
+
+- **Zero Lock-In:** If you ever disable or uninstall Prism Notes, every single note remains cleanly formatted, readable, and editable in Zotero's native editor.
+- **Zero Markdown Loss:** Complex syntax like raw LaTeX equations, Mermaid source, custom HTML `<details>`, bookmark cards, web embeds, footnotes, and exact whitespace survive restarts, Zotero Data Sync, and WebDAV sync bit-for-bit.
+- **Full-Text Search Ready:** Because Zotero indexes the standard visible HTML layer, Zotero's built-in Quick Search and Advanced Search find every word in your Prism Notes automatically.
+
+## Zotero Data Sync & WebDAV Compatibility
+
+Prism Notes works transparently with both **Zotero Storage** and third-party **WebDAV** servers:
+
+- **Note text & Markdown payloads:** Sync through Zotero's standard encrypted Data Sync automatically because they live inside the note item's HTML field.
+- **Pasted images & PDF area snapshots:** Stored as native Zotero note-embedded image attachments (`zotero://note-image/...`) so Zotero Storage and WebDAV upload, download, and deduplicate them identically to native Zotero note images.
+- **Custom Template Pool:** When **Sync custom templates via Zotero** is enabled under **Settings → Prism Notes → Templates**, custom templates sync through Zotero's library storage without needing external cloud drives or manual file transfers.
+
+## Non-Destructive Legacy HTML & Native Toggle
+
+- **Legacy Zotero HTML Notes:** Opening an existing note created before Prism Notes never overwrites or reformats it on open. A subtle banner shows **Legacy Zotero HTML · Original note stays untouched until you edit**, and Prism Notes only converts and writes a Prism envelope if you intentionally modify the note.
+- **One-Click Native Toggle:** Click **Native** in the top-right toolbar at any time to switch that pane back to Zotero's built-in TinyMCE/ProseMirror editor, and switch back to Prism Notes whenever you like.
+
+## External Edit Conflict Detection & Visual Diff
+
+What happens if you edit a Prism Note on **Zotero iOS**, **Zotero Web**, or in Zotero's **Native Editor** on another computer?
+
+1. When Prism Notes next opens the note, it recalculates the canonical SHA-256 hash of the visible HTML body and compares it against the hash recorded when Prism Notes last saved the note.
+2. If the visible HTML changed outside Prism Notes, Prism Notes **never silently overwrites** your mobile/web edits!
+3. Instead, a non-blocking **External Edit Conflict Banner** appears with a built-in **Visual Diff Drawer** letting you inspect both versions side-by-side and choose:
+   - **Accept External Edits** (converts the updated HTML into Markdown and updates the envelope); or
+   - **Keep Prism Markdown** (restores your original Markdown source).
+
+## Synchronous Teardown Persistence
+
+Switching rapidly to another paper, closing a standalone window, or quitting Zotero (`Cmd/Ctrl + Q`) right after typing will never drop your last sentence:
+
+- Prism Notes uses synchronous SHA-256 hashing and synchronous `fflate.gzipSync` encoding so pending edits flush cleanly during tab switches, note selection changes, and window teardown hooks before Zotero closes.
+- Zotero's hidden native `EditorInstance` is silenced cleanly while Prism Notes owns a pane, preventing stale background timers from overwriting freshly saved Prism edits.

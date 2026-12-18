@@ -1,0 +1,71 @@
+---
+title: Getting Started & Updates
+description: Install Prism Notes in Zotero 7–10, tour the editor workspace, and manage automatic GitHub release updates.
+---
+
+import { DocScreenshot } from "../../../components/DocScreenshot";
+import { EditorPreviewMock } from "../../../components/EditorPreviewMock";
+
+# Getting Started & Updates
+
+**Prism Notes** upgrades Zotero's built-in note editor into a fast, Typora-style Live Markdown workspace — complete with KaTeX math, Mermaid diagrams, Notion-style block handles, a 30-template gallery, a detached outline window, bidirectional PDF annotation linking, clean Markdown/HTML/PDF export, and 100% lossless Zotero & WebDAV sync.
+
+:::tip Non-destructive by design
+Installing Prism Notes never modifies your existing Zotero HTML notes automatically. Legacy notes open cleanly in read-faithful mode and remain untouched until you actively edit them — and you can switch back to Zotero's native editor at any moment with one click.
+:::
+
+## Compatibility Requirements
+
+| Environment             | Supported Versions                                                                                                                  |
+| :---------------------- | :---------------------------------------------------------------------------------------------------------------------------------- |
+| **Zotero Desktop**      | Zotero **7.0**, **8.x**, **9.x**, and **10.x** (`7.0` – `11.*`)                                                                     |
+| **Operating Systems**   | macOS (Apple Silicon & Intel), Windows, Linux                                                                                       |
+| **Network Requirement** | **None (100% offline)** — all fonts, KaTeX, Mermaid, Highlight.js grammars, and 6 language catalogues are bundled inside the `.xpi` |
+
+## Installation
+
+1. Visit the [Prism Notes GitHub Releases](https://github.com/lemingshen/Prism-Notes/releases/latest) page and download the latest `prism-notes-*.xpi` asset.
+2. Open **Zotero Desktop**.
+3. Go to **Tools → Plugins** (macOS / Windows / Linux).
+4. Click the gear icon (⚙) in the top-right corner and select **Install Plugin From File…**.
+5. Choose the downloaded `.xpi` file.
+6. Confirm installation. Because Prism Notes is a modern bootstrapped extension, it activates immediately without forcing a restart (though restarting Zotero guarantees a clean initial attach on older Zotero 7 builds).
+
+<DocScreenshot
+  name="hero-workspace"
+  title="Prism Notes — Typora-Style Markdown Workspace"
+  caption="Prism Notes renders live Markdown, KaTeX equations, colour-coded PDF highlight quotes, and an interactive heading outline natively inside Zotero."
+  fallbackVisual={<EditorPreviewMock kind="hero" />}
+/>
+
+## 60-Second Workspace Tour
+
+Once installed, open any child or standalone note in Zotero's right-hand item pane:
+
+- **Top Toolbar:** Switch between **Live**, **Split**, and **Source** (`Cmd/Ctrl + /`), check live word count and save status, open the **Template Gallery**, save the current note as a template, adjust **Typography (`Aa`)**, **Export** to Markdown/HTML/PDF, **Pop Out** to a standalone window, or toggle back to **Native** Zotero editor.
+- **Formatting Ribbon & Markdown Hints:** Click formatting actions (`H1–H6`, Bold, Italic, Code, Highlight, Lists, Tables, Math, Mermaid, Collapsible `<details>`, Insert Image) or open the **? Hints** quick reference sheet.
+- **Editable Note Title:** Edit the prominent title header at the top of the note directly — it automatically synchronises with Zotero's note list title and standalone window title bar.
+- **Notion-Style Floating TOC Bars:** In Zotero's embedded right-hand pane, subtle collapsed heading bars float on the right edge; hover them to reveal an interactive Table of Contents overlay without consuming horizontal writing space.
+- **Trailing Blank Line:** Prism Notes automatically maintains a clean empty line at the bottom of your note so clicking beneath a code block, table, or PDF quote never accidentally unfolds the previous block.
+
+## First-Run Checklist
+
+Try these five actions right after installing:
+
+1. **Create a structured note:** Right-click any paper in your library → **New Note from Template…** (or type `/template` inside an empty note) and pick _Paper Reading Note_.
+2. **Switch view modes:** Press `Cmd/Ctrl + /` to cycle smoothly between **Live**, **Split**, and **Source**.
+3. **Drag a PDF highlight:** Open a PDF in Zotero's built-in reader and drag a highlighted passage directly into Prism Notes. Click the resulting citation badge to jump back to the exact PDF page with a blinking highlight.
+4. **Launch the standalone window:** Click **Pop Out** in the toolbar (or double-click a note in the library when enabled in Settings) for a full-screen writing experience with a resizable Outline Sidebar.
+5. **Choose your interface language:** Open **Settings → Prism Notes → General** (or **Tools → Prism Notes Language**) to switch instantly among English (US), English (UK), 简体中文, 繁體中文, 日本語, and 한국어.
+
+## Automatic & Manual Updates
+
+Prism Notes ships with a built-in GitHub Release update checker so you stay current without leaving Zotero:
+
+- **Automatic checks:** When **Check for updates automatically** is enabled in **Settings → Prism Notes → General**, Prism Notes checks GitHub Releases once on Zotero startup and once every 24 hours in the background.
+- **Manual checks:** Click **Check for Updates…** in Settings or open **Tools → Check for Prism Notes Updates…** at any time.
+- **Verified `.xpi` downloads:** When a newer release is available, the update dialogue shows the release version, changelog notes, and offers **Download & Install**, **Skip This Version**, or **Remind Me Later**. Downloads are verified against the release's `SHA-512` checksum when provided in `update.json` before Zotero installs the update.
+
+:::info Privacy note on update checks
+Update checks make a read-only `GET` request to GitHub's public release metadata (`lemingshen/Prism-Notes`) and send zero personal data, library contents, or analytics. Disable **Check for updates automatically** in Settings if you run Zotero in a strictly offline environment.
+:::

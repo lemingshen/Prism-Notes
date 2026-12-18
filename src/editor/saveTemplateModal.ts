@@ -1,3 +1,4 @@
+import { t } from "../shared/i18n";
 import {
   deriveSuggestedTemplateFields,
   mergeTemplateCategories,
@@ -238,12 +239,19 @@ export class SaveTemplateModalController {
     const title = doc.createElement("h2");
     title.id = "prism-save-tpl-title";
     title.className = "prism-save-tpl-title";
-    title.textContent = "Save Note as Template";
+    title.textContent = t(
+      "mdnote-save-tpl-title",
+      undefined,
+      "Save Note as Template",
+    );
 
     const subtitle = doc.createElement("p");
     subtitle.className = "prism-save-tpl-subtitle";
-    subtitle.textContent =
-      "Reuse this note layout across papers via menus, Gallery, or /template.";
+    subtitle.textContent = t(
+      "mdnote-save-tpl-subtitle",
+      undefined,
+      "Reuse this note layout across papers via menus, Gallery, or /template.",
+    );
 
     headerCopy.append(title, subtitle);
     headerLead.append(iconBadge, headerCopy);
@@ -281,7 +289,11 @@ export class SaveTemplateModalController {
     nameField.className = "prism-save-tpl-field";
     const nameLabel = doc.createElement("span");
     nameLabel.className = "prism-save-tpl-label";
-    nameLabel.textContent = "Template Name";
+    nameLabel.textContent = t(
+      "mdnote-save-tpl-name",
+      undefined,
+      "Template Name",
+    );
     const nameInput = doc.createElement("input");
     nameInput.type = "text";
     nameInput.id = "prism-save-tpl-name";
@@ -298,7 +310,7 @@ export class SaveTemplateModalController {
     catField.className = "prism-save-tpl-field";
     const catLabel = doc.createElement("span");
     catLabel.className = "prism-save-tpl-label";
-    catLabel.textContent = "Category";
+    catLabel.textContent = t("mdnote-save-tpl-category", undefined, "Category");
     const catInput = doc.createElement("input");
     catInput.type = "text";
     catInput.id = "prism-save-tpl-category";
@@ -324,7 +336,7 @@ export class SaveTemplateModalController {
     descField.className = "prism-save-tpl-field";
     const descLabel = doc.createElement("span");
     descLabel.className = "prism-save-tpl-label";
-    descLabel.textContent = "Description";
+    descLabel.textContent = t("mdnote-save-tpl-desc", undefined, "Description");
     const descInput = doc.createElement("input");
     descInput.type = "text";
     descInput.id = "prism-save-tpl-desc";
@@ -357,7 +369,11 @@ export class SaveTemplateModalController {
 
     const stripTitle = doc.createElement("span");
     stripTitle.className = "prism-save-tpl-toggle-title";
-    stripTitle.textContent = "Keep headings & structure only";
+    stripTitle.textContent = t(
+      "mdnote-save-tpl-strip",
+      undefined,
+      "Keep headings & structure only",
+    );
 
     const stripBadge = doc.createElement("span");
     stripBadge.id = "prism-save-tpl-strip-badge";
@@ -367,8 +383,11 @@ export class SaveTemplateModalController {
 
     const stripHint = doc.createElement("span");
     stripHint.className = "prism-save-tpl-toggle-hint";
-    stripHint.textContent =
-      "Strips concrete PDF annotation blockquotes while preserving headings, checklists, tables, and prompt callouts.";
+    stripHint.textContent = t(
+      "mdnote-save-tpl-strip-help",
+      undefined,
+      "Strips concrete PDF annotation blockquotes while preserving headings, checklists, tables, and prompt callouts.",
+    );
 
     stripCopy.append(stripTitleRow, stripHint);
     stripCard.append(stripCheckbox, stripCopy);
@@ -514,7 +533,7 @@ export class SaveTemplateModalController {
     cancelBtn.type = "button";
     cancelBtn.id = "prism-save-tpl-cancel";
     cancelBtn.className = "prism-save-tpl-btn";
-    cancelBtn.textContent = "Cancel";
+    cancelBtn.textContent = t("mdnote-save-tpl-cancel", undefined, "Cancel");
     cancelBtn.addEventListener("click", () => {
       if (!this.submitting) {
         this.close("cancel");
@@ -525,7 +544,11 @@ export class SaveTemplateModalController {
     submitBtn.type = "button";
     submitBtn.id = "prism-save-tpl-submit";
     submitBtn.className = "prism-save-tpl-btn is-primary";
-    submitBtn.textContent = "Save Template";
+    submitBtn.textContent = t(
+      "mdnote-save-tpl-submit",
+      undefined,
+      "Save Template",
+    );
     submitBtn.addEventListener("click", () => {
       this.triggerSubmit();
     });
@@ -644,7 +667,9 @@ export class SaveTemplateModalController {
     this.submitting = busy;
     if (this.submitBtnEl) {
       this.submitBtnEl.disabled = busy;
-      this.submitBtnEl.textContent = busy ? "Saving…" : "Save Template";
+      this.submitBtnEl.textContent = busy
+        ? t("mdnote-save-tpl-saving", undefined, "Saving…")
+        : t("mdnote-save-tpl-submit", undefined, "Save Template");
     }
     if (this.cancelBtnEl) {
       this.cancelBtnEl.disabled = busy;

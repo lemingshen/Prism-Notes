@@ -1,0 +1,77 @@
+[
+  {
+    "type": "section-header",
+    "label": "Start Here"
+  },
+  {
+    "type": "file",
+    "name": "getting-started",
+    "label": "Getting Started & Updates"
+  },
+  {
+    "type": "section-header",
+    "label": "Writing & Rich Markdown"
+  },
+  {
+    "type": "file",
+    "name": "editor-and-rendering",
+    "label": "Markdown Editor & Rendering"
+  },
+  {
+    "type": "file",
+    "name": "blocks-media-and-embeds",
+    "label": "Notion Blocks, Images & Embeds"
+  },
+  {
+    "type": "section-header",
+    "label": "Templates & Workspace"
+  },
+  {
+    "type": "file",
+    "name": "templates-and-gallery",
+    "label": "Templates & Market Gallery"
+  },
+  {
+    "type": "file",
+    "name": "standalone-and-outline",
+    "label": "Standalone Window & Outline"
+  },
+  {
+    "type": "section-header",
+    "label": "PDFs, Sync & Export"
+  },
+  {
+    "type": "file",
+    "name": "pdf-annotations",
+    "label": "PDF Annotations & Click-to-Jump"
+  },
+  {
+    "type": "file",
+    "name": "sync-and-storage",
+    "label": "Lossless Sync & Compatibility"
+  },
+  {
+    "type": "file",
+    "name": "export-and-publishing",
+    "label": "Export (Markdown, HTML & PDF)"
+  },
+  {
+    "type": "section-header",
+    "label": "Power User & Help"
+  },
+  {
+    "type": "file",
+    "name": "shortcuts-and-find",
+    "label": "Shortcuts & Find / Replace"
+  },
+  {
+    "type": "file",
+    "name": "settings-and-languages",
+    "label": "Settings & 6 Languages"
+  },
+  {
+    "type": "file",
+    "name": "faq",
+    "label": "FAQ, Security & Contributing"
+  }
+]

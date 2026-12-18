@@ -1,0 +1,69 @@
+---
+title: 安裝與自動更新
+description: 在 Zotero 7–10 中安裝 Prism Notes、探索工作區功能並設定 GitHub 自動更新檢查。
+---
+
+import { DocScreenshot } from "../../../components/DocScreenshot";
+import { EditorPreviewMock } from "../../../components/EditorPreviewMock";
+
+# 安裝與自動更新
+
+**Prism Notes** 將 Zotero 內建筆記編輯器升級為現代化的 Typora 風格即時 Markdown 工作區 —— 內建 KaTeX 數學公式、Mermaid 圖表、Notion 風格區塊手把、30 款精選研究範本市集、獨立大綱視窗、PDF 註解雙向跳轉、Markdown / HTML / 向量 PDF 匯出，以及 100% 無損的 Zotero 與 WebDAV 同步。
+
+:::tip 非破壞性安全設計
+安裝 Prism Notes 絕不會自動修改你原有的 Zotero HTML 筆記。既有的舊筆記會忠實保留原貌，僅在你主動編輯時才寫入 Prism 儲存封包；你也可以隨時點擊工具列的 **原生（Native）** 按鈕一鍵切回 Zotero 原生編輯器。
+:::
+
+## 相容環境需求
+
+| 環境              | 支援版本                                                                                                |
+| :---------------- | :------------------------------------------------------------------------------------------------------ |
+| **Zotero 桌面版** | Zotero **7.0**、**8.x**、**9.x** 與 **10.x**（`7.0` – `11.*`）                                          |
+| **作業系統**      | macOS（Apple Silicon 與 Intel）、Windows、Linux                                                         |
+| **網路需求**      | **無需連線（100% 離線）** —— 所有字型、KaTeX、Mermaid、Highlight.js 語法與 6 套語系檔皆內建於 `.xpi` 中 |
+
+## 安裝步驟
+
+1. 前往 [Prism Notes GitHub Releases](https://github.com/lemingshen/Prism-Notes/releases/latest) 下載最新的 `prism-notes-*.xpi` 安裝檔。
+2. 開啟 **Zotero 桌面版**。
+3. 在上方功能表列點選 **工具 → 附加元件（Tools → Plugins）**。
+4. 點擊右上角齒輪圖示（⚙），選擇 **從檔案安裝附加元件…（Install Plugin From File…）**。
+5. 選取剛下載的 `.xpi` 檔案並確認安裝。
+6. Prism Notes 採用免重啟（Bootstrapped）現代架構，安裝完成後立即生效（在較早的 Zotero 7 版本若未即時切換，重新啟動 Zotero 即可）。
+
+<DocScreenshot
+  name="hero-workspace"
+  title="Prism Notes — Typora 風格 Markdown 筆記工作區"
+  caption="在 Zotero 內原生即時渲染 Markdown、KaTeX 數學公式、保留原色的 PDF 註解摘錄與互動式標題大綱。"
+  fallbackVisual={<EditorPreviewMock kind="hero" />}
+/>
+
+## 60 秒工作區導覽
+
+安裝完成後，在 Zotero 右側項目的筆記面板中開啟任一子筆記或獨立筆記：
+
+- **頂部工具列：** 在 **即時（Live）**、**雙欄（Split）**、**原始碼（Source）** 三種檢視模式間快速切換（`Cmd/Ctrl + /`），檢視即時字數與儲存狀態，開啟 **範本市集**、將目前筆記 **存為範本**、調整 **排版字型（Aa）**、一鍵 **匯出** Markdown/HTML/PDF、**彈出** 獨立視窗或切回 **原生** 編輯器。
+- **格式快捷列與語法提示：** 一鍵套用 `H1–H6`、粗體、斜體、行內程式碼、螢光標記、清單、表格、數學公式、Mermaid 圖表、摺疊區塊 `<details>` 或插入圖片，亦可點擊 **? 提示** 開啟分類 Markdown 速查面板。
+- **可編輯筆記標題列：** 筆記頂端提供清晰標題欄，編輯後同步更新 Zotero 項目清單中的筆記名稱與獨立視窗標題列。
+- **主面板 Notion 懸浮目錄條：** 在 Zotero 較窄的右側邊欄中，右側邊緣以細緻的階層橫條標示當前閱讀位置；滑鼠懸停即可浮現完整目錄卡片，點擊直達章節且不佔據書寫寬度。
+- **文末常駐空白行：** 筆記尾端始終維持一行乾淨空白列，點擊底部即可直接續寫，絕不誤觸展開上一個程式碼區塊、表格或 PDF 引用區塊。
+
+## 首次使用建議步驟
+
+1. **套用研究範本：** 在文獻庫中對任一論文按右鍵 → **從範本新增筆記…**（或在空筆記輸入 `/template`），選用 _論文精讀筆記_。
+2. **切換檢視模式：** 按下 `Cmd/Ctrl + /` 在即時、雙欄與原始碼模式間流暢切換。
+3. **拖曳 PDF 註解：** 在 Zotero 內建 PDF 閱讀器中將螢光標記或區域截圖直接拖入筆記，再點擊引文徽章即可平滑捲回 PDF 原處並閃爍高亮。
+4. **啟動獨立大綱視窗：** 點擊工具列的 **彈出視窗** 按鈕，體驗附帶可調寬度大綱側邊欄、專注模式（`F8`）與打字機模式（`F9`）的沉浸寫作空間。
+5. **切換介面語言：** 前往 **設定 → Prism Notes → 一般** 或 **工具 → Prism Notes 語言**，於 6 國語言間免重啟即時切換。
+
+## 自動與手動更新檢查
+
+Prism Notes 內建 GitHub Releases 更新檢查機制：
+
+- **自動背景檢查：** 於 **設定 → Prism Notes → 一般** 啟用 **自動檢查更新** 後，會在每次啟動 Zotero 與每隔 24 小時自動偵測新版。
+- **手動檢查：** 隨時在設定中點擊 **檢查更新…**，或由功能表 **工具 → 檢查 Prism Notes 更新…** 觸發。
+- **安全雜湊驗證：** 偵測到新版本時會顯示版本號與更新日誌，提供 **下載並安裝**、**略過此版本** 與 **稍後提醒**；若 `update.json` 提供 `SHA-512` 驗證碼，下載完成後將自動校驗再進行安裝。
+
+:::info 更新檢查隱私說明
+更新檢查僅對 GitHub 公開版本資訊（`lemingshen/Prism-Notes`）發送唯讀 `GET` 請求，絕不上傳任何個人資料、文獻內容或遙測資訊。若於純離線環境使用，可在設定中關閉自動檢查。
+:::

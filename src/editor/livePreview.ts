@@ -14,6 +14,7 @@ import {
   WidgetType,
   type DecorationSet,
 } from "@codemirror/view";
+import { t } from "../shared/i18n";
 import {
   extractZoteroNoteImageKey,
   isSafeExternalUrl,
@@ -386,14 +387,23 @@ function createEditSourceButton(
   blockFrom: number,
   blockTo: number,
   editPos: number,
-  label = "Edit",
+  label = t("mdnote-widget-edit", undefined, "Edit"),
 ): HTMLButtonElement {
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = "prism-block-edit-btn";
   btn.textContent = label;
-  btn.title = "Edit Markdown source (Esc to finish)";
-  btn.setAttribute("aria-label", "Edit Markdown source");
+  btn.setAttribute("data-i18n", "mdnote-widget-edit");
+  btn.setAttribute("data-i18n-title", "mdnote-widget-edit-title");
+  btn.title = t(
+    "mdnote-widget-edit-title",
+    undefined,
+    "Edit Markdown source (Esc to finish)",
+  );
+  btn.setAttribute(
+    "aria-label",
+    t("mdnote-widget-edit-title", undefined, "Edit Markdown source"),
+  );
   btn.addEventListener("mousedown", (event) => {
     event.preventDefault();
     event.stopPropagation();
@@ -823,7 +833,8 @@ class ImageWidget extends WidgetType {
       handle.setAttribute("stroke-linecap", "round");
       zoomSvg.append(circle, handle);
       const zoomText = document.createElement("span");
-      zoomText.textContent = "Zoom";
+      zoomText.setAttribute("data-i18n", "mdnote-widget-zoom");
+      zoomText.textContent = t("mdnote-widget-zoom", undefined, "Zoom");
       zoomBtn.append(zoomSvg, zoomText);
       zoomBtn.addEventListener("mousedown", (event) => {
         event.preventDefault();
@@ -1079,7 +1090,8 @@ class TocBlockWidget extends WidgetType {
     header.className = "prism-toc-header";
     const title = document.createElement("span");
     title.className = "prism-toc-title";
-    title.textContent = "Table of Contents";
+    title.setAttribute("data-i18n", "mdnote-toc-title");
+    title.textContent = t("mdnote-toc-title", undefined, "Table of Contents");
     header.appendChild(title);
     if (!this.readOnly) {
       header.appendChild(
@@ -1096,7 +1108,12 @@ class TocBlockWidget extends WidgetType {
     if (this.headings.length === 0) {
       const empty = document.createElement("div");
       empty.className = "prism-toc-empty";
-      empty.textContent = "No headings yet";
+      empty.setAttribute("data-i18n", "mdnote-outline-empty");
+      empty.textContent = t(
+        "mdnote-outline-empty",
+        undefined,
+        "No headings yet",
+      );
       nav.appendChild(empty);
       return wrapBlockCard(nav);
     }
@@ -1278,8 +1295,13 @@ class CodeBlockWidget extends WidgetType {
     const copyBtn = document.createElement("button");
     copyBtn.type = "button";
     copyBtn.className = "prism-code-copy";
-    copyBtn.textContent = "Copy";
-    copyBtn.setAttribute("aria-label", "Copy code");
+    copyBtn.setAttribute("data-i18n", "mdnote-widget-copy");
+    copyBtn.setAttribute("data-i18n-aria", "mdnote-widget-copy-aria");
+    copyBtn.textContent = t("mdnote-widget-copy", undefined, "Copy");
+    copyBtn.setAttribute(
+      "aria-label",
+      t("mdnote-widget-copy-aria", undefined, "Copy code"),
+    );
 
     copyBtn.addEventListener("mousedown", (event) => {
       event.preventDefault();
@@ -1293,11 +1315,11 @@ class CodeBlockWidget extends WidgetType {
         if (!ok) {
           return;
         }
-        copyBtn.textContent = "Copied";
+        copyBtn.textContent = t("mdnote-widget-copied", undefined, "Copied");
         copyBtn.classList.add("is-copied");
         window.setTimeout(() => {
           if (copyBtn.isConnected) {
-            copyBtn.textContent = "Copy";
+            copyBtn.textContent = t("mdnote-widget-copy", undefined, "Copy");
             copyBtn.classList.remove("is-copied");
           }
         }, 1600);
@@ -1417,9 +1439,18 @@ class HtmlBlockWidget extends WidgetType {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "prism-block-edit-btn";
-    btn.textContent = "Edit";
-    btn.title = "Edit HTML/Markdown source (Esc to finish)";
-    btn.setAttribute("aria-label", "Edit HTML source");
+    btn.setAttribute("data-i18n", "mdnote-widget-edit");
+    btn.setAttribute("data-i18n-title", "mdnote-widget-edit-title");
+    btn.textContent = t("mdnote-widget-edit", undefined, "Edit");
+    btn.title = t(
+      "mdnote-widget-edit-title",
+      undefined,
+      "Edit HTML/Markdown source (Esc to finish)",
+    );
+    btn.setAttribute(
+      "aria-label",
+      t("mdnote-widget-edit-title", undefined, "Edit HTML source"),
+    );
     btn.addEventListener("mousedown", (event) => {
       event.preventDefault();
       event.stopPropagation();
@@ -1485,7 +1516,8 @@ class HtmlBlockWidget extends WidgetType {
 
       const badge = document.createElement("span");
       badge.className = "prism-html-blocked-badge";
-      badge.textContent = "Sanitized";
+      badge.setAttribute("data-i18n", "mdnote-widget-sanitized");
+      badge.textContent = t("mdnote-widget-sanitized", undefined, "Sanitized");
 
       const msg = document.createElement("span");
       msg.className = "prism-html-blocked-msg";
@@ -1727,7 +1759,12 @@ class TrailingBlankLineWidget extends WidgetType {
     el.setAttribute("aria-label", "Add new line at end of note");
     const hint = document.createElement("span");
     hint.className = "prism-trailing-blank-hint";
-    hint.textContent = "Click to continue writing…";
+    hint.setAttribute("data-i18n", "mdnote-widget-continue-writing");
+    hint.textContent = t(
+      "mdnote-widget-continue-writing",
+      undefined,
+      "Click to continue writing…",
+    );
     el.appendChild(hint);
 
     el.addEventListener("mousedown", (event) => {

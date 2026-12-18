@@ -1,0 +1,3 @@
+startup-begin = Prism Notes를 불러오는 중...
+startup-finish = Prism Notes가 준비되었습니다
+prefs-title = Prism Notes

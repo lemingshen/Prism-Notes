@@ -1,7 +1,7 @@
 {
   "name": "prism-notes",
   "type": "module",
-  "version": "0.1.1",
+  "version": "1.0.0",
   "description": "Enhanced Markdown note editor, template pool, Typora-style standalone window, and PDF annotation linking for Zotero.",
   "config": {
     "addonName": "Prism Notes",
@@ -18,7 +18,7 @@
   "bugs": {
     "url": "https://github.com/lemingshen/Prism-Notes/issues"
   },
-  "homepage": "https://github.com/lemingshen/Prism-Notes#readme",
+  "homepage": "https://lemingshen.github.io/Prism-Notes/",
   "license": "MIT",
   "scripts": {
     "dev": "zotero-plugin serve",
@@ -31,7 +31,10 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "zotero-plugin test",
-    "release": "zotero-plugin release"
+    "release": "zotero-plugin release",
+    "docs:dev": "npm --prefix docs run dev",
+    "docs:build": "npm --prefix docs run build",
+    "docs:preview": "npm --prefix docs run preview"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.2",

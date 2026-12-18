@@ -122,4 +122,6 @@ export interface PluginSettings {
   editorLineHeight?: number;
   focusModeDefault: boolean;
   typewriterModeDefault: boolean;
+  exportIncludeYamlFrontmatter?: boolean;
+  exportKeepZoteroLinks?: boolean;
 }

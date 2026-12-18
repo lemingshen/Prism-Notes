@@ -1,3 +1,4 @@
+import { t } from "../shared/i18n";
 import { buildCompactDiffRows, computeLineDiff } from "./markdown/diff";
 
 export interface ConflictUiCallbacks {
@@ -120,7 +121,11 @@ export class ConflictUiController {
         if (!ok || !this.copyBtnEl) {
           return;
         }
-        this.copyBtnEl.textContent = "Copied";
+        this.copyBtnEl.textContent = t(
+          "mdnote-diff-copied",
+          undefined,
+          "Copied",
+        );
         this.copyBtnEl.classList.add("is-done");
         if (this.copyResetTimer !== null) {
           window.clearTimeout(this.copyResetTimer);
@@ -147,7 +152,11 @@ export class ConflictUiController {
       this.copyResetTimer = null;
     }
     if (this.copyBtnEl) {
-      this.copyBtnEl.textContent = "Copy Previous";
+      this.copyBtnEl.textContent = t(
+        "mdnote-diff-copy",
+        undefined,
+        "Copy Previous",
+      );
       this.copyBtnEl.classList.remove("is-done");
     }
   }
@@ -164,7 +173,11 @@ export class ConflictUiController {
     }
     if (this.diffBtnEl) {
       this.diffBtnEl.setAttribute("aria-expanded", "false");
-      this.diffBtnEl.textContent = "View Diff";
+      this.diffBtnEl.textContent = t(
+        "mdnote-conflict-view-diff",
+        undefined,
+        "View Diff",
+      );
     }
     if (this.acceptBtnEl) {
       this.acceptBtnEl.hidden = readOnly;
@@ -186,7 +199,11 @@ export class ConflictUiController {
     }
     if (this.diffBtnEl) {
       this.diffBtnEl.setAttribute("aria-expanded", "false");
-      this.diffBtnEl.textContent = "View Diff";
+      this.diffBtnEl.textContent = t(
+        "mdnote-conflict-view-diff",
+        undefined,
+        "View Diff",
+      );
     }
     if (this.contentEl) {
       this.contentEl.textContent = "";
@@ -231,7 +248,9 @@ export class ConflictUiController {
     }
     if (this.diffBtnEl) {
       this.diffBtnEl.setAttribute("aria-expanded", open ? "true" : "false");
-      this.diffBtnEl.textContent = open ? "Hide Diff" : "View Diff";
+      this.diffBtnEl.textContent = open
+        ? t("mdnote-conflict-hide-diff", undefined, "Hide Diff")
+        : t("mdnote-conflict-view-diff", undefined, "View Diff");
     }
     if (open && this.previousMarkdown !== null) {
       this.renderDiff(

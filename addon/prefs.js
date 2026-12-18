@@ -1,3 +1,4 @@
+pref("pluginLocale", "auto");
 pref("defaultViewMode", "live");
 pref("openStandaloneOnDoubleClick", false);
 pref("defaultNewNoteTemplateId", "builtin-paper-reading");
@@ -25,3 +26,5 @@ pref("standaloneSidebarCollapsed", false);
 pref("autoCheckUpdates", true);
 pref("lastUpdateCheckAt", "");
 pref("skippedUpdateVersion", "");
+pref("exportIncludeYamlFrontmatter", true);
+pref("exportKeepZoteroLinks", true);

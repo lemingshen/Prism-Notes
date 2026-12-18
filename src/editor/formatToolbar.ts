@@ -1,3 +1,4 @@
+import { onI18nChange, t } from "../shared/i18n";
 import {
   EMPTY_FORMAT_STATE,
   type EditorFormatState,
@@ -12,6 +13,7 @@ export interface FormatToolbarCallbacks {
   onAction: (action: MarkdownFormatAction) => void;
   onInsertTable: (rows: number, cols: number) => void;
   onOpenTemplatePicker?: () => void;
+  onOpenFindReplace?: (withReplace: boolean) => void;
   onPopoverOpenChange?: (open: boolean) => void;
 }
 
@@ -320,6 +322,14 @@ function createIconForKind(
           },
         },
       ]);
+    case "find":
+      return createSvg(doc, [
+        { tag: "circle", attrs: { cx: "7", cy: "7", r: "4.6" } },
+        {
+          tag: "line",
+          attrs: { x1: "10.6", y1: "10.6", x2: "13.8", y2: "13.8" },
+        },
+      ]);
     case "hints":
       return createSvg(doc, [
         { tag: "circle", attrs: { cx: "8", cy: "8", r: "6" } },
@@ -348,40 +358,65 @@ function createIconForKind(
 }
 
 interface HintEntry {
-  label: string;
+  labelKey: string;
+  labelFallback: string;
   syntax: string;
+  syntaxKey?: string;
   shortcut?: string;
-  action?: MarkdownFormatAction | "table3x3" | "templatePicker";
+  action?:
+    | MarkdownFormatAction
+    | "table3x3"
+    | "templatePicker"
+    | "find"
+    | "findReplace";
 }
 
 const HINT_SECTIONS: readonly {
-  title: string;
+  titleKey: string;
+  titleFallback: string;
   items: readonly HintEntry[];
 }[] = [
   {
-    title: "Text & Inline",
+    titleKey: "mdnote-hints-sec-inline",
+    titleFallback: "Text & Inline",
     items: [
-      { label: "Bold", syntax: "**bold**", shortcut: "⌘B", action: "bold" },
-      { label: "Italic", syntax: "*italic*", shortcut: "⌘I", action: "italic" },
       {
-        label: "Strikethrough",
+        labelKey: "mdnote-fmt-bold",
+        labelFallback: "Bold",
+        syntax: "**bold**",
+        shortcut: "⌘B",
+        action: "bold",
+      },
+      {
+        labelKey: "mdnote-fmt-italic",
+        labelFallback: "Italic",
+        syntax: "*italic*",
+        shortcut: "⌘I",
+        action: "italic",
+      },
+      {
+        labelKey: "mdnote-fmt-strikethrough",
+        labelFallback: "Strikethrough",
         syntax: "~~strike~~",
         shortcut: "⇧⌘X",
         action: "strikethrough",
       },
       {
-        label: "Inline Code",
+        labelKey: "mdnote-fmt-inline-code",
+        labelFallback: "Inline Code",
         syntax: "`code`",
         shortcut: "⌘E",
         action: "inlineCode",
       },
       {
-        label: "Highlight",
+        labelKey: "mdnote-fmt-highlight",
+        labelFallback: "Highlight",
         syntax: "<mark>text</mark>",
         action: "highlight",
       },
       {
-        label: "Link",
+        labelKey: "mdnote-fmt-link",
+        labelFallback: "Link",
         syntax: "[label](url)",
         shortcut: "⌘K",
         action: "link",
@@ -389,60 +424,153 @@ const HINT_SECTIONS: readonly {
     ],
   },
   {
-    title: "Headings & Structure",
+    titleKey: "mdnote-hints-sec-structure",
+    titleFallback: "Headings & Structure",
     items: [
-      { label: "Heading 1–6", syntax: "# … ######", action: "h2" },
-      { label: "Bullet List", syntax: "- item", action: "bulletList" },
-      { label: "Numbered List", syntax: "1. item", action: "orderedList" },
-      { label: "Task Checklist", syntax: "- [ ] task", action: "taskList" },
-      { label: "Blockquote", syntax: "> quote", action: "blockquote" },
-      { label: "Collapsible", syntax: "<details>", action: "details" },
-      { label: "Divider", syntax: "---", action: "hr" },
+      {
+        labelKey: "mdnote-hints-heading-1-6",
+        labelFallback: "Heading 1–6",
+        syntax: "# … ######",
+        shortcut: "⌘1–6",
+        action: "h2",
+      },
+      {
+        labelKey: "mdnote-fmt-bullet-list",
+        labelFallback: "Bullet List",
+        syntax: "- item",
+        action: "bulletList",
+      },
+      {
+        labelKey: "mdnote-fmt-ordered-list",
+        labelFallback: "Numbered List",
+        syntax: "1. item",
+        action: "orderedList",
+      },
+      {
+        labelKey: "mdnote-fmt-task-list",
+        labelFallback: "Task Checklist",
+        syntax: "- [ ] task",
+        action: "taskList",
+      },
+      {
+        labelKey: "mdnote-fmt-blockquote",
+        labelFallback: "Blockquote",
+        syntax: "> quote",
+        action: "blockquote",
+      },
+      {
+        labelKey: "mdnote-fmt-details",
+        labelFallback: "Collapsible",
+        syntax: "<details>",
+        action: "details",
+      },
+      {
+        labelKey: "mdnote-fmt-hr",
+        labelFallback: "Divider",
+        syntax: "---",
+        action: "hr",
+      },
     ],
   },
   {
-    title: "Academic & Rich Blocks",
+    titleKey: "mdnote-hints-sec-rich",
+    titleFallback: "Academic & Rich Blocks",
     items: [
       {
-        label: "Inline Math",
+        labelKey: "mdnote-hints-inline-math",
+        labelFallback: "Inline Math",
         syntax: "$E=mc^2$",
         shortcut: "⇧⌘M",
         action: "inlineMath",
       },
-      { label: "Display Math", syntax: "$$ … $$", action: "mathBlock" },
-      { label: "Code Block", syntax: "```lang", action: "codeBlock" },
-      { label: "Table", syntax: "| Col | Col |", action: "table3x3" },
-      { label: "Mermaid Diagram", syntax: "```mermaid", action: "mermaid" },
-      { label: "Table of Contents", syntax: "[TOC]", action: "toc" },
-      { label: "Local Image", syntax: "Paste / Drop", action: "image" },
+      {
+        labelKey: "mdnote-hints-display-math",
+        labelFallback: "Display Math",
+        syntax: "$$ … $$",
+        action: "mathBlock",
+      },
+      {
+        labelKey: "mdnote-fmt-code-block",
+        labelFallback: "Code Block",
+        syntax: "```lang",
+        action: "codeBlock",
+      },
+      {
+        labelKey: "mdnote-fmt-table",
+        labelFallback: "Table",
+        syntax: "| Col | Col |",
+        action: "table3x3",
+      },
+      {
+        labelKey: "mdnote-fmt-mermaid",
+        labelFallback: "Mermaid Diagram",
+        syntax: "```mermaid",
+        action: "mermaid",
+      },
+      {
+        labelKey: "mdnote-hints-toc",
+        labelFallback: "Table of Contents",
+        syntax: "[TOC]",
+        action: "toc",
+      },
+      {
+        labelKey: "mdnote-hints-local-image",
+        labelFallback: "Local Image",
+        syntax: "Paste / Drop",
+        syntaxKey: "mdnote-hints-paste-drop",
+        action: "image",
+      },
     ],
   },
   {
-    title: "Quick Shortcuts",
+    titleKey: "mdnote-hints-sec-shortcuts",
+    titleFallback: "Quick Shortcuts",
     items: [
       {
-        label: "Insert Template",
+        labelKey: "mdnote-hints-find",
+        labelFallback: "Find in Note",
+        syntax: "Regex / Case",
+        shortcut: "⌘F",
+        action: "find",
+      },
+      {
+        labelKey: "mdnote-hints-replace",
+        labelFallback: "Find & Replace",
+        syntax: "Replace / All",
+        shortcut: "⌘H",
+        action: "findReplace",
+      },
+      {
+        labelKey: "mdnote-hints-insert-template",
+        labelFallback: "Insert Template",
         syntax: "/template",
         action: "templatePicker",
       },
       {
-        label: "Switch View Mode",
+        labelKey: "mdnote-hints-switch-mode",
+        labelFallback: "Switch View Mode",
         syntax: "Live / Split / Source",
         shortcut: "⌘/",
       },
       {
-        label: "Move Block Up/Down",
+        labelKey: "mdnote-hints-move-block",
+        labelFallback: "Move Block Up/Down",
         syntax: "Reorder block",
+        syntaxKey: "mdnote-hints-move-block-sub",
         shortcut: "Alt+↑↓",
       },
       {
-        label: "Duplicate Block",
+        labelKey: "mdnote-hints-dup-block",
+        labelFallback: "Duplicate Block",
         syntax: "Clone active block",
+        syntaxKey: "mdnote-hints-dup-block-sub",
         shortcut: "⇧⌘D",
       },
       {
-        label: "Edit / Finish Source",
+        labelKey: "mdnote-hints-edit-source",
+        labelFallback: "Edit / Finish Source",
         syntax: "Raw Markdown",
+        syntaxKey: "mdnote-hints-edit-source-sub",
         shortcut: "F2 · Esc",
       },
     ],
@@ -541,6 +669,7 @@ export class FormatToolbarController {
   private headingBtnEl: HTMLButtonElement | null = null;
   private headingLabelEl: HTMLSpanElement | null = null;
   private tableBtnEl: HTMLButtonElement | null = null;
+  private findBtnEl: HTMLButtonElement | null = null;
   private hintsBtnEl: HTMLButtonElement | null = null;
   private scrollAreaEl: HTMLDivElement | null = null;
   private scrollResizeObserver: ResizeObserver | null = null;
@@ -548,8 +677,10 @@ export class FormatToolbarController {
   private popoverEl: HTMLDivElement | null = null;
   private openPopover: OpenPopoverKind = null;
   private readOnly = false;
+  private findOpen = false;
   private collapsed = false;
   private formatState: EditorFormatState = EMPTY_FORMAT_STATE;
+  private unsubscribeI18n: (() => void) | null = null;
 
   constructor(
     doc: Document,
@@ -569,10 +700,25 @@ export class FormatToolbarController {
     if (this.toggleBtnEl) {
       this.toggleBtnEl.addEventListener("click", this.handleExternalToggle);
     }
+
+    this.unsubscribeI18n = onI18nChange(() => {
+      this.closePopover();
+      this.actionButtons.clear();
+      this.buildBarDom();
+      this.applyCollapsedState(false);
+    });
   }
 
   isPopoverOpen(): boolean {
     return this.openPopover !== null;
+  }
+
+  setFindOpen(open: boolean): void {
+    this.findOpen = open;
+    if (this.findBtnEl) {
+      this.findBtnEl.classList.toggle("is-active", open);
+      this.findBtnEl.setAttribute("aria-pressed", open ? "true" : "false");
+    }
   }
 
   setReadOnly(readOnly: boolean): void {
@@ -617,6 +763,8 @@ export class FormatToolbarController {
   }
 
   destroy(): void {
+    this.unsubscribeI18n?.();
+    this.unsubscribeI18n = null;
     this.closePopover();
     if (this.toggleBtnEl) {
       this.toggleBtnEl.removeEventListener("click", this.handleExternalToggle);
@@ -691,8 +839,12 @@ export class FormatToolbarController {
         this.collapsed ? "false" : "true",
       );
       this.toggleBtnEl.title = this.collapsed
-        ? "Show Markdown Formatting Bar"
-        : "Hide Markdown Formatting Bar";
+        ? t("mdnote-format-bar-show", undefined, "Show Markdown Formatting Bar")
+        : t(
+            "mdnote-format-bar-hide",
+            undefined,
+            "Hide Markdown Formatting Bar",
+          );
     }
     if (persist) {
       writePersistedCollapsed(this.collapsed);
@@ -745,8 +897,18 @@ export class FormatToolbarController {
     };
 
     // Group 1: Undo / Redo
-    addActionBtn("undo", "undo", "Undo · Cmd/Ctrl+Z", "Undo");
-    addActionBtn("redo", "redo", "Redo · Cmd/Ctrl+Shift+Z", "Redo");
+    addActionBtn(
+      "undo",
+      "undo",
+      t("mdnote-fmt-undo-title", undefined, "Undo · Cmd/Ctrl+Z"),
+      t("mdnote-fmt-undo", undefined, "Undo"),
+    );
+    addActionBtn(
+      "redo",
+      "redo",
+      t("mdnote-fmt-redo-title", undefined, "Redo · Cmd/Ctrl+Shift+Z"),
+      t("mdnote-fmt-redo", undefined, "Redo"),
+    );
     addSeparator();
 
     // Group 2: Heading Dropdown
@@ -756,8 +918,15 @@ export class FormatToolbarController {
     headingBtn.className = "prism-fmt-btn prism-fmt-heading-btn";
     headingBtn.setAttribute("aria-haspopup", "menu");
     headingBtn.setAttribute("aria-expanded", "false");
-    headingBtn.title = "Headings (# H1 – ###### H6)";
-    headingBtn.setAttribute("aria-label", "Headings");
+    headingBtn.title = t(
+      "mdnote-fmt-headings-title",
+      undefined,
+      "Headings (# H1 – ###### H6 · Cmd/Ctrl+1–6)",
+    );
+    headingBtn.setAttribute(
+      "aria-label",
+      t("mdnote-fmt-headings", undefined, "Headings"),
+    );
 
     const headingLabel = doc.createElement("span");
     headingLabel.className = "prism-fmt-heading-label";
@@ -788,31 +957,53 @@ export class FormatToolbarController {
     addSeparator();
 
     // Group 3: Inline Emphasis & Links
-    addActionBtn("bold", "bold", "Bold (**text**) · Cmd/Ctrl+B", "Bold");
-    addActionBtn("italic", "italic", "Italic (*text*) · Cmd/Ctrl+I", "Italic");
+    addActionBtn(
+      "bold",
+      "bold",
+      t("mdnote-fmt-bold-title", undefined, "Bold (**text**) · Cmd/Ctrl+B"),
+      t("mdnote-fmt-bold", undefined, "Bold"),
+    );
+    addActionBtn(
+      "italic",
+      "italic",
+      t("mdnote-fmt-italic-title", undefined, "Italic (*text*) · Cmd/Ctrl+I"),
+      t("mdnote-fmt-italic", undefined, "Italic"),
+    );
     addActionBtn(
       "strikethrough",
       "strikethrough",
-      "Strikethrough (~~text~~) · Cmd/Ctrl+Shift+X",
-      "Strikethrough",
+      t(
+        "mdnote-fmt-strikethrough-title",
+        undefined,
+        "Strikethrough (~~text~~) · Cmd/Ctrl+Shift+X",
+      ),
+      t("mdnote-fmt-strikethrough", undefined, "Strikethrough"),
     );
     addActionBtn(
       "inlineCode",
       "inlineCode",
-      "Inline Code (`code`) · Cmd/Ctrl+E",
-      "Inline Code",
+      t(
+        "mdnote-fmt-inline-code-title",
+        undefined,
+        "Inline Code (`code`) · Cmd/Ctrl+E",
+      ),
+      t("mdnote-fmt-inline-code", undefined, "Inline Code"),
     );
     addActionBtn(
       "highlight",
       "highlight",
-      "Highlight (<mark>text</mark>)",
-      "Highlight",
+      t(
+        "mdnote-fmt-highlight-title",
+        undefined,
+        "Highlight (<mark>text</mark>)",
+      ),
+      t("mdnote-fmt-highlight", undefined, "Highlight"),
     );
     addActionBtn(
       "link",
       "link",
-      "Link ([text](url)) · Cmd/Ctrl+K",
-      "Insert Link",
+      t("mdnote-fmt-link-title", undefined, "Link ([text](url)) · Cmd/Ctrl+K"),
+      t("mdnote-fmt-link", undefined, "Insert Link"),
     );
     addSeparator();
 
@@ -820,26 +1011,26 @@ export class FormatToolbarController {
     addActionBtn(
       "bulletList",
       "bulletList",
-      "Bullet List (- item)",
-      "Bullet List",
+      t("mdnote-fmt-bullet-list-title", undefined, "Bullet List (- item)"),
+      t("mdnote-fmt-bullet-list", undefined, "Bullet List"),
     );
     addActionBtn(
       "orderedList",
       "orderedList",
-      "Numbered List (1. item)",
-      "Numbered List",
+      t("mdnote-fmt-ordered-list-title", undefined, "Numbered List (1. item)"),
+      t("mdnote-fmt-ordered-list", undefined, "Numbered List"),
     );
     addActionBtn(
       "taskList",
       "taskList",
-      "Task Checklist (- [ ] item)",
-      "Task Checklist",
+      t("mdnote-fmt-task-list-title", undefined, "Task Checklist (- [ ] item)"),
+      t("mdnote-fmt-task-list", undefined, "Task Checklist"),
     );
     addActionBtn(
       "blockquote",
       "blockquote",
-      "Blockquote (> quote)",
-      "Blockquote",
+      t("mdnote-fmt-blockquote-title", undefined, "Blockquote (> quote)"),
+      t("mdnote-fmt-blockquote", undefined, "Blockquote"),
     );
     addSeparator();
 
@@ -847,14 +1038,18 @@ export class FormatToolbarController {
     addActionBtn(
       "codeBlock",
       "codeBlock",
-      "Code Block (```lang)",
-      "Insert Code Block",
+      t("mdnote-fmt-code-block-title", undefined, "Code Block (```lang)"),
+      t("mdnote-fmt-code-block", undefined, "Insert Code Block"),
     );
     addActionBtn(
       "smartMath",
       "smartMath",
-      "Math Formula ($…$ inline or $$…$$ block) · Cmd/Ctrl+Shift+M",
-      "Insert Math Formula",
+      t(
+        "mdnote-fmt-math-title",
+        undefined,
+        "Math Formula ($…$ inline or $$…$$ block) · Cmd/Ctrl+Shift+M",
+      ),
+      t("mdnote-fmt-math", undefined, "Insert Math Formula"),
     );
 
     const tableBtn = doc.createElement("button");
@@ -863,8 +1058,15 @@ export class FormatToolbarController {
     tableBtn.className = "prism-fmt-btn";
     tableBtn.setAttribute("aria-haspopup", "dialog");
     tableBtn.setAttribute("aria-expanded", "false");
-    tableBtn.title = "Insert Table (| Col | Col |)";
-    tableBtn.setAttribute("aria-label", "Insert Table");
+    tableBtn.title = t(
+      "mdnote-fmt-table-title",
+      undefined,
+      "Insert Table (| Col | Col |)",
+    );
+    tableBtn.setAttribute(
+      "aria-label",
+      t("mdnote-fmt-table", undefined, "Insert Table"),
+    );
     tableBtn.appendChild(createIconForKind(doc, "table"));
     tableBtn.addEventListener("mousedown", (event) => {
       event.preventDefault();
@@ -885,26 +1087,65 @@ export class FormatToolbarController {
     addActionBtn(
       "mermaid",
       "mermaid",
-      "Mermaid Diagram (```mermaid)",
-      "Insert Mermaid Diagram",
+      t("mdnote-fmt-mermaid-title", undefined, "Mermaid Diagram (```mermaid)"),
+      t("mdnote-fmt-mermaid", undefined, "Insert Mermaid Diagram"),
     );
     addActionBtn(
       "image",
       "image",
-      "Embed Local Image (PNG, JPG, WebP, GIF)",
-      "Embed Image",
+      t(
+        "mdnote-fmt-image-title",
+        undefined,
+        "Embed Local Image (PNG, JPG, WebP, GIF)",
+      ),
+      t("mdnote-fmt-image", undefined, "Embed Image"),
     );
     addActionBtn(
       "details",
       "details",
-      "Collapsible Section (<details>)",
-      "Insert Collapsible Section",
+      t(
+        "mdnote-fmt-details-title",
+        undefined,
+        "Collapsible Section (<details>)",
+      ),
+      t("mdnote-fmt-details", undefined, "Insert Collapsible Section"),
     );
-    addActionBtn("hr", "hr", "Horizontal Divider (---)", "Insert Divider");
+    addActionBtn(
+      "hr",
+      "hr",
+      t("mdnote-fmt-hr-title", undefined, "Horizontal Divider (---)"),
+      t("mdnote-fmt-hr", undefined, "Insert Divider"),
+    );
 
-    // Pinned Right Utility Area: Markdown Hints (?) + Collapse
+    // Pinned Right Utility Area: Find & Replace + Markdown Hints (?) + Collapse
     const endCluster = doc.createElement("div");
     endCluster.className = "prism-format-end";
+
+    const findBtn = doc.createElement("button");
+    findBtn.type = "button";
+    findBtn.id = "prism-fmt-find-btn";
+    findBtn.className = this.findOpen
+      ? "prism-fmt-btn is-active"
+      : "prism-fmt-btn";
+    findBtn.setAttribute("aria-pressed", this.findOpen ? "true" : "false");
+    findBtn.title = t(
+      "mdnote-fmt-find-title",
+      undefined,
+      "Find & Replace · Cmd/Ctrl+F / Cmd/Ctrl+H",
+    );
+    findBtn.setAttribute(
+      "aria-label",
+      t("mdnote-fmt-find", undefined, "Find & Replace"),
+    );
+    findBtn.appendChild(createIconForKind(doc, "find"));
+    findBtn.addEventListener("mousedown", (event) => {
+      event.preventDefault();
+    });
+    findBtn.addEventListener("click", () => {
+      this.closePopover();
+      this.callbacks.onOpenFindReplace?.(false);
+    });
+    this.findBtnEl = findBtn;
 
     const hintsBtn = doc.createElement("button");
     hintsBtn.type = "button";
@@ -912,12 +1153,19 @@ export class FormatToolbarController {
     hintsBtn.className = "prism-fmt-hints-btn";
     hintsBtn.setAttribute("aria-haspopup", "dialog");
     hintsBtn.setAttribute("aria-expanded", "false");
-    hintsBtn.title = "Markdown Syntax & Shortcuts Hints";
-    hintsBtn.setAttribute("aria-label", "Markdown Syntax Hints");
+    hintsBtn.title = t(
+      "mdnote-fmt-hints-title",
+      undefined,
+      "Markdown Syntax & Shortcuts Hints",
+    );
+    hintsBtn.setAttribute(
+      "aria-label",
+      t("mdnote-fmt-hints-aria", undefined, "Markdown Syntax Hints"),
+    );
     hintsBtn.appendChild(createIconForKind(doc, "hints"));
     const hintsLabel = doc.createElement("span");
     hintsLabel.className = "prism-fmt-hints-label";
-    hintsLabel.textContent = "Hints";
+    hintsLabel.textContent = t("mdnote-fmt-hints", undefined, "Hints");
     hintsBtn.appendChild(hintsLabel);
     hintsBtn.addEventListener("mousedown", (event) => {
       event.preventDefault();
@@ -935,8 +1183,15 @@ export class FormatToolbarController {
     collapseBtn.type = "button";
     collapseBtn.id = "prism-fmt-collapse-btn";
     collapseBtn.className = "prism-fmt-btn prism-fmt-collapse-btn";
-    collapseBtn.title = "Hide Formatting Bar";
-    collapseBtn.setAttribute("aria-label", "Hide Formatting Bar");
+    collapseBtn.title = t(
+      "mdnote-fmt-collapse-title",
+      undefined,
+      "Hide Formatting Bar",
+    );
+    collapseBtn.setAttribute(
+      "aria-label",
+      t("mdnote-fmt-collapse-aria", undefined, "Hide Formatting Bar"),
+    );
     collapseBtn.appendChild(createIconForKind(doc, "collapse"));
     collapseBtn.addEventListener("mousedown", (event) => {
       event.preventDefault();
@@ -945,7 +1200,7 @@ export class FormatToolbarController {
       this.setCollapsed(true);
     });
 
-    endCluster.append(hintsBtn, collapseBtn);
+    endCluster.append(findBtn, hintsBtn, collapseBtn);
     this.detachScrollOverflowObservers();
     this.barEl.append(scrollArea, endCluster);
     this.scrollAreaEl = scrollArea;
@@ -1097,7 +1352,10 @@ export class FormatToolbarController {
 
       const label = doc.createElement("span");
       label.className = `prism-fmt-heading-sample ${opt.className}`;
-      label.textContent = opt.label;
+      label.textContent =
+        opt.level === 0
+          ? t("mdnote-fmt-body-text", undefined, opt.label)
+          : t("mdnote-fmt-heading-level", { level: opt.level }, opt.label);
 
       const syntax = doc.createElement("code");
       syntax.className = "prism-fmt-syntax-pill";
@@ -1135,7 +1393,11 @@ export class FormatToolbarController {
 
     const title = doc.createElement("span");
     title.className = "prism-fmt-table-title";
-    title.textContent = "Insert Table";
+    title.textContent = t(
+      "mdnote-fmt-table-heading",
+      undefined,
+      "Insert Table",
+    );
 
     const readout = doc.createElement("span");
     readout.id = "prism-fmt-table-readout";
@@ -1192,7 +1454,11 @@ export class FormatToolbarController {
 
     const foot = doc.createElement("div");
     foot.className = "prism-fmt-table-foot";
-    foot.textContent = "Includes header row · Esc to cancel";
+    foot.textContent = t(
+      "mdnote-fmt-table-foot",
+      undefined,
+      "Includes header row · Esc to cancel",
+    );
 
     popover.append(header, grid, foot);
     paintSelection(hoverRow, hoverCol);
@@ -1213,12 +1479,24 @@ export class FormatToolbarController {
     const headCopy = doc.createElement("div");
     const title = doc.createElement("div");
     title.className = "prism-md-hints-title";
-    title.textContent = "Markdown Hints & Shortcuts";
+    title.textContent = t(
+      "mdnote-fmt-hints-header",
+      undefined,
+      "Markdown Hints & Shortcuts",
+    );
     const sub = doc.createElement("div");
     sub.className = "prism-md-hints-sub";
     sub.textContent = this.readOnly
-      ? "Quick syntax reference (note is read-only)."
-      : "Click any syntax row to insert or apply at cursor.";
+      ? t(
+          "mdnote-status-readonly",
+          undefined,
+          "Quick syntax reference (note is read-only).",
+        )
+      : t(
+          "mdnote-fmt-hints-sub",
+          undefined,
+          "Click any syntax row to insert or apply at cursor.",
+        );
     headCopy.append(title, sub);
 
     const closeBtn = doc.createElement("button");
@@ -1241,7 +1519,11 @@ export class FormatToolbarController {
 
       const secTitle = doc.createElement("div");
       secTitle.className = "prism-md-hints-sec-title";
-      secTitle.textContent = section.title;
+      secTitle.textContent = t(
+        section.titleKey,
+        undefined,
+        section.titleFallback,
+      );
       group.appendChild(secTitle);
 
       const list = doc.createElement("div");
@@ -1262,6 +1544,10 @@ export class FormatToolbarController {
               this.callbacks.onInsertTable(2, 3);
             } else if (item.action === "templatePicker") {
               this.callbacks.onOpenTemplatePicker?.();
+            } else if (item.action === "find") {
+              this.callbacks.onOpenFindReplace?.(false);
+            } else if (item.action === "findReplace") {
+              this.callbacks.onOpenFindReplace?.(true);
             } else if (item.action) {
               this.callbacks.onAction(item.action);
             }
@@ -1273,14 +1559,16 @@ export class FormatToolbarController {
 
         const labelEl = doc.createElement("span");
         labelEl.className = "prism-md-hints-name";
-        labelEl.textContent = item.label;
+        labelEl.textContent = t(item.labelKey, undefined, item.labelFallback);
 
         const right = doc.createElement("span");
         right.className = "prism-md-hints-meta";
 
         const syntaxEl = doc.createElement("code");
         syntaxEl.className = "prism-fmt-syntax-pill";
-        syntaxEl.textContent = item.syntax;
+        syntaxEl.textContent = item.syntaxKey
+          ? t(item.syntaxKey, undefined, item.syntax)
+          : item.syntax;
         right.appendChild(syntaxEl);
 
         if (item.shortcut) {

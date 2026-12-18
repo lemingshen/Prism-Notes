@@ -1,0 +1,47 @@
+---
+title: 快速鍵與正規表示式尋找取代
+description: 完整快速鍵清單與支援大小寫、全字、正規表示式捕獲群組及單步復原全部取代的懸浮尋找取代列。
+---
+
+import { DocScreenshot } from "../../../components/DocScreenshot";
+import { EditorPreviewMock } from "../../../components/EditorPreviewMock";
+
+# 快速鍵與正規表示式尋找取代
+
+<DocScreenshot
+  name="tour-find-languages"
+  title="Prism Notes — 懸浮尋找與正規表示式取代列"
+  caption="支援區分大小寫（Aa）、全字比對（\\b）與正規表示式（.*）及 $1 捕獲群組取代，即時統計符合數。"
+  fallbackVisual={<EditorPreviewMock kind="find-languages" />}
+/>
+
+## 懸浮尋找與取代列
+
+| 操作               | macOS                                              | Windows / Linux                                     |
+| :----------------- | :------------------------------------------------- | :-------------------------------------------------- |
+| **開啟尋找**       | `Cmd + F`                                          | `Ctrl + F`                                          |
+| **開啟尋找與取代** | `Cmd + H` 或 `Cmd + Option + F`                    | `Ctrl + H` 或 `Ctrl + Alt + F`                      |
+| **下一個符合項目** | `Enter`、`Cmd + G` 或 `F3`                         | `Enter`、`Ctrl + G` 或 `F3`                         |
+| **上一個符合項目** | `Shift + Enter`、`Cmd + Shift + G` 或 `Shift + F3` | `Shift + Enter`、`Ctrl + Shift + G` 或 `Shift + F3` |
+| **關閉尋找列**     | `Esc`                                              | `Esc`                                               |
+
+- **模式切換：** 支援區分大小寫（`Aa`）、全字比對（`\b`）與正規表示式（`.*`），取代欄支援 `$1`、`$2`、`$&` 捕獲群組。
+- **即時區塊自動展開：** 跳至摺疊渲染區塊（程式碼、表格、公式）內的比對結果時自動展開原始碼。
+- **單步復原全部取代：** 全部取代包裝為單筆原子交易，按一次 `Cmd/Ctrl + Z` 即可完整復原。
+
+## 完整快速鍵一覽
+
+| 操作                                     | macOS                               | Windows / Linux                               |
+| :--------------------------------------- | :---------------------------------- | :-------------------------------------------- |
+| **切換檢視模式（即時 → 雙欄 → 原始碼）** | `Cmd + /`                           | `Ctrl + /`                                    |
+| **切換大綱側邊欄** _（獨立視窗）_        | `Cmd + Shift + L`                   | `Ctrl + Shift + L`                            |
+| **專注模式 / 打字機模式**                | `F8` / `F9`                         | `F8` / `F9`                                   |
+| **粗體 / 斜體 / 行內程式碼**             | `Cmd + B` / `I` / `E`               | `Ctrl + B` / `I` / `E`                        |
+| **刪除線 / 螢光標記 / 連結**             | `Cmd + Shift + X` / `M` / `Cmd + K` | `Ctrl + Shift + X` / `M` / `Ctrl + K`         |
+| **標題 1–6 / 一般段落**                  | `Cmd + 1..6` / `Cmd + 0`            | `Ctrl + 1..6` / `Ctrl + 0`                    |
+| **展開目前區塊原始碼**                   | `F2` 或 `Cmd + Shift + E`           | `F2` 或 `Ctrl + Shift + E`                    |
+| **上移 / 下移區塊**                      | `Option + ↑` / `Option + ↓`         | `Alt + ↑` / `Alt + ↓`                         |
+| **複製區塊 / 下方新增區塊**              | `Cmd + Shift + D` / `B`             | `Ctrl + Shift + D` / `B`                      |
+| **切換待辦核取方塊**                     | `Cmd + Enter`                       | `Ctrl + Enter`                                |
+| **清單縮排 / 凸排**                      | `Tab` / `Shift + Tab`               | `Tab` / `Shift + Tab`                         |
+| **復原 / 重做**                          | `Cmd + Z` / `Cmd + Shift + Z`       | `Ctrl + Z` / `Ctrl + Shift + Z` 或 `Ctrl + Y` |

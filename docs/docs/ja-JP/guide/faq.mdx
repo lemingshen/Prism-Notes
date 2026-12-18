@@ -1,0 +1,46 @@
+---
+title: FAQ・セキュリティ・開発参加
+description: よくある質問、サンドボックス iframe 隔離と DOMPurify セキュリティ設計、ローカル開発とコントリビュート方法をまとめています。
+---
+
+# FAQ・セキュリティ・開発参加
+
+## よくある質問（FAQ）
+
+### 既存の Zotero ノートが上書きされたり壊れたりしませんか？
+
+**いいえ。** 既存ノートは編集するまで元の HTML のまま保持され、保存時も標準 Zotero HTML と圧縮 Markdown を併記するため、アンインストール後もネイティブ Zotero・モバイル・Web で問題なく閲覧できます。
+
+### テーブルやコードブロックをクリックしても生 Markdown に戻らないのはなぜですか？
+
+選択やコピー時のレイアウト跳びを防ぐ設計です。ソースを編集したい場合はブロックの **編集（Edit）** ボタン、`F2` / `Cmd/Ctrl + Shift + E`、インライン数式のダブルクリック、または `Cmd/Ctrl + /` で分割／ソースモードを使用してください。
+
+### オフライン環境でも数式・図・言語切り替えは使えますか？
+
+**はい、100% オフラインで動作します。** 通信が発生するのは自動アップデート確認（設定でオフ可能）および URL のブックマーク／埋め込み生成時のみです。
+
+## セキュリティとプライバシー設計
+
+- **厳格なサンドボックス `<iframe>` 隔離：** エディター UI（`src/editor/`）は厳格な CSP 下の非特権 `<iframe type="content">` で動作し、`Zotero` / `Services` / `Components` へ一切直接アクセスしません。
+- **DOMPurify & mXSS 防御：** すべての生成 HTML と図 SVG をサニタイズし、`srcdoc`・`on*`・危険な URL スキームを確実に排除します。
+- **ゼロテレメトリ：** 解析データや利用統計の送信は一切行いません。
+
+## ローカル開発とコントリビューション
+
+バグ報告や機能提案は [GitHub](https://github.com/lemingshen/Prism-Notes) へお寄せください。
+
+```bash
+git clone https://github.com/lemingshen/Prism-Notes.git
+cd Prism-Notes
+npm install
+npm run lint:fix && npm run lint:check && npm run build && npm test
+npm start
+
+# Rspress ドキュメントサイトのローカル起動
+npm --prefix docs install
+npm run docs:dev
+```
+
+:::warning 開発用 Zotero プロファイルはクラウド同期フォルダ外に配置してください
+`.env` の `ZOTERO_PLUGIN_PROFILE_PATH` および `ZOTERO_PLUGIN_DATA_DIR` は Google Drive / iCloud / Dropbox 外のローカルパス（例：`~/.zotero-dev/prism-notes/`）に設定してください。
+:::

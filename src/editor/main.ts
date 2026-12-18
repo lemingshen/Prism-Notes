@@ -2,6 +2,7 @@ import {
   BUILTIN_TEMPLATE_IDS,
   createBuiltinTemplates,
 } from "../shared/builtinTemplates";
+import { applyI18nToDom, setI18nBundle, t } from "../shared/i18n";
 import {
   IPC_CHANNEL,
   extractReferencedNoteImageKeys,
@@ -12,6 +13,10 @@ import {
   type IframeToHostMessage,
 } from "../shared/ipc";
 import { buildFallbackLinkPreview } from "../shared/linkPreviewUtils";
+import type {
+  MarkdownExportOptions,
+  NoteExportFormat,
+} from "../shared/noteExport";
 import { parseZoteroPdfDeepLink } from "../shared/pdfAnnotations";
 import {
   computeNoteDocumentStats,
@@ -36,8 +41,13 @@ import type {
 import { CodeMirrorEditorAdapter } from "./CodeMirrorEditorAdapter";
 import { ConflictUiController } from "./conflictUi";
 import { EmbedPortalBridge } from "./embedPortalBridge";
+import { ExportMenuController } from "./exportMenu";
 import { FloatingTocController } from "./floatingToc";
 import { FormatToolbarController } from "./formatToolbar";
+import {
+  decodeAndRenderRawNoteForExport,
+  renderMarkdownForExport,
+} from "./markdown/exportRenderer";
 import { setEmbedPortalMode } from "./markdown/htmlBlocks";
 import {
   computeNoteFingerprint,
@@ -67,6 +77,8 @@ type SaveStatusState =
 
 const params = new URLSearchParams(window.location.search);
 const instanceId = params.get("instanceId") || "default";
+const isExportWorkerMode =
+  params.get("exportWorker") === "1" || params.get("exportWorker") === "true";
 let currentWindowMode: EditorWindowMode =
   params.get("windowMode") === "standalone" ? "standalone" : "embedded";
 const initialSidebarWidthParam = (() => {
@@ -87,8 +99,11 @@ let embedPortalBridge: EmbedPortalBridge | null = null;
 let templateQuickPicker: TemplateQuickPickerController | null = null;
 let saveTemplateModal: SaveTemplateModalController | null = null;
 let formatToolbar: FormatToolbarController | null = null;
+let exportMenu: ExportMenuController | null = null;
 let standaloneOutline: StandaloneOutlineController | null = null;
 let floatingToc: FloatingTocController | null = null;
+let currentPreserveHighlightColor = true;
+let exportReqSeq = 0;
 let isLightboxOpen = false;
 let editorMounted = false;
 const queuedHostMessages: HostToIframeMessage[] = [];
@@ -128,6 +143,7 @@ const sessionKnownMarkdownByNoteId = new Map<number, string>();
 let currentNoteId: number | null = null;
 let currentReadOnly = false;
 let currentNoteDeleted = false;
+let currentNoteDeletedReason: "trashed" | "deleted" = "trashed";
 let isUntouchedLegacyNote = false;
 let userChangedViewMode = false;
 let userToggledFocusMode = false;
@@ -209,6 +225,7 @@ function syncEmbedPortalSuspension(): void {
       Boolean(templateQuickPicker?.isOpen()) ||
       Boolean(saveTemplateModal?.isOpen()) ||
       Boolean(formatToolbar?.isPopoverOpen()) ||
+      Boolean(exportMenu?.isPopoverOpen()) ||
       Boolean(floatingToc?.isOpen()),
   );
 }
@@ -236,13 +253,17 @@ function showSavedTemplateToast(template: NoteTemplate): void {
 
   const text = document.createElement("span");
   text.className = "prism-template-toast-text";
-  text.textContent = `Saved "${template.name}" to Template Pool`;
+  text.textContent = t(
+    "mdnote-toast-template-saved",
+    { name: template.name },
+    `Saved "${template.name}" to Template Pool`,
+  );
 
   const action = document.createElement("button");
   action.type = "button";
   action.id = "prism-template-toast-open-gallery";
   action.className = "prism-template-toast-action";
-  action.textContent = "Manage";
+  action.textContent = t("mdnote-toast-manage", undefined, "Manage");
   action.addEventListener("click", () => {
     dismissTemplateToast();
     postToHost({
@@ -464,11 +485,23 @@ function requestLinkPreviewFromHost(url: string): Promise<LinkPreviewMetadata> {
   });
 }
 
+const STATUS_I18N_KEYS: Record<SaveStatusState, string> = {
+  ready: "mdnote-status-ready",
+  saved: "mdnote-status-saved",
+  unsaved: "mdnote-status-unsaved",
+  saving: "mdnote-status-saving",
+  syncing: "mdnote-status-syncing",
+  error: "mdnote-status-error",
+  readonly: "mdnote-status-readonly",
+  legacy: "mdnote-status-legacy",
+};
+
 function setStatus(
   state: SaveStatusState,
   label: string,
   tooltip?: string,
 ): void {
+  const localizedLabel = t(STATUS_I18N_KEYS[state], undefined, label);
   const statusEls = [
     document.getElementById("prism-save-status"),
     document.getElementById("prism-standalone-save-status"),
@@ -478,7 +511,7 @@ function setStatus(
       continue;
     }
     statusEl.dataset.state = state;
-    const resolvedTitle = tooltip || label;
+    const resolvedTitle = tooltip || localizedLabel;
     if (resolvedTitle) {
       statusEl.title = resolvedTitle;
     } else {
@@ -486,9 +519,9 @@ function setStatus(
     }
     const labelEl = statusEl.querySelector<HTMLElement>(".prism-status-label");
     if (labelEl) {
-      labelEl.textContent = label;
+      labelEl.textContent = localizedLabel;
     } else {
-      statusEl.textContent = label;
+      statusEl.textContent = localizedLabel;
     }
   }
 }
@@ -861,14 +894,41 @@ function requestSwitchToNativeEditor(): void {
 
 function updateStats(markdownText: string): void {
   const stats = computeNoteDocumentStats(markdownText);
+  const wordsLabel =
+    stats.words === 1
+      ? t("mdnote-word-count-one", undefined, "1 word")
+      : t(
+          "mdnote-word-count-many",
+          { count: stats.words },
+          `${stats.words} words`,
+        );
+  const charsLabel =
+    stats.chars === 1
+      ? t("mdnote-char-count-one", undefined, "1 char")
+      : t(
+          "mdnote-char-count-many",
+          { count: stats.chars },
+          `${stats.chars} chars`,
+        );
   const statsEl = document.getElementById("prism-word-stats");
   if (statsEl) {
-    statsEl.textContent = `${stats.words} ${stats.words === 1 ? "word" : "words"}`;
-    statsEl.title = `${stats.words} words · ${stats.chars} characters`;
+    statsEl.textContent = wordsLabel;
+    statsEl.title = `${wordsLabel} · ${charsLabel}`;
   }
   const standaloneStatsEl = document.getElementById("prism-standalone-stats");
   if (standaloneStatsEl) {
-    const formatted = formatStandaloneStatsLabel(stats);
+    const readTimeLabel =
+      stats.readingMinutes < 1
+        ? t("mdnote-read-time-under-one", undefined, "< 1 min read")
+        : t(
+            "mdnote-read-time-mins",
+            { minutes: stats.readingMinutes },
+            `${stats.readingMinutes} min read`,
+          );
+    const formatted =
+      t("mdnote-word-count-many", { count: stats.words }, "") !== ""
+        ? `${wordsLabel} · ${charsLabel} · ${readTimeLabel}`
+        : formatStandaloneStatsLabel(stats);
     standaloneStatsEl.textContent = formatted;
     standaloneStatsEl.title = formatted;
   }
@@ -930,7 +990,23 @@ function showWritingModeToast(
   dot.setAttribute("aria-hidden", "true");
 
   const text = document.createElement("span");
-  text.textContent = `${label} ${enabled ? "On" : "Off"}`;
+  const localizedMode =
+    label === "Focus Mode"
+      ? t("mdnote-focus-name", undefined, "Focus Mode")
+      : label === "Typewriter Mode"
+        ? t("mdnote-typewriter-name", undefined, "Typewriter Mode")
+        : label;
+  text.textContent = enabled
+    ? t(
+        "mdnote-writing-mode-on",
+        { mode: localizedMode, shortcut },
+        `${localizedMode} On`,
+      )
+    : t(
+        "mdnote-writing-mode-off",
+        { mode: localizedMode, shortcut },
+        `${localizedMode} Off`,
+      );
 
   const kbd = document.createElement("kbd");
   kbd.className = "prism-writing-mode-toast-kbd";
@@ -1236,17 +1312,52 @@ function wireToolbarControls(): void {
     embedPortalBridge?.scheduleSync();
   });
 
-  // Global keyboard shortcuts: View mode (Ctrl/Cmd+/), Focus Mode (F8), Typewriter Mode (F9)
+  // Global keyboard shortcuts: Find (Ctrl/Cmd+F), Find & Replace (Ctrl/Cmd+H or Cmd/Ctrl+Alt+F),
+  // Next/Prev match (Cmd/Ctrl+G, Cmd/Ctrl+Shift+G, F3, Shift+F3),
+  // View mode (Ctrl/Cmd+/), Focus Mode (F8), Typewriter Mode (F9)
   window.addEventListener("keydown", (event: KeyboardEvent) => {
     if (event.defaultPrevented) {
       return;
     }
+    const mod = event.metaKey || event.ctrlKey;
+    if (mod && !saveTemplateModal?.isOpen()) {
+      const lowerKey = event.key.toLowerCase();
+      if (!event.shiftKey && !event.altKey && lowerKey === "f") {
+        event.preventDefault();
+        event.stopPropagation();
+        adapter.openFindReplace(false);
+        return;
+      }
+      if (
+        !event.shiftKey &&
+        ((!event.altKey && lowerKey === "h") ||
+          (event.altKey && (lowerKey === "f" || event.code === "KeyF")))
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+        adapter.openFindReplace(true);
+        return;
+      }
+      if (!event.altKey && lowerKey === "g" && adapter.isFindReplaceOpen()) {
+        event.preventDefault();
+        event.stopPropagation();
+        adapter.getFindReplaceController()?.stepMatch(event.shiftKey ? -1 : 1);
+        return;
+      }
+    }
     if (
-      (event.metaKey || event.ctrlKey) &&
+      !event.metaKey &&
+      !event.ctrlKey &&
       !event.altKey &&
-      !event.shiftKey &&
-      event.key === "/"
+      event.key === "F3" &&
+      adapter.isFindReplaceOpen()
     ) {
+      event.preventDefault();
+      event.stopPropagation();
+      adapter.getFindReplaceController()?.stepMatch(event.shiftKey ? -1 : 1);
+      return;
+    }
+    if (mod && !event.altKey && !event.shiftKey && event.key === "/") {
       event.preventDefault();
       userChangedViewMode = true;
       adapter.cycleViewMode();
@@ -1351,6 +1462,35 @@ function wireToolbarControls(): void {
     openSaveNoteAsTemplateModal();
   });
 
+  const exportBtn = document.getElementById(
+    "prism-export-btn",
+  ) as HTMLButtonElement | null;
+  if (exportBtn) {
+    exportMenu = new ExportMenuController(exportBtn, {
+      onExport: async (
+        format: NoteExportFormat,
+        options: MarkdownExportOptions,
+      ) => {
+        await triggerNoteExport(format, options);
+      },
+      onOptionsChange: (options) => {
+        postToHost({
+          channel: IPC_CHANNEL,
+          instanceId,
+          type: "EXPORT_OPTIONS_UPDATE",
+          payload: options,
+        });
+      },
+      onOpenChange: (open) => {
+        if (open) {
+          formatToolbar?.closePopover();
+          templateQuickPicker?.close("api");
+        }
+        syncEmbedPortalSuspension();
+      },
+    });
+  }
+
   const popoutBtn = document.getElementById(
     "prism-popout-btn",
   ) as HTMLButtonElement | null;
@@ -1431,6 +1571,64 @@ function wireToolbarControls(): void {
   });
 }
 
+async function triggerNoteExport(
+  format: NoteExportFormat,
+  options: MarkdownExportOptions,
+): Promise<void> {
+  const markdown = adapter.getMarkdown();
+  const title =
+    currentNoteTitle ||
+    deriveNoteTitleFromMarkdown(markdown, currentFallbackNoteTitle);
+  exportReqSeq += 1;
+  const requestId = `exp-${exportReqSeq}`;
+  exportMenu?.setBusy(format);
+
+  try {
+    let renderedHtml: string | undefined;
+    let hasMath: boolean | undefined;
+
+    if (format === "html" || format === "pdf") {
+      const rendered = await renderMarkdownForExport(markdown, {
+        preserveHighlightColor: currentPreserveHighlightColor,
+        keepZoteroDeepLinks: options.keepZoteroDeepLinks,
+        forPdf: format === "pdf",
+        theme: "light",
+        resolveNoteImage: requestNoteImageFromHost,
+      });
+      renderedHtml = rendered.renderedHtml;
+      hasMath = rendered.hasMath;
+    }
+
+    postToHost({
+      channel: IPC_CHANNEL,
+      instanceId,
+      type: "EXPORT_NOTE",
+      payload: {
+        requestId,
+        noteId: currentNoteId ?? 0,
+        title,
+        format,
+        markdown,
+        renderedHtml,
+        hasMath,
+        includeYamlFrontmatter: options.includeYamlFrontmatter,
+        keepZoteroDeepLinks: options.keepZoteroDeepLinks,
+      },
+    });
+  } catch {
+    exportMenu?.setBusy(null);
+    adapter.showToast(
+      t(
+        "mdnote-export-prepare-error",
+        undefined,
+        "Could not prepare note for export. Please try again.",
+      ),
+      "error",
+      4000,
+    );
+  }
+}
+
 function postStandaloneLayoutUpdate(layout: {
   width: number;
   collapsed: boolean;
@@ -1505,7 +1703,13 @@ function handleHostMessage(message: HostToIframeMessage): void {
       templateQuickPicker?.close("api");
       saveTemplateModal?.close("api");
       formatToolbar?.closePopover();
+      exportMenu?.close();
+      exportMenu?.setBusy(null);
       floatingToc?.close();
+      if (message.payload.i18n) {
+        setI18nBundle(message.payload.locale ?? "en-US", message.payload.i18n);
+        applyI18nToDom(document);
+      }
       pendingSaveTemplateReqId = null;
       activeSlashRange = null;
       // Cancel any in-flight image uploads or PDF annotation resolutions from the previous note
@@ -1570,6 +1774,14 @@ function handleHostMessage(message: HostToIframeMessage): void {
         message.payload.settings,
         message.payload.surfaceColors,
       );
+      currentPreserveHighlightColor =
+        message.payload.settings?.preserveHighlightColor !== false;
+      exportMenu?.setOptions({
+        includeYamlFrontmatter:
+          message.payload.settings?.exportIncludeYamlFrontmatter ?? true,
+        keepZoteroDeepLinks:
+          message.payload.settings?.exportKeepZoteroLinks ?? true,
+      });
       adapter.setAnnotationSettings({
         annotationTemplate: message.payload.settings?.annotationTemplate,
         preserveHighlightColor:
@@ -1671,11 +1883,38 @@ function handleHostMessage(message: HostToIframeMessage): void {
     case "THEME_UPDATE": {
       adapter.setTheme(message.payload.theme);
       applySurfaceColors(message.payload.surfaceColors);
+      if (message.payload.i18n) {
+        setI18nBundle(message.payload.locale ?? "en-US", message.payload.i18n);
+        applyI18nToDom(document);
+        updateStats(adapter.getMarkdown());
+        if (currentNoteDeleted) {
+          setDeletedBannerVisible(true, currentNoteDeletedReason);
+        } else if (isDirty) {
+          setStatus("unsaved", "Unsaved");
+        } else if (currentReadOnly) {
+          setStatus("readonly", "Read-only");
+        } else if (isUntouchedLegacyNote) {
+          setStatus("legacy", "Legacy HTML");
+        } else {
+          setStatus("saved", "Saved");
+        }
+      }
       break;
     }
     case "SETTINGS_UPDATE": {
       const nextSettings = message.payload.settings;
       if (nextSettings) {
+        if (!userChangedViewMode && nextSettings.defaultViewMode) {
+          adapter.setViewMode(nextSettings.defaultViewMode);
+          syncModeSwitcherUi(nextSettings.defaultViewMode);
+        }
+        currentPreserveHighlightColor =
+          nextSettings.preserveHighlightColor !== false;
+        exportMenu?.setOptions({
+          includeYamlFrontmatter:
+            nextSettings.exportIncludeYamlFrontmatter ?? true,
+          keepZoteroDeepLinks: nextSettings.exportKeepZoteroLinks ?? true,
+        });
         applyTypographySettings(nextSettings);
         adapter.setAnnotationSettings({
           annotationTemplate: nextSettings.annotationTemplate,
@@ -1707,9 +1946,11 @@ function handleHostMessage(message: HostToIframeMessage): void {
       }
       isDirty = false;
       currentNoteDeleted = true;
+      currentNoteDeletedReason = message.payload.reason ?? "trashed";
       currentReadOnly = true;
       templateQuickPicker?.close("api");
       formatToolbar?.closePopover();
+      exportMenu?.close();
       adapter.setReadOnly(true);
       syncNoteTitleInputUi(currentNoteTitle, adapter.getMarkdown());
       updateTemplatesButtonState();
@@ -1798,6 +2039,92 @@ function handleHostMessage(message: HostToIframeMessage): void {
         setDeletedBtnLabel(exportBtn, "Export .md…");
         exportBtn.classList.remove("is-exported", "is-error");
       }
+      break;
+    }
+    case "EXPORT_NOTE_RESULT": {
+      exportMenu?.setBusy(null);
+      if (message.payload.status === "saved") {
+        const label =
+          message.payload.format === "markdown"
+            ? t("mdnote-export-md-label", undefined, "Markdown")
+            : message.payload.format === "html"
+              ? t("mdnote-export-html-label", undefined, "HTML")
+              : t("mdnote-export-pdf-label", undefined, "PDF");
+        const fileName = message.payload.fileName ?? "";
+        const assetCount =
+          message.payload.format === "markdown" &&
+          typeof message.payload.assetCount === "number"
+            ? message.payload.assetCount
+            : 0;
+        const toastMsg =
+          assetCount > 0
+            ? t(
+                "mdnote-export-saved-toast-assets",
+                { format: label, fileName, count: assetCount },
+                `Exported ${label}: ${fileName} (${assetCount} in assets/)`,
+              )
+            : t(
+                "mdnote-export-saved-toast",
+                { format: label, fileName },
+                `Exported ${label}: ${fileName}`,
+              );
+        adapter.showToast(toastMsg, "info", 3800);
+      } else if (message.payload.status === "error") {
+        adapter.showToast(
+          message.payload.message ||
+            t(
+              "mdnote-export-failed-generic",
+              undefined,
+              "Failed to export note.",
+            ),
+          "error",
+          4500,
+        );
+      }
+      break;
+    }
+    case "RENDER_EXPORT_REQUEST": {
+      const {
+        requestId,
+        rawHtml,
+        preserveHighlightColor,
+        keepZoteroDeepLinks,
+        forPdf,
+        theme,
+      } = message.payload;
+      void decodeAndRenderRawNoteForExport(rawHtml, {
+        preserveHighlightColor,
+        keepZoteroDeepLinks,
+        forPdf,
+        theme,
+      })
+        .then((res) => {
+          postToHost({
+            channel: IPC_CHANNEL,
+            instanceId,
+            type: "RENDER_EXPORT_RESPONSE",
+            payload: {
+              requestId,
+              markdown: res.markdown,
+              title: res.title,
+              renderedHtml: res.renderedHtml,
+              hasMath: res.hasMath,
+            },
+          });
+        })
+        .catch(() => {
+          postToHost({
+            channel: IPC_CHANNEL,
+            instanceId,
+            type: "RENDER_EXPORT_RESPONSE",
+            payload: {
+              requestId,
+              markdown: "",
+              renderedHtml: "",
+              hasMath: false,
+            },
+          });
+        });
       break;
     }
     case "EDITOR_FOCUS": {
@@ -2088,7 +2415,12 @@ function handleHostMessage(message: HostToIframeMessage): void {
       } else {
         saveTemplateModal?.setSubmitting(false);
         saveTemplateModal?.setError(
-          message.payload.error || "Failed to save template.",
+          message.payload.error ||
+            t(
+              "mdnote-toast-template-save-failed",
+              undefined,
+              "Failed to save template.",
+            ),
         );
       }
       break;
@@ -2097,6 +2429,22 @@ function handleHostMessage(message: HostToIframeMessage): void {
 }
 
 async function bootstrapEditorIframe(): Promise<void> {
+  // Lightweight headless worker path for Library Context Menu exports (NFR-03 & NFR-06)
+  if (isExportWorkerMode) {
+    editorMounted = true;
+    for (const pending of queuedHostMessages) {
+      handleHostMessage(pending);
+    }
+    queuedHostMessages.length = 0;
+    postToHost({
+      channel: IPC_CHANNEL,
+      instanceId,
+      type: "EDITOR_READY",
+      payload: {},
+    });
+    return;
+  }
+
   const mountEl = document.getElementById("prism-editor-mount");
   if (!mountEl) {
     return;
@@ -2127,6 +2475,7 @@ async function bootstrapEditorIframe(): Promise<void> {
   });
 
   adapter.onOverlayOpenChange(() => {
+    formatToolbar?.setFindOpen(adapter.isFindReplaceOpen());
     syncEmbedPortalSuspension();
   });
 
@@ -2265,6 +2614,13 @@ async function bootstrapEditorIframe(): Promise<void> {
           setTemplatesButtonExpanded(true);
           syncEmbedPortalSuspension();
           requestTemplateListFromHost();
+        },
+        onOpenFindReplace: (withReplace) => {
+          if (!withReplace && adapter.isFindReplaceOpen()) {
+            adapter.closeFindReplace(true);
+          } else {
+            adapter.openFindReplace(withReplace);
+          }
         },
         onPopoverOpenChange: () => {
           syncEmbedPortalSuspension();
@@ -2544,6 +2900,8 @@ async function bootstrapEditorIframe(): Promise<void> {
     saveTemplateModal = null;
     formatToolbar?.destroy();
     formatToolbar = null;
+    exportMenu?.destroy();
+    exportMenu = null;
     standaloneOutline?.destroy();
     standaloneOutline = null;
     floatingToc?.destroy();

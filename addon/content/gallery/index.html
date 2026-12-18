@@ -68,10 +68,13 @@
               </svg>
             </span>
             <div class="prism-gallery-brand-copy">
-              <h1 class="prism-gallery-title">
+              <h1 class="prism-gallery-title" data-i18n="mdnote-gallery-title">
                 Template Gallery &amp; Manager
               </h1>
-              <span id="prism-gallery-subtitle" class="prism-gallery-subtitle"
+              <span
+                id="prism-gallery-subtitle"
+                class="prism-gallery-subtitle"
+                data-i18n="mdnote-gallery-subtitle"
                 >Preview, create, organize, and apply Markdown templates</span
               >
             </div>
@@ -110,6 +113,7 @@
                 id="prism-gallery-search"
                 class="prism-gallery-search"
                 placeholder="Search templates by name, topic, or section…"
+                data-i18n-placeholder="mdnote-gallery-search-placeholder"
                 aria-label="Search templates"
                 autocomplete="off"
               />
@@ -130,6 +134,7 @@
               class="prism-gallery-btn prism-gallery-btn-warn"
               hidden
               title="Restore all built-in templates to factory defaults while preserving custom templates"
+              data-i18n="mdnote-gallery-restore-all"
             >
               Restore Built-ins
             </button>
@@ -165,7 +170,7 @@
                   stroke-linecap="round"
                 />
               </svg>
-              <span>New Template</span>
+              <span data-i18n="mdnote-gallery-new">New Template</span>
             </button>
           </div>
         </header>
@@ -188,10 +193,16 @@
               aria-label="Template Market Cards"
             ></div>
             <div id="prism-gallery-empty" class="prism-gallery-empty" hidden>
-              <p class="prism-gallery-empty-title">
+              <p
+                class="prism-gallery-empty-title"
+                data-i18n="mdnote-gallery-empty-title"
+              >
                 No templates match your filter
               </p>
-              <p class="prism-gallery-empty-sub">
+              <p
+                class="prism-gallery-empty-sub"
+                data-i18n="mdnote-gallery-empty-sub"
+              >
                 Try a different keyword, browse all categories, or create a new
                 template.
               </p>
@@ -200,6 +211,7 @@
                   type="button"
                   id="prism-gallery-reset-filters"
                   class="prism-gallery-btn"
+                  data-i18n="mdnote-gallery-reset-filters"
                 >
                   Reset filters
                 </button>
@@ -269,7 +281,7 @@
                         stroke-linejoin="round"
                       />
                     </svg>
-                    <span>Edit</span>
+                    <span data-i18n="mdnote-gallery-edit">Edit</span>
                   </button>
                   <button
                     type="button"
@@ -300,7 +312,7 @@
                         stroke-width="1.3"
                       />
                     </svg>
-                    <span>Duplicate</span>
+                    <span data-i18n="mdnote-gallery-duplicate">Duplicate</span>
                   </button>
                   <span class="prism-action-divider" aria-hidden="true"></span>
                   <button
@@ -371,7 +383,7 @@
                         stroke-linejoin="round"
                       />
                     </svg>
-                    <span>Delete</span>
+                    <span data-i18n="mdnote-gallery-delete">Delete</span>
                   </button>
                 </div>
 
@@ -385,6 +397,7 @@
                     class="prism-preview-toggle-btn"
                     data-preview-mode="rendered"
                     aria-pressed="true"
+                    data-i18n="mdnote-gallery-rendered"
                   >
                     Rendered
                   </button>
@@ -393,6 +406,7 @@
                     class="prism-preview-toggle-btn"
                     data-preview-mode="markdown"
                     aria-pressed="false"
+                    data-i18n="mdnote-gallery-markdown"
                   >
                     Markdown
                   </button>
@@ -431,6 +445,7 @@
                   id="prism-gallery-default-btn"
                   class="prism-gallery-btn"
                   title="Make this the default template for new notes"
+                  data-i18n="mdnote-gallery-set-default"
                 >
                   Set as Default
                 </button>
@@ -440,6 +455,7 @@
                   class="prism-gallery-btn prism-gallery-btn-warn"
                   hidden
                   title="Restore built-in template back to its factory default"
+                  data-i18n="mdnote-gallery-restore-default"
                 >
                   Restore Default
                 </button>
@@ -451,7 +467,7 @@
                   class="prism-gallery-btn prism-gallery-btn-primary"
                   title="Apply this template directly to your note (Enter)"
                 >
-                  <span>Use this template</span>
+                  <span data-i18n="mdnote-gallery-use">Use this template</span>
                   <kbd class="prism-btn-kbd" aria-hidden="true">&crarr;</kbd>
                 </button>
               </div>
@@ -489,7 +505,7 @@
                   stroke-linejoin="round"
                 />
               </svg>
-              <span>Back</span>
+              <span data-i18n="mdnote-gallery-back">Back</span>
             </button>
             <span id="prism-studio-heading" class="prism-studio-heading"
               >New Template</span
@@ -541,6 +557,7 @@
               type="button"
               id="prism-studio-cancel-btn"
               class="prism-gallery-btn"
+              data-i18n="mdnote-gallery-cancel"
             >
               Cancel
             </button>
@@ -549,6 +566,7 @@
               id="prism-studio-save-btn"
               class="prism-gallery-btn prism-gallery-btn-accent"
               title="Save template to pool (Cmd/Ctrl+S)"
+              data-i18n="mdnote-gallery-save"
             >
               Save Template
             </button>
@@ -557,6 +575,7 @@
               id="prism-studio-save-use-btn"
               class="prism-gallery-btn prism-gallery-btn-primary"
               title="Save template and apply directly to your note (Cmd/Ctrl+Enter)"
+              data-i18n="mdnote-gallery-save-use"
             >
               Save &amp; Use
             </button>
@@ -630,14 +649,22 @@
           >
             <div class="prism-studio-vars-header">
               <div class="prism-studio-vars-title-row">
-                <h2 class="prism-studio-vars-title">Variables</h2>
+                <h2
+                  class="prism-studio-vars-title"
+                  data-i18n="mdnote-gallery-variables"
+                >
+                  Variables
+                </h2>
                 <span
                   id="prism-studio-var-feedback"
                   class="prism-studio-var-feedback"
                   aria-live="polite"
                 ></span>
               </div>
-              <p class="prism-studio-vars-sub">
+              <p
+                class="prism-studio-vars-sub"
+                data-i18n="mdnote-gallery-variables-sub"
+              >
                 Click any placeholder to insert it at your cursor.
               </p>
               <input
@@ -645,6 +672,7 @@
                 id="prism-studio-var-search"
                 class="prism-studio-var-search"
                 placeholder="Filter variables…"
+                data-i18n-placeholder="mdnote-gallery-variables-search"
                 aria-label="Filter template variables"
                 autocomplete="off"
               />

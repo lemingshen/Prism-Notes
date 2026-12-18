@@ -1,0 +1,77 @@
+[
+  {
+    "type": "section-header",
+    "label": "はじめに"
+  },
+  {
+    "type": "file",
+    "name": "getting-started",
+    "label": "インストールと自動アップデート"
+  },
+  {
+    "type": "section-header",
+    "label": "執筆とリッチ Markdown"
+  },
+  {
+    "type": "file",
+    "name": "editor-and-rendering",
+    "label": "Markdown エディターと描画"
+  },
+  {
+    "type": "file",
+    "name": "blocks-media-and-embeds",
+    "label": "Notion ブロック・画像・埋め込み"
+  },
+  {
+    "type": "section-header",
+    "label": "テンプレートと執筆環境"
+  },
+  {
+    "type": "file",
+    "name": "templates-and-gallery",
+    "label": "テンプレートギャラリーと動的変数"
+  },
+  {
+    "type": "file",
+    "name": "standalone-and-outline",
+    "label": "独立ウィンドウとアウトライン"
+  },
+  {
+    "type": "section-header",
+    "label": "PDF 注釈・同期・書き出し"
+  },
+  {
+    "type": "file",
+    "name": "pdf-annotations",
+    "label": "PDF 注釈とクリックジャンプ"
+  },
+  {
+    "type": "file",
+    "name": "sync-and-storage",
+    "label": "ロスレス同期とネイティブ互換"
+  },
+  {
+    "type": "file",
+    "name": "export-and-publishing",
+    "label": "書き出し（MD / HTML / PDF）"
+  },
+  {
+    "type": "section-header",
+    "label": "効率化とヘルプ"
+  },
+  {
+    "type": "file",
+    "name": "shortcuts-and-find",
+    "label": "ショートカットと検索・置換"
+  },
+  {
+    "type": "file",
+    "name": "settings-and-languages",
+    "label": "設定と 6 言語切り替え"
+  },
+  {
+    "type": "file",
+    "name": "faq",
+    "label": "FAQ・セキュリティ・開発参加"
+  }
+]

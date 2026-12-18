@@ -1,0 +1,89 @@
+---
+title: PDF Annotations & Click-to-Jump
+description: Drag text highlights and area image snapshots from Zotero's PDF reader into Prism Notes with preserved highlight colors and smooth click-to-jump blinking highlights.
+---
+
+import { DocScreenshot } from "../../../components/DocScreenshot";
+import { EditorPreviewMock } from "../../../components/EditorPreviewMock";
+
+# PDF Annotations & Click-to-Jump
+
+Research notes shine when every claim links directly back to the primary source. Prism Notes integrates deeply with Zotero's built-in PDF reader for effortless **drag-and-drop annotation capture** and **bidirectional click-to-jump navigation**.
+
+<DocScreenshot
+  name="tour-pdf-annotations"
+  title="Prism Notes — Bidirectional PDF Annotation Linking"
+  caption="Drag highlights or area snapshots directly from Zotero's PDF reader with preserved highlight colors, and click any citation pill to jump back with a blinking highlight."
+  fallbackVisual={<EditorPreviewMock kind="pdf-annotations" />}
+/>
+
+## Drag-and-Drop Text Highlights & Comments
+
+1. Open any PDF inside Zotero's built-in PDF reader and select one or more highlighted passages (or sticky note annotations) in the left annotation sidebar or directly on the page.
+2. Drag them into your Prism Note (either in the right-hand pane or a standalone window).
+3. Watch the live **drop-cursor indicator** track your exact insertion line as you hover over the note.
+4. Drop to insert a cleanly formatted Markdown blockquote with a clickable citation pill pointing straight back to that exact PDF page and annotation key.
+
+If your annotation also includes a personal Zotero comment, Prism Notes can include it right beneath the quote using your customizable template.
+
+## Drag-and-Drop Area / Image Snapshot Annotations
+
+Working with figures, charts, equations, or architecture diagrams inside a PDF?
+
+- Draw an **Area Annotation** (box selection) in Zotero's PDF reader.
+- Drag that area annotation directly into Prism Notes.
+- Prism Notes resolves the cropped image snapshot natively, stores it cleanly as a Zotero note-embedded image (`zotero://note-image/...`) so it syncs via Zotero Storage / WebDAV, renders it inline with Lightbox zoom, and attaches the clickable page citation right beneath it!
+
+## Highlight Color Preservation
+
+When **Preserve PDF highlight colors** is enabled in **Settings → Prism Notes → PDF Annotations** (on by default):
+
+- Dropped quotes retain their original Zotero highlight color (Yellow `#ffd400`, Red `#ff6666`, Green `#5fb236`, Blue `#2ea8e5`, Purple `#a28ae5`, Magenta `#e56eee`, Orange `#f19837`, Gray `#aaaaaa`).
+- Prism Notes renders a crisp `3.5 px` colored left accent border, a subtle matching translucent tint (tuned cleanly for both Light and Dark themes), and a colored dot swatch inside the citation badge.
+
+## Click-to-Jump with Smooth Scroll & Blinking Highlight
+
+Click any PDF citation badge inside a Prism Note (for example, `(Vaswani et al., 2017, p. 4)`):
+
+1. Prism Notes automatically switches to the open Zotero PDF reader tab (or opens the PDF attachment if it is currently closed).
+2. Smoothly scrolls directly to the exact page and vertical position of the referenced annotation.
+3. Triggers a clear **blinking highlight animation** around the target highlight or area box so your eyes lock onto the exact evidence immediately.
+
+### Graceful Fallbacks
+
+Real libraries evolve over time — PDFs get moved, annotations get deleted, or external readers are configured. Prism Notes handles every edge case clearly:
+
+- **Annotation deleted, PDF still exists:** Opens the PDF to the recorded page number and notifies you that the specific highlight was removed.
+- **PDF moved to Trash or missing:** Surfaces a friendly warning notice rather than silently doing nothing.
+- **External PDF reader configured:** Falls back cleanly to opening the local PDF via Zotero's attachment handler.
+
+## Customizing the Annotation Insertion Template
+
+Tailor how dropped PDF annotations are formatted under **Settings → Prism Notes → PDF Annotations → Annotation insertion template**.
+
+**Default template:**
+
+```markdown
+> {{quote}} [({{citation}}, p. {{page}})]({{pdfLink}})
+```
+
+### Supported Annotation Variables
+
+| Variable              | Description                                                              |
+| :-------------------- | :----------------------------------------------------------------------- |
+| `` `{{quote}}` ``     | Extracted highlight text (or embedded image Markdown for area snapshots) |
+| `` `{{citation}}` ``  | Formatted author-year citation (e.g., `Vaswani et al., 2017`)            |
+| `` `{{page}}` ``      | Page label / page number in the PDF                                      |
+| `` `{{pdfLink}}` ``   | Internal Zotero deep link (`zotero://open-pdf/library/items/...`)        |
+| `` `{{comment}}` ``   | Your personal comment attached to the annotation (if any)                |
+| `` `{{color}}` ``     | Hex highlight color value (e.g., `#ffd400`)                              |
+| `` `{{colorName}}` `` | Human-readable color name (e.g., `yellow`, `blue`, `green`)              |
+| `` `{{tags}}` ``      | Tags assigned to the PDF annotation                                      |
+
+**Example custom template with personal commentary:**
+
+```markdown
+> {{quote}} [({{citation}}, p. {{page}})]({{pdfLink}})
+>
+> **Note:** {{comment}}
+```

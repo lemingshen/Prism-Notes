@@ -1,0 +1,22 @@
+---
+title: 書き出し（MD / HTML / PDF）
+description: クリーンな Markdown（YAML フロントマター＋assets/ 画像）、オフライン単一 HTML、KaTeX・Mermaid 対応のベクター PDF 書き出し方法を解説します。
+---
+
+import { DocScreenshot } from "../../../components/DocScreenshot";
+import { EditorPreviewMock } from "../../../components/EditorPreviewMock";
+
+# 書き出し（MD / HTML / PDF）
+
+エディターツールバーの **書き出し（Export）** ポップオーバー、またはライブラリ右クリックメニューの **Prism ノートを書き出し** から 3 つの形式でワンクリック出力できます：
+
+1. **クリーン Markdown（`.md` + `assets/`）：** 内部保存エンベロープを除去し、任意で親文献の **YAML フロントマター** を付与。参照画像と PDF エリア切り抜きは隣接する `assets/` フォルダへ自動抽出し、`./assets/...` 相対パスへ書き換えます。外部共有向けに `zotero://` PDF リンクを通常のテキスト引用へ変換するオプションも備えています。
+2. **オフライン完結 HTML（`.html`）：** タイポグラフィ、KaTeX 数式、Highlight.js、Mermaid SVG、色付き PDF 引用、インライン画像を DOMPurify 検証済みの 1 ファイルにまとめます。
+3. **印刷品質ベクター PDF（`.pdf`）：** Zotero 内蔵 Gecko 印刷パイプラインにより macOS・Windows・Linux で追加ツール不要のベクター PDF を生成。数式・コード・Mermaid 図・画像・`@media print` 改ページ制御に対応します。
+
+<DocScreenshot
+  name="tour-export-sync"
+  title="Prism Notes — エクスポート（Markdown / HTML / PDF）"
+  caption="YAML フロントマターや zotero:// リンク保持をポップオーバーから切り替え、1 クリックで各形式へ出力できます。"
+  fallbackVisual={<EditorPreviewMock kind="export-sync" />}
+/>

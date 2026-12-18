@@ -1,0 +1,19 @@
+{
+  "name": "prism-notes-docs",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "rspress dev",
+    "build": "NODE_ENV=production rspress build",
+    "preview": "NODE_ENV=production rspress preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@rspress/core": "^2.1.5"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.8.0"
+  }
+}

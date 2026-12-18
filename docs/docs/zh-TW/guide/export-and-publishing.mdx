@@ -1,0 +1,34 @@
+---
+title: 多格式匯出（MD / HTML / PDF）
+description: 一鍵將 Prism Notes 匯出為純淨 Markdown（含 YAML 中繼資料與 assets/ 圖片資料夾）、離線單檔 HTML 或印刷級向量 PDF。
+---
+
+import { DocScreenshot } from "../../../components/DocScreenshot";
+import { EditorPreviewMock } from "../../../components/EditorPreviewMock";
+
+# 多格式匯出（MD / HTML / PDF）
+
+Prism Notes 提供工具列 **匯出（Export）** 彈出面板與文獻庫右鍵選單 **匯出 Prism 筆記** 兩處入口，一鍵輸出三種專業格式：
+
+## 1. 純淨 Markdown（`.md` + `assets/`）
+
+- 自動剝離內部儲存封包，輸出相容 Obsidian、Typora、GitHub、Quarto 與 Pandoc 的乾淨 Markdown。
+- **可選 YAML Frontmatter：** 自動萃取父文獻的 `title`、`authors`、`year`、`publication`、`doi`、`tags` 與匯出日期。
+- **自動萃取 `assets/` 圖片：** 將所有 `zotero://note-image/...` 圖片與 PDF 區域截圖複製到相鄰 `assets/` 資料夾並改寫為可攜相對路徑（`./assets/...`）。
+- **可選移除 `zotero://` 內部連結：** 對外分享時可關閉 **保留 `zotero://` PDF 引用連結**，自動轉換為清爽的純文字學術引文，同時保留一般 `https://` 網址。
+
+## 2. 離線自包含 HTML（`.html`）
+
+- 將排版樣式、KaTeX 公式、Highlight.js 語法高亮、Mermaid 向量 SVG、PDF 色彩引用邊框與內嵌圖片全部封裝成單一可離線瀏覽的 `.html` 檔案，且全程通過 **DOMPurify** 安全淨化。
+
+## 3. 印刷級向量 PDF（`.pdf`）
+
+- 透過 Zotero 原生 Gecko 向量列印管線於 macOS、Windows 與 Linux 直接產出清晰可搜尋的 PDF，無需安裝額外瀏覽器或 LaTeX 工具鏈。
+- 完整保留 KaTeX 公式、程式碼高亮、Mermaid 圖表與彩色引用邊框，並套用 `@media print` 避開跨頁截斷與自動等待字型/圖片載入。
+
+<DocScreenshot
+  name="tour-export-sync"
+  title="Prism Notes — 多格式匯出面板（Markdown / HTML / PDF）"
+  caption="即時設定 YAML 中繼資料與 zotero:// 連結策略，一鍵產出乾淨 Markdown、離線 HTML 或向量 PDF。"
+  fallbackVisual={<EditorPreviewMock kind="export-sync" />}
+/>

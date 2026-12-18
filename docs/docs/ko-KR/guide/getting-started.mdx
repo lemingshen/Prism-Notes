@@ -1,0 +1,50 @@
+---
+title: 설치 및 자동 업데이트
+description: Zotero 7–10에 Prism Notes를 설치하고 워크스페이스를 둘러보며 GitHub 자동 업데이트 확인을 설정하는 방법을 안내합니다.
+---
+
+import { DocScreenshot } from "../../../components/DocScreenshot";
+import { EditorPreviewMock } from "../../../components/EditorPreviewMock";
+
+# 설치 및 자동 업데이트
+
+**Prism Notes**는 Zotero 기본 노트 편집기를 빠르고 쾌적한 Typora 스타일 실시간 Markdown 워크스페이스로 업그레이드합니다. KaTeX 수식, Mermaid 다이어그램, Notion 스타일 블록 핸들, 30종 템플릿 갤러리, 독립 개요 창, 양방향 PDF 주석 링크, Markdown/HTML/벡터 PDF 내보내기, 100% 무손실 Zotero·WebDAV 동기화를 모두 오프라인으로 제공합니다.
+
+:::tip 기존 노트를 훼손하지 않는 비파괴 설계
+Prism Notes를 설치해도 기존 Zotero HTML 노트가 자동으로 변경되지 않습니다. 직접 편집하기 전까지 원본이 그대로 유지되며, 도구 모음의 **기본(Native)** 버튼 한 번으로 언제든 Zotero 기본 편집기로 돌아갈 수 있습니다.
+:::
+
+## 호환 환경
+
+| 항목                  | 지원 버전                                                                                   |
+| :-------------------- | :------------------------------------------------------------------------------------------ |
+| **Zotero 데스크톱**   | Zotero **7.0**, **8.x**, **9.x**, **10.x** (`7.0` – `11.*`)                                 |
+| **운영체제**          | macOS (Apple Silicon / Intel), Windows, Linux                                               |
+| **네트워크 요구사항** | **없음 (100% 오프라인)** — 폰트, KaTeX, Mermaid, Highlight.js, 6개 언어 팩 모두 `.xpi` 내장 |
+
+## 설치 방법
+
+1. [Prism Notes GitHub Releases](https://github.com/lemingshen/Prism-Notes/releases/latest)에서 최신 `prism-notes-*.xpi` 파일을 내려받습니다.
+2. **Zotero 데스크톱**에서 **도구 → 플러그인(Tools → Plugins)**을 엽니다.
+3. 오른쪽 상단 톱니바퀴(⚙)를 클릭해 **파일에서 플러그인 설치…(Install Plugin From File…)**를 선택합니다.
+4. 내려받은 `.xpi` 파일을 선택하면 재시작 없이 즉시 활성화됩니다.
+
+<DocScreenshot
+  name="hero-workspace"
+  title="Prism Notes — Typora 스타일 Markdown 워크스페이스"
+  caption="Zotero 안에서 실시간 Markdown, KaTeX 수식, 하이라이트 색상이 보존된 PDF 주석 인용, 대화형 제목 개요를 네이티브로 렌더링합니다."
+  fallbackVisual={<EditorPreviewMock kind="hero" />}
+/>
+
+## 60초 워크스페이스 투어
+
+- **상단 도구 모음:** **실시간 / 분할 / 소스** 전환(`Cmd/Ctrl + /`), 단어 수·저장 상태, **템플릿 갤러리**, **템플릿 저장**, **타이포그래피(Aa)**, **내보내기**, **팝아웃** 독립 창, **기본(Native)** 전환 제공.
+- **서식 리본 및 Markdown 힌트:** 제목, 굵게, 기울임, 코드, 형광펜, 목록, 표, 수식, Mermaid, 접기 `<details>`, 이미지 삽입 및 **? 힌트** 치트시트 제공.
+- **편집 가능한 노트 제목:** 상단 제목을 바로 수정하면 Zotero 항목 목록과 독립 창 제목 표시줄에 실시간 동기화됩니다.
+- **메인 패널 Notion 스타일 플로팅 목차 바:** 오른쪽 가장자리의 얇은 바에 마우스를 올리면 목차 카드가 부드럽게 나타나 공간을 차지하지 않고 섹션으로 이동할 수 있습니다.
+- **문서 끝 상시 빈 줄:** 코드 블록·표·인용 아래에 항상 빈 줄이 유지되어 마지막 블록이 실수로 펼쳐지는 일을 방지합니다.
+
+## 자동 및 수동 업데이트 확인
+
+- **자동 확인:** **설정 → Prism Notes → 일반**에서 **업데이트 자동 확인**을 켜면 Zotero 시작 시와 24시간마다 GitHub Releases를 확인합니다.
+- **수동 확인:** 설정의 **업데이트 확인…** 또는 **도구 → Prism Notes 업데이트 확인…** 메뉴에서 언제든 실행할 수 있으며, `SHA-512` 체크섬 검증을 지원합니다.

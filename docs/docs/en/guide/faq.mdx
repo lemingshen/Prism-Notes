@@ -1,0 +1,85 @@
+---
+title: FAQ, Security & Contributing
+description: Troubleshooting common questions, security and sandbox isolation architecture, plugin compatibility, and local development instructions for Prism Notes.
+---
+
+# FAQ, Security & Contributing
+
+## Frequently Asked Questions
+
+### Will Prism Notes overwrite or break my existing Zotero notes?
+
+**No.** Existing Zotero HTML notes open non-destructively and are never modified until you actively edit them. Even after editing, Prism Notes writes clean standard Zotero HTML alongside a lossless gzipped Markdown payload, so your notes remain readable in native Zotero, Zotero Mobile, and Zotero Web — even if you uninstall Prism Notes later.
+
+### Why didn't clicking a table, code block, or heading show raw Markdown?
+
+By design! Clicking or dragging across rendered blocks keeps them rendered so you can freely highlight and copy text without the layout jumping. To unfold a block's raw source:
+
+- Hover the block and click **Edit**;
+- Press `F2` or `Cmd/Ctrl + Shift + E`;
+- Double-click an inline math expression; or
+- Press `Cmd/Ctrl + /` to switch to **Split** or **Source** mode.
+
+### Do I need an internet connection for math, diagrams, or language switching?
+
+**No.** KaTeX (including all math fonts), Mermaid, Flowchart/Sequence renderers, Highlight.js grammars, CodeMirror 6, vector flags, and all 6 Mozilla Fluent language packs are bundled locally inside the `.xpi`. The only optional network requests are:
+
+1. Checking GitHub Releases for plugin updates (can be disabled in Settings); and
+2. Fetching webpage metadata or loading live web/video embeds when you explicitly choose **Create Bookmark** or **Create Embed** after pasting a URL.
+
+### My embedded YouTube video or website looks different in a note — how does it work?
+
+Prism Notes renders live embeds through a managed Zotero Chrome `<browser>` portal aligned over the note canvas so modern websites (including YouTube and Desmos) play cleanly without hitting sandboxed iframe frame restrictions. If a site forbids embedding via its own server headers, click **Open** in the embed header to view it in your browser.
+
+### How do I troubleshoot a PDF click-to-jump issue?
+
+- Verify the PDF attachment is still in your Zotero library (not in Trash) and downloaded locally if you use on-demand WebDAV file sync.
+- If the specific highlight was deleted in the PDF reader, Prism Notes still opens the PDF at the recorded page number and notifies you.
+- If you configured an external PDF viewer in Zotero Preferences, Prism Notes delegates opening the file to Zotero's attachment handler.
+
+### Why did an "External Edit Conflict" banner appear?
+
+You (or another synced device) modified the note outside Prism Notes — for instance in Zotero iOS, Zotero Web, or Zotero's native editor. Click **Review Diff** in the banner to compare both versions visually and choose **Accept External Edits** or **Keep Prism Markdown** with zero data loss.
+
+## Security & Privacy Architecture
+
+Prism Notes is engineered with defense-in-depth tailored to Zotero's privileged Gecko environment:
+
+- **Strict Sandboxed `<iframe>` Isolation:** Every editor surface runs inside `<iframe type="content">` with a strict Content Security Policy. The unprivileged editor bundle (`src/editor/`) has **zero direct access** to `Zotero`, `Services`, `Components`, or XPCOM — all communication crosses a schema-validated `postMessage` IPC bridge (`src/shared/ipc.ts`).
+- **DOMPurify & mXSS Hardening:** All rendered Markdown HTML and generated diagram SVGs pass through a hardened DOMPurify pipeline (`src/editor/markdown/sanitizer.ts`) before touching the DOM. Dangerous protocols (`javascript:`, `vbscript:`), `srcdoc`, inline `on*` handlers, and unsafe CSS properties are unconditionally stripped.
+- **Zero Telemetry:** Prism Notes collects zero analytics, crash beacons, or usage tracking. Your notes never leave your machine unless synced through your own Zotero / WebDAV account.
+
+## Local Development & Contributing
+
+Contributions, bug reports, template ideas, and translations are always welcome on [GitHub](https://github.com/lemingshen/Prism-Notes)!
+
+### Prerequisites
+
+- **Node.js** `>= 22.8`
+- **Zotero Desktop** `7.0+` (tested through Zotero `10.x`)
+
+### Setup & Verification Commands
+
+```bash
+git clone https://github.com/lemingshen/Prism-Notes.git
+cd Prism-Notes
+npm install
+
+# Run full quality gate (Prettier, ESLint 10, strict tsc across 3 tsconfigs, .xpi build, Vitest)
+npm run lint:fix && npm run lint:check && npm run build && npm test
+
+# Launch Zotero with hot-reload dev profile (configure .env to a local non-cloud profile dir)
+npm start
+
+# Run the Rspress documentation site locally
+npm --prefix docs install
+npm run docs:dev
+```
+
+:::warning Keep Zotero Dev Profiles Outside Cloud Folders
+Never point `ZOTERO_PLUGIN_PROFILE_PATH` or `ZOTERO_PLUGIN_DATA_DIR` inside Google Drive, iCloud Drive, OneDrive, or Dropbox — SQLite databases inside cloud-synced folders can corrupt your development profile. Point `.env` to a local directory such as `~/.zotero-dev/prism-notes/`.
+:::
+
+### Feedback & Issue Reporting
+
+Found a bug or have a feature request? Open an issue at [github.com/lemingshen/Prism-Notes/issues](https://github.com/lemingshen/Prism-Notes/issues) (or click **Send Feedback…** in **Tools** / **Settings**) with your Zotero version, OS, and reproduction steps.

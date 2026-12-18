@@ -1,0 +1,124 @@
+---
+title: Templates & Market Gallery
+description: Browse 30 built-in research templates, use the /template fuzzy picker, inject Zotero metadata variables, build custom templates, and sync your template pool via Zotero.
+---
+
+import { DocScreenshot } from "../../../components/DocScreenshot";
+import { EditorPreviewMock } from "../../../components/EditorPreviewMock";
+
+# Templates & Market Gallery
+
+Stop rewriting the same headings for every paper you read. Prism Notes includes a full **Template Pool & Market Gallery** with **30 curated built-in templates**, a live visual **Template Studio** editor, instant `/template` slash insertion, dynamic Zotero bibliographic variables, and one-click conversion from any existing note into a reusable template.
+
+<DocScreenshot
+  name="tour-template-gallery"
+  title="Prism Notes — Template Gallery & Studio"
+  caption="Filter 30 built-in and custom templates by category, inspect Rendered vs Markdown previews, set your default template, or apply one directly to the active note."
+  fallbackVisual={<EditorPreviewMock kind="template-gallery" />}
+/>
+
+## 30 Built-In Templates Across 7 Categories
+
+Open the **Template Gallery** from the editor toolbar (**Templates**), from **Tools → Manage Prism Notes Templates…**, or from **Settings → Prism Notes → Templates**:
+
+| Category        | Included Built-In Templates                                                                                                                                                                                                                                   |
+| :-------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Academic**    | _Paper Reading Note_, _Three-Pass Paper Reading (Keshav Method)_, _Peer Review & Manuscript Critique_, _Book & Monograph Reading Note_, _Peer Review Rebuttal & Response Letter_, _PRISMA Systematic Review Protocol_, _Qualitative Interview & Field Coding_ |
+| **Synthesis**   | _Literature Synthesis / Comparison Matrix_, _Zettelkasten Atomic Permanent Note_, _Topic Map of Content (MOC)_, _Reading List & Literature Sprint Tracker_                                                                                                    |
+| **Study**       | _Cornell Study Note_, _Feynman Concept Explainer_, _Mathematical Theorem & Proof Derivation_, _Lecture & Seminar Note_, _Conference Talk & Symposium Notes_, _Active Recall & Spaced Repetition Deck_                                                         |
+| **Engineering** | _Experiment & Code Reproduction Log_, _Dataset & Benchmark Card_, _System Architecture & Technical RFC_, _Codebase & Paper Implementation Walkthrough_, _Debugging & Incident Postmortem Log_, _Decision Matrix & ADR_, _Algorithm & Complexity Analysis_     |
+| **Writing**     | _Paper / Thesis Section Outline_, _Research Proposal & Grant Pitch_, _Research Idea Canvas — Heilmeier Catechism_                                                                                                                                             |
+| **Planning**    | _Advisor / Lab Meeting & Weekly Log_, _Daily Research Journal & Reflection_                                                                                                                                                                                   |
+| **General**     | _Blank Markdown Note_                                                                                                                                                                                                                                         |
+
+Inside the **Template Gallery** window, you can:
+
+- Search templates by title, description, tags, or category pill;
+- Toggle the right-hand inspector between **Rendered** preview (with realistic sample paper metadata) and raw **Markdown** source;
+- Click **Use This Template** to apply the template directly to the active note;
+- Click **Set as Default** to mark a template as your default new-note scaffold;
+- Click **+ New Template**, **Edit**, **Duplicate**, or **Delete** custom templates (built-in templates can be duplicated and customised freely without losing the originals).
+
+## Four Ways to Apply a Template
+
+1. **Slash Quick Picker (`/template` or `/tpl`):** Type `/template` or `/tpl` at the start of a line inside any Prism Note to pop up a fast fuzzy-search picker. Use `↑`/`↓` and `Enter` to insert immediately — variables resolve automatically against the parent Zotero item.
+2. **Library Context Menu:** Right-click any paper, book, or item in Zotero's library tree → **New Note from Template…** and pick any built-in or custom template.
+3. **Template Gallery Window:** Click **Templates** in the editor toolbar, browse visually, and click **Use This Template**.
+4. **Automatic Default Template:** Enable **Apply default template to new notes** in **Settings → Prism Notes → Templates** so every newly created child note starts pre-populated with your chosen default template.
+
+## Dynamic Template Variables & Conditionals
+
+When a template is applied to a child note, Prism Notes automatically pulls live bibliographic metadata from the parent Zotero item:
+
+### Bibliographic Metadata
+
+| Variable                     | Resolved Value                                        |
+| :--------------------------- | :---------------------------------------------------- |
+| `` `{{title}}` ``            | Full title of the parent item                         |
+| `` `{{shortTitle}}` ``       | Abbreviated short title                               |
+| `` `{{authors}}` ``          | Formatted list of all creators / authors              |
+| `` `{{firstAuthor}}` ``      | Primary author citation form (e.g., `Vaswani et al.`) |
+| `` `{{year}}` ``             | 4-digit publication year                              |
+| `` `{{datePublished}}` ``    | Full publication date                                 |
+| `` `{{publicationTitle}}` `` | Journal, book title, or venue                         |
+| `` `{{conferenceName}}` ``   | Conference or proceedings name                        |
+| `` `{{doi}}` ``              | Digital Object Identifier                             |
+| `` `{{url}}` ``              | Primary item URL                                      |
+| `` `{{abstractNote}}` ``     | Item abstract from Zotero                             |
+| `` `{{tags}}` ``             | Comma-separated item tags                             |
+| `` `{{citekey}}` ``          | Better BibTeX citation key (when available)           |
+| `` `{{itemKey}}` ``          | Zotero internal 8-character item key                  |
+
+### Date, Time & Cursor Placement
+
+| Variable           | Resolved Value                                                      |
+| :----------------- | :------------------------------------------------------------------ |
+| `` `{{today}}` ``  | Current local date (`YYYY-MM-DD`)                                   |
+| `` `{{now}}` ``    | Current local date & time (`YYYY-MM-DD HH:mm`)                      |
+| `` `{{cursor}}` `` | Removed on expansion and places the editor caret at this exact spot |
+
+### Conditional Blocks (Mustache-Style)
+
+Wrap optional metadata lines in `` `{{#variable}}...{{/variable}}` `` so empty fields never leave awkward blank bullets behind:
+
+```markdown
+# {{title}}
+
+- **Authors:** {{authors}}{{#year}} ({{year}}){{/year}}
+  {{#publicationTitle}}- **Venue:** {{publicationTitle}}{{/publicationTitle}}
+  {{#doi}}- **DOI:** https://doi.org/{{doi}}{{/doi}}
+  {{#tags}}- **Tags:** {{tags}}{{/tags}}
+
+## Key Takeaways
+{{cursor}}
+```
+
+:::info Standalone Note Fallback
+When applying a template to a standalone note (with no parent bibliographic item), bibliographic variables gracefully resolve to your **Standalone variable fallback** string configured in **Settings → Prism Notes → Templates** (empty by default, or e.g. `TBD` / `N/A`), and conditional blocks automatically omit empty rows.
+:::
+
+## Creating & Saving Custom Templates
+
+### Visual Template Studio
+
+Click **+ New Template** inside the Template Gallery to open the Template Studio:
+
+- Set **Name**, **Category**, **Description**, and an **Icon**;
+- Write Markdown with a live rendered preview;
+- Click any chip in the **Variable Reference Sidebar** to insert bibliographic, date/time, or conditional snippets directly at your cursor.
+
+### Save Any Existing Note as a Template
+
+Already crafted a great note layout? Convert it into a reusable template in seconds:
+
+- Click **Save Template** in the editor toolbar, or right-click any note in Zotero's library tree → **Save Note as Prism Template…**;
+- Give it a name and category;
+- Optionally enable **Strip PDF highlight quotes** so paper-specific citations are cleaned out automatically while preserving all your headings, tables, checklists, and structure.
+
+## Syncing Custom Templates Across Devices
+
+Your custom templates can sync automatically across all your computers via Zotero Sync (no manual JSON import/export required):
+
+1. Open **Settings → Prism Notes → Templates**.
+2. Toggle **Sync custom templates via Zotero** on.
+3. Prism Notes stores your template pool inside a hidden, versioned Zotero sync envelope (with deterministic conflict merging and backup integrity) so adding or editing a template on your desktop propagates cleanly to your laptop through Zotero Data Sync / WebDAV.

@@ -2,6 +2,9 @@
 .vscode
 build
 coverage
+docs/doc_build
+docs/node_modules
+docs/package-lock.json
 logs
 node_modules
 package-lock.json

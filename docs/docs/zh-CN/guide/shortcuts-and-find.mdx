@@ -1,0 +1,79 @@
+---
+title: 快捷键与正则查找替换
+description: 完整查阅格式化、标题、块移动、视图切换、撤销重做快捷键，以及支持正则表达式和单步撤销全部替换的悬浮查找替换栏。
+---
+
+import { DocScreenshot } from "../../../components/DocScreenshot";
+import { EditorPreviewMock } from "../../../components/EditorPreviewMock";
+
+# 快捷键与正则查找替换
+
+从落笔初稿到精细润色，双手几乎无需离开键盘。Prism Notes 内置跨平台自然快捷键（macOS 使用 `Cmd`，Windows/Linux 使用 `Ctrl`）以及强大的悬浮 **查找与替换** 工具栏。
+
+<DocScreenshot
+  name="tour-find-languages"
+  title="Prism Notes — 悬浮查找与正则替换栏"
+  caption="支持区分大小写（Aa）、全字匹配（\\b）与正则表达式（.*）及 $1 捕获组替换，实时显示匹配计数。"
+  fallbackVisual={<EditorPreviewMock kind="find-languages" />}
+/>
+
+## 悬浮查找与替换栏
+
+在任意内嵌侧栏或独立窗口笔记中呼出查找栏：
+
+| 操作               | macOS                                              | Windows / Linux                                     |
+| :----------------- | :------------------------------------------------- | :-------------------------------------------------- |
+| **打开查找**       | `Cmd + F`                                          | `Ctrl + F`                                          |
+| **打开查找与替换** | `Cmd + H` 或 `Cmd + Option + F`                    | `Ctrl + H` 或 `Ctrl + Alt + F`                      |
+| **下一个匹配项**   | `Enter`、`Cmd + G` 或 `F3`                         | `Enter`、`Ctrl + G` 或 `F3`                         |
+| **上一个匹配项**   | `Shift + Enter`、`Cmd + Shift + G` 或 `Shift + F3` | `Shift + Enter`、`Ctrl + Shift + G` 或 `Shift + F3` |
+| **关闭查找栏**     | `Esc`                                              | `Esc`                                               |
+
+### 查找能力与实时模式智能联动
+
+- **区分大小写（`Aa`）、全字匹配（`\b`）、正则表达式（`.*`）：** 完整支持 JavaScript 正则语法与替换框中的 `$1`、`$2`、`$&` 捕获组引用；正则语法错误时给出温和的内联提示，不会打断输入。
+- **实时块自动展开：** 当你跳转到某个折叠渲染块（如代码块、表格、公式）内部的匹配项时，Prism Notes 会自动展开该块源码，让你清晰查看并编辑高亮命中项。
+- **原子化“全部替换”：** 点击 **全部替换** 时所有修改合并为单次 CodeMirror 事务，只需按一次 `Cmd/Ctrl + Z` 即可完整撤回整批替换。
+
+## 完整键盘快捷键速查
+
+### 视图模式与工作区
+
+| 操作                                   | macOS                      | Windows / Linux            |
+| :------------------------------------- | :------------------------- | :------------------------- |
+| **循环切换视图（实时 → 分栏 → 源码）** | `Cmd + /`                  | `Ctrl + /`                 |
+| **切换大纲侧边栏** _（独立窗口）_      | `Cmd + Shift + L`          | `Ctrl + Shift + L`         |
+| **切换专注模式**                       | `F8`                       | `F8`                       |
+| **切换打字机模式**                     | `F9`                       | `F9`                       |
+| **呼出模板快选器**                     | 输入 `/template` 或 `/tpl` | 输入 `/template` 或 `/tpl` |
+
+### 行内格式与链接
+
+| 操作                         | macOS             | Windows / Linux    |
+| :--------------------------- | :---------------- | :----------------- |
+| **加粗**（`**文本**`）       | `Cmd + B`         | `Ctrl + B`         |
+| **斜体**（`*文本*`）         | `Cmd + I`         | `Ctrl + I`         |
+| **行内代码**（`` `代码` ``） | `Cmd + E`         | `Ctrl + E`         |
+| **删除线**（`~~文本~~`）     | `Cmd + Shift + X` | `Ctrl + Shift + X` |
+| **荧光高亮**（`==文本==`）   | `Cmd + Shift + M` | `Ctrl + Shift + M` |
+| **插入 / 包裹链接**          | `Cmd + K`         | `Ctrl + K`         |
+
+### 标题与段落
+
+| 操作             | macOS                 | Windows / Linux         |
+| :--------------- | :-------------------- | :---------------------- |
+| **1–6 级标题**   | `Cmd + 1` … `Cmd + 6` | `Ctrl + 1` … `Ctrl + 6` |
+| **转为普通段落** | `Cmd + 0`             | `Ctrl + 0`              |
+
+### 块级操作、列表与历史记录
+
+| 操作                      | macOS                       | Windows / Linux                  |
+| :------------------------ | :-------------------------- | :------------------------------- |
+| **展开 / 编辑当前块源码** | `F2` 或 `Cmd + Shift + E`   | `F2` 或 `Ctrl + Shift + E`       |
+| **上移 / 下移当前区块**   | `Option + ↑` / `Option + ↓` | `Alt + ↑` / `Alt + ↓`            |
+| **复制整块（Duplicate）** | `Cmd + Shift + D`           | `Ctrl + Shift + D`               |
+| **在下方插入新块**        | `Cmd + Shift + B`           | `Ctrl + Shift + B`               |
+| **切换任务勾选框**        | `Cmd + Enter`               | `Ctrl + Enter`                   |
+| **列表缩进 / 反缩进**     | `Tab` / `Shift + Tab`       | `Tab` / `Shift + Tab`            |
+| **撤销**                  | `Cmd + Z`                   | `Ctrl + Z`                       |
+| **重做**                  | `Cmd + Shift + Z`           | `Ctrl + Shift + Z` 或 `Ctrl + Y` |

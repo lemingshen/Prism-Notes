@@ -37,6 +37,16 @@ export default defineConfig({
         outfile: `.scaffold/build/addon/content/scripts/${pkg.config.addonRef}.js`,
       },
       {
+        entryPoints: ["src/chrome/preferencesPaneBootstrap.ts"],
+        define: {
+          __env__: `"${process.env.NODE_ENV || "development"}"`,
+        },
+        bundle: true,
+        format: "iife",
+        target: "firefox115",
+        outfile: ".scaffold/build/addon/content/scripts/preferences.js",
+      },
+      {
         entryPoints: ["src/editor/main.ts"],
         define: {
           __env__: `"${process.env.NODE_ENV || "development"}"`,

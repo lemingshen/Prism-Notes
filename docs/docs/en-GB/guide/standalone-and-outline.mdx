@@ -1,0 +1,68 @@
+---
+title: Standalone Window & Outline
+description: Open notes in a Typora-style detached window with a resizable Outline Sidebar, Notion hover TOC mini-bars, Focus Mode, Typewriter Mode, typography controls, and live multi-window sync.
+---
+
+import { DocScreenshot } from "../../../components/DocScreenshot";
+import { EditorPreviewMock } from "../../../components/EditorPreviewMock";
+
+# Standalone Window & Outline
+
+Zotero's right-hand note sidebar is ideal for quick jotting while skimming a PDF, but long-form synthesis deserves room to breathe. Prism Notes pairs both environments seamlessly: a clean embedded sidebar with Notion-style floating TOC mini-bars, and a full **Typora-style Standalone Window** with a live Outline Sidebar and distraction-free writing modes.
+
+<DocScreenshot
+  name="tour-standalone-outline"
+  title="Prism Notes — Standalone Typora Window & Live Outline"
+  caption="Detached writing window with collapsible Outline Sidebar, live scroll-spy heading highlight, Focus Mode, Typewriter Mode, and bottom status bar."
+  fallbackVisual={<EditorPreviewMock kind="standalone-outline" />}
+/>
+
+## Opening a Note in the Standalone Window
+
+Launch the standalone window in whichever way matches your workflow:
+
+- **Toolbar button:** Click **Pop Out** (`↗`) in the right-hand note toolbar.
+- **Library context menu:** Right-click any note in Zotero's item list → **Open in Prism Standalone Window**.
+- **Double-click shortcut:** Enable **Open notes in Prism Standalone Window on double-click** under **Settings → Prism Notes → General** so double-clicking a note opens Prism Notes' standalone window instead of Zotero's native popup.
+
+### Persistent Multi-Monitor Geometry
+
+Prism Notes remembers your standalone window's **width**, **height**, **screen position (`X`/`Y`)**, **Outline Sidebar width**, and **collapsed state** across sessions — automatically clamping coordinates onto visible displays if you unplug an external monitor. Opening the same note again focuses its existing window rather than spawning duplicates.
+
+## Live Outline Navigation
+
+### 1. Resizable Outline Sidebar (Standalone Window)
+
+- Toggle the left-hand Outline Sidebar anytime with `Cmd/Ctrl + Shift + L` or the **Outline** button in the bottom status bar.
+- Drag the splitter handle to resize the sidebar (`180 px` – `420 px`).
+- **Live Scroll-Spy:** As you scroll or move your cursor through the document, the active heading highlights automatically in the outline tree.
+- **Instant Jump:** Click any `H1`–`H6` entry to smoothly scroll the editor straight to that section.
+- **Filter Headings:** Type into the outline filter box at the top of the sidebar to jump straight to any section in long multi-page notes.
+
+### 2. Notion-Style Hover TOC Mini-Bars (Main Embedded Pane)
+
+Inside Zotero's narrower right-hand note pane, a permanent sidebar would crowd your text. Instead, Prism Notes mirrors Notion's minimalist approach:
+
+- Compact horizontal bars representing each heading level float discreetly along the right margin, highlighting your current reading position.
+- Hover over the mini-bars to reveal a clean floating **Table of Contents** card — click any heading to jump smoothly, and move your mouse away to let it fade back into the margin.
+
+## Distraction-Free Writing Modes & Typography
+
+Control your reading and drafting comfort from the bottom status bar (standalone window), the **`Aa` Typography Popover**, or **Settings → Prism Notes → Appearance**:
+
+| Feature                     | Shortcut / Control                               | What It Does                                                                                                                  |
+| :-------------------------- | :----------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------- |
+| **Focus Mode**              | `F8` (or status bar)                             | Gently dims surrounding paragraphs so only the active paragraph or block stays at full contrast.                              |
+| **Typewriter Mode**         | `F9` (or status bar)                             | Smoothly keeps your active typing line vertically centred in the viewport — no craning your neck at the bottom of the screen. |
+| **Editor Max Width**        | `Aa` popover (`600`–`1200 px` or Full)           | Sets a comfortable reading measure (default `800 px`).                                                                        |
+| **Font Family**             | `Aa` popover (`System`, `Serif`, `Sans`, `Mono`) | Switches note typography instantaneously without touching your Markdown.                                                      |
+| **Font Size & Line Height** | `Aa` popover (`12`–`22 px`, `1.4`–`2.1`)         | Fine-tunes density for high-DPI monitors or compact sidebars.                                                                 |
+
+All typography changes apply live across every open embedded and standalone editor window.
+
+## Real-Time Multi-Window Sync & Deleted Note Guard
+
+Have the same note open in Zotero's right-hand pane _and_ popped out in a standalone window on your second monitor?
+
+- **Instant Cross-Window Sync:** Every edit broadcasts over Prism Notes' internal `NoteSyncBus` so both windows stay synchronised in real time without cursor-jumping loops or overwrite races.
+- **Deleted / Binned Note Guard:** If a note currently open in a standalone window is moved to Zotero's Bin or permanently deleted from the main library, Prism Notes immediately displays a clear banner inside that window (letting you copy/recover text or close safely) instead of silently failing on save.

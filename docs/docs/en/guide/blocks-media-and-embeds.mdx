@@ -1,0 +1,82 @@
+---
+title: Notion Blocks, Images & Embeds
+description: Reorder content with Notion-style block handles, paste local images with WebDAV sync and lightbox zoom, turn URLs into bookmark cards or live embeds, and use safe HTML.
+---
+
+import { DocScreenshot } from "../../../components/DocScreenshot";
+import { EditorPreviewMock } from "../../../components/EditorPreviewMock";
+
+# Notion Blocks, Images & Embeds
+
+Prism Notes brings the tactile fluidity of modern block editors into Zotero without sacrificing plain Markdown portability. Every paragraph, heading, list, quote, table, code block, image, or embed stays standard Markdown on disk while giving you Notion-style structural controls on hover.
+
+<DocScreenshot
+  name="tour-blocks-embeds"
+  title="Prism Notes — Block Handles & Rich Link Cards"
+  caption="Hover any Markdown component to reveal + insert and ⋮⋮ drag handles, or paste a URL to generate a rich bookmark card or live web/video embed."
+  fallbackVisual={<EditorPreviewMock kind="blocks-embeds" />}
+/>
+
+## Notion-Style Block Handles (`+` and `⋮⋮`)
+
+Hover the left margin beside any Markdown block in Live Mode to reveal two unobtrusive controls:
+
+1. **`+` (Quick Insert Block):** Click to open a categorized block picker right below the current block — insert Headings (`H1–H3`), Bullet/Numbered/Checklist lists, Quote, Callout, Code Block, LaTeX Math, Table, Mermaid Diagram, Collapsible `<details>`, or Divider.
+2. **`⋮⋮` (Drag Handle & Action Menu):**
+   - **Drag vertically** to reorder entire blocks (paragraphs, multi-line code fences, tables, math blocks, or whole lists) with a live horizontal drop indicator line.
+   - **Click** `⋮⋮` to open the block action menu:
+     - **Edit Source** (`F2` / `Cmd/Ctrl + Shift + E`)
+     - **Turn Into…** (convert between paragraph, headings, lists, checklists, and blockquotes)
+     - **Move Up / Move Down** (`Alt + ↑` / `Alt + ↓`)
+     - **Duplicate Block** (`Cmd/Ctrl + Shift + D`)
+     - **Copy Block Markdown**
+     - **Delete Block**
+
+:::tip Keyboard-first block manipulation
+You never have to touch the mouse: press `Alt + ↑` / `Alt + ↓` to slide the current block up or down, `Cmd/Ctrl + Shift + D` to duplicate it, or `Cmd/Ctrl + Shift + B` to insert a fresh block immediately underneath.
+:::
+
+## Local Images, Clipboard Paste & Lightbox
+
+Adding figures, experiment plots, or screenshots to your Zotero notes takes one shortcut:
+
+- **Clipboard Paste (`Cmd/Ctrl + V`):** Paste screenshots or copied images directly from macOS Preview, Windows Snipping Tool, browsers, or PDF viewers.
+- **Drag & Drop:** Drag `.png`, `.jpg`, `.jpeg`, `.webp`, `.gif`, or `.svg` files straight from Finder / File Explorer into the editor.
+- **Native Zotero Storage:** Images are saved as standard Zotero note-embedded attachments (`zotero://note-image/...`) rather than bloated base64 blobs inside note HTML. They sync seamlessly across Zotero Storage and WebDAV!
+- **Automatic Orphan Cleanup:** When you delete an image reference from a note and save, Prism Notes cleans up unreferenced embedded attachments safely without touching images still referenced elsewhere.
+- **Interactive Image Lightbox:** Click any rendered image (or hover and click **Zoom**) to open the full-window Lightbox viewer with smooth zoom-in/out (`+` / `-` / scroll wheel), drag-to-pan, reset (`1:1`), and `Esc` to close.
+
+## Notion-Style URL Paste Menu
+
+When you paste a standalone `http://` or `https://` URL onto a line in Live Mode, Prism Notes pops up a clean Notion-inspired conversion menu right below the link:
+
+| Option              | Result                                                                                                                                                                                     |
+| :------------------ | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Keep as URL**     | Leaves the plain clickable link intact (`Cmd/Ctrl + Click` to open in your default browser).                                                                                               |
+| **Create Bookmark** | Fetches page metadata (title, description, site favicon, and Open Graph thumbnail) via Zotero's chrome bridge and inserts a rich **Bookmark Card** that persists across restarts and sync. |
+| **Create Embed**    | Embeds the webpage or video player directly inside your note (supporting YouTube, Bilibili, Vimeo, Desmos, GitHub Gist, Figma, and standard HTTPS web pages).                              |
+
+:::info Native Chrome Portals for Live Web & Video Embeds
+Because Zotero's sandboxed note iframe restricts third-party frames, Prism Notes renders live web and video embeds (including YouTube and interactive calculators like Desmos) through a managed native Zotero Chrome `<browser>` portal synchronized cleanly over the note canvas — working identically in both the embedded right-hand pane and standalone windows. Every embed header also includes **Edit** (to adjust URL/height) and **Open** (to launch externally).
+:::
+
+## Safe HTML Support inside Markdown
+
+Prism Notes allows commonly used structural HTML inside Markdown while passing every output through **DOMPurify** and strict attribute sanitization:
+
+- **Collapsible Toggle Sections (`<details>` / `<summary>`):** Great for hiding long derivations, proofs, or supplementary tables:
+
+```html
+<details>
+  <summary>Proof of Theorem 2.1 (click to expand)</summary>
+
+  By Cauchy–Schwarz, we obtain the upper bound directly.
+</details>
+```
+
+- **Inline Formatting Tags:** `<mark>`, `<kbd>`, `<sub>`, `<sup>`, `<u>`, `<abbr>`, `<br>`, `<figure>`, `<figcaption>`, and `<div align="center">`.
+- **Safe `<iframe>` Embeds:** Only `https://` and `http://` URLs are accepted (protocol-relative `//...` URLs are automatically upgraded to `https://`). Dangerous attributes like `srcdoc` and inline `on*` event handlers are always stripped, `loading="lazy"` is enforced, and inline `style` values pass through an explicit CSS property whitelist.
+
+## Always-Available Trailing Blank Line
+
+Whenever the last block of your note is a complex rendered component (such as a table, code block, PDF quote, bookmark card, or embed), Prism Notes keeps a clean empty trailing line beneath it. Clicking at the bottom of the note immediately gives you a fresh cursor for new prose instead of accidentally reopening the last block's raw source.

@@ -18,3 +18,7 @@ coverage
 .scaffold
 build
 logs
+
+# Rspress documentation build & dependencies
+docs/doc_build
+docs/node_modules

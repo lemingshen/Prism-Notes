@@ -17,6 +17,7 @@
         id="prism-outline-sidebar"
         class="prism-outline"
         aria-label="Document Outline"
+        data-i18n-aria="mdnote-outline-aria"
         hidden
       ></aside>
       <div
@@ -25,12 +26,19 @@
         role="separator"
         aria-orientation="vertical"
         aria-label="Resize Outline Sidebar"
+        data-i18n-aria="mdnote-sidebar-resizer-aria"
         tabindex="0"
         title="Drag to resize outline sidebar · Double-click to reset"
+        data-i18n-title="mdnote-sidebar-resizer-title"
         hidden
       ></div>
       <div class="prism-workspace">
-        <header class="prism-toolbar" role="toolbar" aria-label="Note Status">
+        <header
+          class="prism-toolbar"
+          role="toolbar"
+          aria-label="Note Status"
+          data-i18n-aria="mdnote-toolbar-aria"
+        >
           <div class="prism-toolbar-left">
             <button
               type="button"
@@ -38,7 +46,9 @@
               class="prism-ghost-btn prism-sidebar-toggle-btn"
               aria-pressed="true"
               title="Toggle Outline Sidebar (Cmd/Ctrl+Shift+L)"
+              data-i18n-title="mdnote-sidebar-toggle-title"
               aria-label="Toggle Outline Sidebar"
+              data-i18n-aria="mdnote-sidebar-toggle-aria"
               hidden
             >
               <svg
@@ -176,13 +186,16 @@
             class="prism-mode-switcher"
             role="group"
             aria-label="Editor View Mode"
+            data-i18n-aria="mdnote-mode-switcher-aria"
             title="Switch view mode (Cmd/Ctrl + /)"
+            data-i18n-title="mdnote-mode-switcher-title"
           >
             <button
               type="button"
               class="prism-mode-btn"
               data-mode="live"
               aria-pressed="true"
+              data-i18n="mdnote-mode-live"
             >
               Live
             </button>
@@ -191,6 +204,7 @@
               class="prism-mode-btn"
               data-mode="split"
               aria-pressed="false"
+              data-i18n="mdnote-mode-split"
             >
               Split
             </button>
@@ -199,6 +213,7 @@
               class="prism-mode-btn"
               data-mode="source"
               aria-pressed="false"
+              data-i18n="mdnote-mode-source"
             >
               Source
             </button>
@@ -208,7 +223,9 @@
             id="prism-window-title-btn"
             class="prism-window-title-btn"
             title="Click to edit note title"
+            data-i18n-title="mdnote-title-edit-tooltip"
             aria-label="Note Title"
+            data-i18n-aria="mdnote-title-aria"
           >
             <span id="prism-window-title-text" class="prism-window-title-text"
               >Untitled Note</span
@@ -221,7 +238,10 @@
               class="prism-edit-pill"
               hidden
               title="Finish editing Markdown source (Esc)"
+              data-i18n-title="mdnote-done-edit-tooltip"
               aria-label="Finish editing Markdown source"
+              data-i18n-aria="mdnote-done-edit-aria"
+              data-i18n="mdnote-done-edit"
             >
               Done · Esc
             </button>
@@ -256,7 +276,9 @@
               aria-haspopup="dialog"
               aria-expanded="false"
               title="Insert Template (/template)"
+              data-i18n-title="mdnote-templates-title"
               aria-label="Insert Template"
+              data-i18n-aria="mdnote-templates-aria"
             >
               <svg
                 class="prism-ghost-icon"
@@ -292,7 +314,11 @@
                   stroke-width="1.25"
                 />
               </svg>
-              <span class="prism-templates-label">Templates</span>
+              <span
+                class="prism-templates-label"
+                data-i18n="mdnote-templates-label"
+                >Templates</span
+              >
             </button>
             <button
               type="button"
@@ -301,7 +327,9 @@
               aria-haspopup="dialog"
               aria-expanded="false"
               title="Save Note as Template"
+              data-i18n-title="mdnote-save-template-title"
               aria-label="Save Note as Template"
+              data-i18n-aria="mdnote-save-template-aria"
             >
               <svg
                 class="prism-ghost-icon"
@@ -336,7 +364,50 @@
                   stroke-linecap="round"
                 />
               </svg>
-              <span class="prism-save-tpl-label">Save Template</span>
+              <span
+                class="prism-save-tpl-label"
+                data-i18n="mdnote-save-template-label"
+                >Save Template</span
+              >
+            </button>
+            <button
+              type="button"
+              id="prism-export-btn"
+              class="prism-ghost-btn"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              title="Export Note (Markdown, HTML, PDF)"
+              data-i18n-title="mdnote-export-title"
+              aria-label="Export Note"
+              data-i18n-aria="mdnote-export-aria"
+            >
+              <svg
+                class="prism-ghost-icon"
+                viewBox="0 0 16 16"
+                width="13"
+                height="13"
+                aria-hidden="true"
+              >
+                <path
+                  d="M8 2.2v7.4M5.3 4.9 8 2.2l2.7 2.7"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.35"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M2.6 9.8v2.6a1.4 1.4 0 0 0 1.4 1.4h8a1.4 1.4 0 0 0 1.4-1.4V9.8"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.35"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <span class="prism-export-label" data-i18n="mdnote-export-label"
+                >Export</span
+              >
             </button>
             <span
               class="prism-toolbar-sep prism-toolbar-sep-window"
@@ -347,7 +418,9 @@
               id="prism-popout-btn"
               class="prism-ghost-btn prism-popout-btn"
               title="Open in Standalone Window"
+              data-i18n-title="mdnote-popout-title"
               aria-label="Open in Standalone Window"
+              data-i18n-aria="mdnote-popout-aria"
             >
               <svg
                 class="prism-ghost-icon"
@@ -373,14 +446,18 @@
                   stroke-linejoin="round"
                 />
               </svg>
-              <span class="prism-popout-label">Pop Out</span>
+              <span class="prism-popout-label" data-i18n="mdnote-popout-label"
+                >Pop Out</span
+              >
             </button>
             <button
               type="button"
               id="prism-native-btn"
               class="prism-ghost-btn"
               title="Open in Native Zotero Editor"
+              data-i18n-title="mdnote-native-title"
               aria-label="Open in Native Zotero Editor"
+              data-i18n-aria="mdnote-native-aria"
             >
               <svg
                 class="prism-ghost-icon"
@@ -398,7 +475,9 @@
                   stroke-linejoin="round"
                 />
               </svg>
-              <span class="prism-native-label">Native</span>
+              <span class="prism-native-label" data-i18n="mdnote-native-label"
+                >Native</span
+              >
             </button>
           </div>
         </header>
@@ -407,6 +486,7 @@
           class="prism-format-bar"
           role="toolbar"
           aria-label="Markdown Formatting"
+          data-i18n-aria="mdnote-format-bar-aria"
         ></div>
         <div
           id="prism-legacy-banner"
@@ -443,9 +523,11 @@
               <circle cx="8" cy="4.8" r="0.85" fill="currentColor" />
             </svg>
             <span class="prism-legacy-text">
-              <strong class="prism-legacy-title">Legacy Zotero HTML</strong>
+              <strong class="prism-legacy-title" data-i18n="mdnote-legacy-title"
+                >Legacy Zotero HTML</strong
+              >
               <span class="prism-legacy-sep" aria-hidden="true">&middot;</span>
-              <span class="prism-legacy-sub"
+              <span class="prism-legacy-sub" data-i18n="mdnote-legacy-sub"
                 >Original note stays untouched until you edit.</span
               >
             </span>
@@ -456,6 +538,8 @@
               id="prism-legacy-native-btn"
               class="prism-legacy-btn"
               title="Revert this note view to Zotero's built-in editor without modifying it"
+              data-i18n-title="mdnote-legacy-native-title"
+              data-i18n="mdnote-legacy-native-btn"
             >
               Open in Native Zotero Editor
             </button>
@@ -464,7 +548,9 @@
               id="prism-legacy-dismiss-btn"
               class="prism-legacy-dismiss-btn"
               title="Dismiss for this note"
+              data-i18n-title="mdnote-legacy-dismiss-title"
               aria-label="Dismiss legacy note notice"
+              data-i18n-aria="mdnote-legacy-dismiss-aria"
             >
               <svg
                 viewBox="0 0 12 12"
@@ -527,7 +613,7 @@
               />
               <circle cx="8" cy="11.7" r="0.85" fill="currentColor" />
             </svg>
-            <span class="prism-conflict-text">
+            <span class="prism-conflict-text" data-i18n="mdnote-conflict-text">
               External edits detected — synced from HTML.
             </span>
           </div>
@@ -538,6 +624,7 @@
               class="prism-conflict-btn prism-conflict-btn-primary"
               aria-expanded="false"
               aria-controls="prism-diff-drawer"
+              data-i18n="mdnote-conflict-view-diff"
             >
               View Diff
             </button>
@@ -546,6 +633,8 @@
               id="prism-conflict-accept-btn"
               class="prism-conflict-btn"
               title="Keep synced HTML edits and clear conflict"
+              data-i18n-title="mdnote-conflict-accept-title"
+              data-i18n="mdnote-conflict-accept"
             >
               Accept Synced
             </button>
@@ -554,7 +643,9 @@
               id="prism-conflict-dismiss-btn"
               class="prism-conflict-dismiss-btn"
               title="Dismiss for this session"
+              data-i18n-title="mdnote-conflict-dismiss-title"
               aria-label="Dismiss external edit notice"
+              data-i18n-aria="mdnote-conflict-dismiss-aria"
             >
               <svg
                 viewBox="0 0 12 12"
@@ -589,11 +680,12 @@
           class="prism-diff-drawer"
           role="region"
           aria-label="Previous Markdown Diff"
+          data-i18n-aria="mdnote-diff-aria"
           hidden
         >
           <div class="prism-diff-header">
             <div class="prism-diff-heading">
-              <span class="prism-diff-title"
+              <span class="prism-diff-title" data-i18n="mdnote-diff-title"
                 >Previous Markdown &rarr; Synced HTML</span
               >
               <span id="prism-diff-stats" class="prism-diff-stats"></span>
@@ -604,6 +696,8 @@
                 id="prism-diff-copy-btn"
                 class="prism-diff-action-btn"
                 title="Copy previous raw Markdown to clipboard"
+                data-i18n-title="mdnote-diff-copy-title"
+                data-i18n="mdnote-diff-copy"
               >
                 Copy Previous
               </button>
@@ -612,6 +706,8 @@
                 id="prism-diff-restore-btn"
                 class="prism-diff-action-btn prism-diff-action-restore"
                 title="Restore previous raw Markdown into the editor"
+                data-i18n-title="mdnote-diff-restore-title"
+                data-i18n="mdnote-diff-restore"
               >
                 Restore Previous
               </button>
@@ -620,6 +716,8 @@
                 id="prism-diff-close-btn"
                 class="prism-diff-action-btn"
                 aria-label="Close diff panel"
+                data-i18n-aria="mdnote-diff-close-aria"
+                data-i18n="mdnote-diff-close"
               >
                 Close
               </button>
@@ -770,7 +868,9 @@
                 rows="1"
                 maxlength="240"
                 placeholder="Untitled Note"
+                data-i18n-placeholder="mdnote-title-placeholder"
                 aria-label="Note Title"
+                data-i18n-aria="mdnote-title-aria"
                 spellcheck="true"
               ></textarea>
             </div>
@@ -783,6 +883,7 @@
           class="prism-statusbar"
           role="contentinfo"
           aria-label="Document Status"
+          data-i18n-aria="mdnote-statusbar-aria"
           hidden
         >
           <div class="prism-statusbar-left">
@@ -792,7 +893,9 @@
               class="prism-statusbar-btn"
               aria-pressed="true"
               title="Toggle Outline Sidebar (Cmd/Ctrl+Shift+L)"
+              data-i18n-title="mdnote-sidebar-toggle-title"
               aria-label="Toggle Outline Sidebar"
+              data-i18n-aria="mdnote-sidebar-toggle-aria"
             >
               <svg
                 viewBox="0 0 16 16"
@@ -819,7 +922,7 @@
                   stroke-width="1.25"
                 />
               </svg>
-              <span>Outline</span>
+              <span data-i18n="mdnote-outline-label">Outline</span>
             </button>
             <span class="prism-statusbar-sep" aria-hidden="true"></span>
             <button
@@ -828,7 +931,9 @@
               class="prism-statusbar-btn prism-writing-mode-btn"
               aria-pressed="false"
               title="Focus Mode — dim inactive blocks (F8)"
+              data-i18n-title="mdnote-focus-title"
               aria-label="Toggle Focus Mode"
+              data-i18n-aria="mdnote-focus-aria"
             >
               <svg
                 viewBox="0 0 16 16"
@@ -855,7 +960,7 @@
                 />
                 <circle cx="8" cy="8" r="0.8" fill="currentColor" />
               </svg>
-              <span>Focus</span>
+              <span data-i18n="mdnote-focus-label">Focus</span>
             </button>
             <button
               type="button"
@@ -863,7 +968,9 @@
               class="prism-statusbar-btn prism-writing-mode-btn"
               aria-pressed="false"
               title="Typewriter Mode — keep active line centered (F9)"
+              data-i18n-title="mdnote-typewriter-title"
               aria-label="Toggle Typewriter Mode"
+              data-i18n-aria="mdnote-typewriter-aria"
             >
               <svg
                 viewBox="0 0 16 16"
@@ -901,7 +1008,7 @@
                   opacity="0.45"
                 />
               </svg>
-              <span>Typewriter</span>
+              <span data-i18n="mdnote-typewriter-label">Typewriter</span>
             </button>
             <span class="prism-statusbar-sep" aria-hidden="true"></span>
             <span
@@ -925,13 +1032,16 @@
               class="prism-mode-switcher prism-statusbar-mode-switcher"
               role="group"
               aria-label="Editor View Mode"
+              data-i18n-aria="mdnote-mode-switcher-aria"
               title="Switch view mode (Cmd/Ctrl + /)"
+              data-i18n-title="mdnote-mode-switcher-title"
             >
               <button
                 type="button"
                 class="prism-mode-btn"
                 data-mode="live"
                 aria-pressed="true"
+                data-i18n="mdnote-mode-live"
               >
                 Live
               </button>
@@ -940,6 +1050,7 @@
                 class="prism-mode-btn"
                 data-mode="split"
                 aria-pressed="false"
+                data-i18n="mdnote-mode-split"
               >
                 Split
               </button>
@@ -948,6 +1059,7 @@
                 class="prism-mode-btn"
                 data-mode="source"
                 aria-pressed="false"
+                data-i18n="mdnote-mode-source"
               >
                 Source
               </button>

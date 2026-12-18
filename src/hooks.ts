@@ -4,13 +4,17 @@ import {
   unregisterDefaultTemplateAutoApplyObserver,
 } from "./chrome/EmbeddedNoteHost";
 import { clearLinkPreviewCache } from "./chrome/linkPreview";
+import { clearExportServiceCaches } from "./chrome/noteExportService";
 import { startNoteSyncBus, stopNoteSyncBus } from "./chrome/noteSyncBus";
 import { cleanupPdfReaderInjections } from "./chrome/pdfAnnotationJump";
 import {
+  refreshPrefsScripts,
   registerPreferencePane,
   registerPrefsScripts,
+  teardownPrefsScripts,
   unregisterPreferencePane,
 } from "./chrome/preferences";
+import type { PreferencePaneEventData } from "./shared/preferencesPane";
 import {
   closeSaveTemplateDialogWindow,
   notifySaveTemplateWindowLoaded,
@@ -34,7 +38,7 @@ import {
   stopTemplateSyncService,
 } from "./chrome/templateSync";
 import { startUpdateChecker, stopUpdateChecker } from "./chrome/updateService";
-import { initLocale } from "./utils/locale";
+import { clearLocaleCaches, initLocale } from "./utils/locale";
 import { createZToolkit } from "./utils/ztoolkit";
 
 function attachHostToWindow(win: Window, watchUnload = false): void {
@@ -270,6 +274,8 @@ async function onShutdown(): Promise<void> {
   unregisterDefaultTemplateAutoApplyObserver();
   cleanupPdfReaderInjections();
   clearLinkPreviewCache();
+  clearExportServiceCaches();
+  clearLocaleCaches();
 
   for (const removeUnload of addon.data.noteWindowCleanups.values()) {
     removeUnload();
@@ -291,10 +297,17 @@ async function onShutdown(): Promise<void> {
 
 async function onPrefsEvent(
   type: string,
-  data: { window?: Window },
+  data: PreferencePaneEventData,
 ): Promise<void> {
-  if (type === "load" && data.window) {
-    registerPrefsScripts(data.window);
+  if (!data?.window) {
+    return;
+  }
+  if (type === "load") {
+    registerPrefsScripts(data.window, data.detachBootstrap);
+  } else if (type === "showing") {
+    refreshPrefsScripts(data.window);
+  } else if (type === "unload") {
+    teardownPrefsScripts(data.window);
   }
 }
 

@@ -1,0 +1,94 @@
+---
+title: Markdown 编辑器与渲染
+description: 全面了解实时、分栏与源码三种视图，以及 GFM、KaTeX 公式、Highlight.js 代码高亮、Mermaid 图表与格式工具条。
+---
+
+import { DocScreenshot } from "../../../components/DocScreenshot";
+import { EditorPreviewMock } from "../../../components/EditorPreviewMock";
+
+# Markdown 编辑器与渲染
+
+Prism Notes 的核心是基于 **CodeMirror 6** 深度定制的 Typora 风格实时 Markdown 编辑器，兼顾出版级的学术阅读排版与超长文献综述笔记下的流畅编辑性能。
+
+<DocScreenshot
+  name="tour-live-editor"
+  title="Prism Notes — 实时渲染公式、代码与 Mermaid 图表"
+  caption="在实时模式下直接渲染标题、KaTeX 公式、代码高亮与 Mermaid 图表，同时保持纯文本 Markdown 的轻量与精准控制。"
+  fallbackVisual={<EditorPreviewMock kind="live-editor" />}
+/>
+
+## 三种视图模式（`Cmd/Ctrl + /`）
+
+通过工具栏分段按钮或按下 `Cmd/Ctrl + /` 循环切换：
+
+| 模式                        | 适用场景               | 交互体验                                                                     |
+| :-------------------------- | :--------------------- | :--------------------------------------------------------------------------- |
+| **实时（Live）** _（默认）_ | 日常阅读与写作         | 在编辑器内即时渲染标题、表格、公式、代码块、流程图、链接与图片，所见即所得。 |
+| **分栏（Split）**           | 语法对照与精细排版     | 左侧纯源码编辑、右侧同步渲染预览，支持按比例联动滚动。                       |
+| **源码（Source）**          | 大段批量修改与结构重构 | 纯等宽 Markdown 语法高亮视图，不替换任何块级挂件。                           |
+
+可在 **设置 → Prism Notes → 常规 → 默认视图模式** 中修改新建/打开笔记时的默认视图。
+
+## 稳定克制的实时编辑体验
+
+许多混合型 Markdown 编辑器在用户鼠标点击或划词复制时会突然“炸开”变成源码，极易导致行高跳动。Prism Notes 坚守以下体验原则：
+
+- **点击与划词绝不误展开：** 单击或拖动选中已渲染的正文、标题、表格、代码块、数学公式、图表或 HTML 块时，始终保持优雅渲染态，方便自由复制粘贴。
+- **仅在明确意图时展开源码：** 复杂区块仅会在以下操作时展开原始 Markdown：
+  - 悬停区块并点击 **编辑（Edit）** 按钮；
+  - 选中当前区块后按 `F2` 或 `Cmd/Ctrl + Shift + E`；
+  - 双击行内数学公式；
+  - 在该区块内主动键入内容。
+- **自然的标题输入体验：** 键入 `#`、`##`、`### ` 时，井号会保持可见的纯文本状态，直到空格后输入实际标题文字才转为标题样式，告别输入时的画面抖动。
+- **统一的选区高亮：** 跨正文、引用块与行内代码划词时，呈现完全一致的半透明选区颜色（适配亮色与暗色主题）。
+
+## 支持的 Markdown 与学术扩展语法
+
+完整支持 **GitHub Flavored Markdown（GFM）** 及常用的 **Editor.md** 学术扩展：
+
+### 基础与 GFM 扩展
+
+- 1–6 级标题（`#` – `######`）以及自动目录标记 `[TOC]`
+- **加粗**（`**文本**`）、_斜体_（`*文本*`）、~~删除线~~（`~~文本~~`）、`行内代码` 与 `==荧光高亮==`
+- 多级无序/有序列表，以及可直接在实时与分栏视图中点击勾选的任务清单（`- [ ]` / `- [x]`）
+- 支持左中右对齐的 GFM 管道表格
+- 学术脚注（`[^1]` 与 `[^1]: 脚注说明`）
+- Emoji 短码（如 `:rocket:`、`:bulb:`）与水平分割线（`---`）
+
+### 100% 离线 KaTeX 数学公式
+
+所有 KaTeX 字体与渲染资源均内置打包，离线亦可毫秒级渲染：
+
+- **行内公式：** 使用单美元符号包裹，例如 `$E = mc^2$`。
+- **块级公式：** 使用 `$$ ... $$` 或 ` ```math ` / ` ```latex ` 代码围栏：
+
+```markdown
+$$
+\operatorname{Attention}(Q, K, V) = \operatorname{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right) V
+$$
+```
+
+### 代码高亮（Highlight.js）
+
+围栏代码块（` ```python `、` ```typescript `、` ```cpp `、` ```bash `、` ```sql `、` ```tex ` 等）内置 Highlight.js 多语言高亮，右上角附带语言标识、一键 **复制** 与 **编辑** 按钮。
+
+### 离线图表（Mermaid、Flowchart 与 Sequence）
+
+完全离线渲染流程图、架构图、时序图与甘特图：
+
+````markdown
+```mermaid
+flowchart LR
+  PDF["Zotero PDF 批注"] --> Note["Prism Notes 笔记"]
+  Note --> Sync["无损 Zotero / WebDAV 同步"]
+  Note --> Export["Markdown / HTML / 矢量 PDF"]
+```
+````
+
+除 ` ```mermaid ` 外，也兼容 Editor.md 风格的 ` ```flow ` / ` ```flowchart ` 与 ` ```seq ` / ` ```sequence ` 图表块。
+
+## 顶部可编辑标题与格式工具条
+
+- **可编辑标题栏：** 位于正文上方，修改后即时同步至 Zotero 笔记标题；在标题栏按 `Enter` 可直接落焦到正文首行。
+- **可折叠格式快捷栏：** 提供撤销/重做、标题级别下拉、加粗、斜体、删除线、代码、高亮、链接、列表、清单、引用、代码块、数学块、表格、Mermaid 模板、插图、折叠 `<details>` 与分割线按钮，点击右侧 `^` 可随时折叠以释放空间。
+- **? 语法提示卡：** 点击格式栏右侧的 **提示（Hints）** 按钮即可呼出分类 Markdown 速查面板，点击任意示例可直接插入光标处。

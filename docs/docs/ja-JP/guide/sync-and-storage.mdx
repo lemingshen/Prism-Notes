@@ -1,0 +1,30 @@
+---
+title: ロスレス同期とネイティブ互換
+description: 標準 HTML と Gzip Markdown のデュアルペイロード保存、Zotero／WebDAV 同期、既存ノート保護、外部編集コンフリクトのビジュアル Diff 解決を解説します。
+---
+
+import { DocScreenshot } from "../../../components/DocScreenshot";
+import { EditorPreviewMock } from "../../../components/EditorPreviewMock";
+
+# ロスレス同期とネイティブ互換
+
+Prism Notes は **デュアルペイロード・ロスレスエンベロープ** を採用し、すべてのノートを Zotero 標準の HTML フィールド内に保存します。デスクトップでは 100% 厳密な Markdown ソース fidelity を保ちながら、Zotero iOS・Android・Web・プラグイン未導入の Zotero でもそのまま閲覧・検索できます。
+
+<DocScreenshot
+  name="tour-export-sync"
+  title="Prism Notes — デュアルペイロード保存と同期"
+  caption="標準 Zotero HTML と決定論的 Gzip 圧縮 Markdown、さらに正規化 SHA-256 ハッシュを同時に記録し、ロックインとデータ損失をゼロにします。"
+  fallbackVisual={<EditorPreviewMock kind="export-sync" />}
+/>
+
+## デュアルペイロード保存と Zotero / WebDAV 同期
+
+1. **標準可視 HTML 層：** サニタイズ済み HTML として保存されるため、Zotero 全文検索やモバイル／Web 版でそのまま表示されます。プラグインをアンインストールしてもノートは一切失われません。
+2. **ロスレス Markdown 層：** 決定論的 `gzip`（`level: 6`, `mtime: 0`）と同期 **SHA-256** ハッシュで生の数式・Mermaid・ブックマーク・埋め込みを完全に保持します。
+3. **画像とテンプレートの同期：** 貼り付け画像や PDF エリア画像はネイティブ `zotero://note-image/...` として **Zotero Storage / WebDAV** で同期され、カスタムテンプレートも設定ひとつで Zotero 同期できます。
+
+## 既存ノート保護・外部編集 Diff・同期フラッシュ
+
+- **既存 Zotero HTML の保護：** 過去のノートは編集するまで一切変更されず、ツールバーの **ネイティブ** ボタンでいつでも標準エディターへ切り替えられます。
+- **外部編集コンフリクト Diff ドロワー：** モバイル版や Web 版などで外部編集された場合、次回オープン時に正規化 SHA-256 ハッシュで検知し、ビジュアル Diff で見比べて **外部編集を採用** または **Prism Markdown を保持** を安全に選べます。
+- **終了時同期フラッシュ：** 同期 SHA-256 と `fflate.gzipSync` により、ノート切り替えや Zotero 終了直前の入力も取りこぼさず確実に保存します。

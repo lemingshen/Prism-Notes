@@ -12,6 +12,10 @@ class Addon {
     ztoolkit: ZToolkit;
     locale?: {
       current: Localization;
+      resolveMessage?: (
+        id: string,
+        args?: Record<string, string | number | null>,
+      ) => string | null;
     };
     prefsWindow?: Window;
     noteHosts: Map<Window, NoteEditorHostManager>;

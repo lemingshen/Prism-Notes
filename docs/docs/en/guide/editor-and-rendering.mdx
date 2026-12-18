@@ -1,0 +1,104 @@
+---
+title: Markdown Editor & Rendering
+description: Master Live Render, Split Preview, Raw Source, GFM syntax, KaTeX math, Highlight.js code blocks, Mermaid diagrams, and the formatting ribbon.
+---
+
+import { DocScreenshot } from "../../../components/DocScreenshot";
+import { EditorPreviewMock } from "../../../components/EditorPreviewMock";
+
+# Markdown Editor & Rendering
+
+At the heart of Prism Notes is a custom **CodeMirror 6** editor engineered for smooth, Typora-style live rendering. It combines clean academic typography with rock-solid editing fidelity for notes ranging from quick lab memos to 10,000-word literature reviews.
+
+<DocScreenshot
+  name="tour-live-editor"
+  title="Prism Notes — Live Markdown, Math, Code & Diagrams"
+  caption="Live mode renders headings, KaTeX math, syntax-highlighted code blocks, and Mermaid diagrams inline while keeping raw Markdown one keystroke away."
+  fallbackVisual={<EditorPreviewMock kind="live-editor" />}
+/>
+
+## Three View Modes (`Cmd/Ctrl + /`)
+
+Cycle between modes from the top toolbar segmented control or by pressing `Cmd/Ctrl + /`:
+
+| Mode                 | Best For                              | Behavior                                                                                                                               |
+| :------------------- | :------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------- |
+| **Live** _(Default)_ | Everyday reading & writing            | Renders headings, tables, math, code blocks, diagrams, links, and images inline inside CodeMirror 6.                                   |
+| **Split**            | Comparing syntax with rendered layout | Side-by-side raw Markdown editor on the left and synchronized, sanitized live HTML preview on the right with proportional scroll sync. |
+| **Source**           | Bulk Markdown refactoring & pasting   | Pure monospace Markdown editing with syntax highlighting and zero widget replacement.                                                  |
+
+You can change your preferred default mode under **Settings → Prism Notes → General → Default view mode**.
+
+## Predictable Live-Mode Editing Rules
+
+Many hybrid Markdown editors annoyingly jump and flash raw syntax whenever you try to highlight text for copy-pasting. Prism Notes enforces strict UX invariants:
+
+- **Click & select freely without unfolding:** Single-clicking or dragging a text selection across rendered headings, paragraphs, tables, code blocks, math equations, diagrams, or HTML blocks keeps them cleanly rendered so you can copy text effortlessly.
+- **Explicit unfolding only:** Raw source for a complex block unfolds only when you:
+  - Click the hover **Edit** button on a code block, table, math block, diagram, or embed;
+  - Press `F2` or `Cmd/Ctrl + Shift + E` on the active block;
+  - Double-click an inline math formula; or
+  - Actively type inside the block.
+- **Natural heading typing:** Typing `#`, `##`, or `### ` keeps the hash markers visible as plain text until you type actual heading text after the space — no jarring jump while composing headings.
+- **Unified selection highlight:** Selecting across blockquotes, inline code, and plain text uses one consistent translucent highlight color (`--prism-selection`) across both Light and Dark themes.
+
+## Supported Markdown & Rich Academic Syntax
+
+Prism Notes supports **GitHub Flavored Markdown (GFM)** plus popular **Editor.md** academic extensions out of the box:
+
+### Core GFM & Typography
+
+- Headings (`#` through `######`) and automatic `[TOC]` inline Table of Contents generation
+- **Bold** (`**text**`), _Italic_ (`*text*`), ~~Strikethrough~~ (`~~text~~`), `Inline Code`, and `==Highlighted Text==`
+- Nested bullet lists, numbered lists, and interactive task checklists (`- [ ]` / `- [x]` — click checkboxes directly in Live or Split mode to toggle them!)
+- GFM pipe tables with column alignment (`:---`, `:---:`, `---:`)
+- Footnotes (`[^1]` and `[^1]: Reference note`)
+- Emoji shortcodes (e.g., `:rocket:`, `:white_check_mark:`, `:bulb:`) and horizontal rules (`---`)
+- Editor.md page breaks and typographic quotes
+
+### Offline LaTeX Math (KaTeX)
+
+All KaTeX fonts and macros are bundled inside the plugin for instant, crisp offline rendering:
+
+- **Inline math:** Wrap expressions in single dollar signs: `$E = mc^2$` or `$\alpha + \beta = \gamma$`.
+- **Display math:** Wrap multi-line equations in `$$ ... $$` blocks, or use fenced ` ```math ` / ` ```latex ` blocks:
+
+```markdown
+$$
+\operatorname{Attention}(Q, K, V) = \operatorname{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right) V
+$$
+```
+
+### Syntax-Highlighted Code Blocks (Highlight.js)
+
+Fenced code blocks (` ```python `, ` ```typescript `, ` ```bash `, ` ```sql `, ` ```tex `, ` ```cpp `, etc.) render with bundled **Highlight.js** grammars, a language badge, a one-click **Copy** button, and an **Edit** button to unfold raw source.
+
+### Offline Diagrams (Mermaid, Flowchart & Sequence)
+
+Render architecture graphs, experiment pipelines, and Gantt charts completely offline:
+
+````markdown
+```mermaid
+flowchart LR
+  PDF["Zotero PDF Highlight"] --> Note["Prism Notes"]
+  Note --> Sync["Lossless Zotero / WebDAV Sync"]
+  Note --> Export["Markdown / HTML / Vector PDF"]
+```
+````
+
+In addition to ` ```mermaid `, Prism Notes also recognizes Editor.md-style ` ```flow ` / ` ```flowchart ` and ` ```seq ` / ` ```sequence ` fenced diagram blocks.
+
+## Editable Note Title Header
+
+Every note opens with a clean, editable title bar above the Markdown body:
+
+- Typing in the title updates the note's synchronized Zotero title so the library list, tab label, and standalone window title stay in lockstep.
+- Pressing `Enter` inside the title moves focus straight into the editor body so you can keep writing without reaching for the mouse.
+
+## Formatting Ribbon & Markdown Hints
+
+Directly below the main toolbar sits a collapsible formatting strip designed for rapid authoring:
+
+- **One-click actions:** Undo/Redo, Heading dropdown (`H1–H6`), Bold, Italic, Strikethrough, Inline Code, Highlight (`==...==`), Link, Bullet List, Numbered List, Task Checklist, Blockquote, Code Block, Math Block, Table scaffold, Mermaid diagram scaffold, Insert Image, Collapsible `<details>` toggle, and Horizontal Rule.
+- **? Hints Popover:** Click **Hints** on the right side of the ribbon to open a categorized Markdown cheat sheet showing syntax examples for headings, math, tables, footnotes, diagrams, callouts, and links — click any snippet to insert it directly at your cursor.
+- **Collapse anytime:** Click the chevron (`^`) on the far right to tuck the formatting ribbon away for maximum vertical reading space.

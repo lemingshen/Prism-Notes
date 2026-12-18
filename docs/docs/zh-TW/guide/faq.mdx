@@ -1,0 +1,50 @@
+---
+title: 常見問題、安全架構與貢獻
+description: 常見疑問排解、沙箱隔離與 DOMPurify 安全架構說明，以及本機開發與貢獻指南。
+---
+
+# 常見問題、安全架構與貢獻
+
+## 常見問題（FAQ）
+
+### 安裝 Prism Notes 會改寫或破壞我原本的 Zotero 筆記嗎？
+
+**不會。** 既有 HTML 筆記開啟時保持原貌不變，僅於主動編輯時寫入雙載荷封包；儲存後仍保留完整標準 Zotero HTML，未來即使移除外掛也能於原生 Zotero、行動端與網頁版正常閱讀。
+
+### 為什麼單擊表格、程式碼區塊或標題不會立刻展開原始碼？
+
+為避免選取與複製文字時版面劇烈跳動，Prism Notes 預設讓點擊與拖曳選取維持渲染態；需要編輯原始碼時，可懸停點擊 **編輯（Edit）**、按 `F2` / `Cmd/Ctrl + Shift + E`、雙擊行內公式，或按 `Cmd/Ctrl + /` 切換 **雙欄/原始碼** 模式。
+
+### 數學公式、圖表與 6 國語言切換是否完全離線？
+
+**完全離線。** KaTeX 字型與引擎、Mermaid、Highlight.js、CodeMirror 6、向量國旗與全部 6 套 Fluent 語系皆打包在 `.xpi` 內部。僅在自動檢查 GitHub 更新（可關閉）或主動建立網址書籤/嵌入時才會連線。
+
+### 出現「外部編輯衝突」提示條該如何處理？
+
+這表示該筆記曾在 Zotero 行動版、網頁版或原生編輯器被修改。點擊 **檢視差異（Review Diff）** 即可開啟視覺化 Diff 抽屜，比對後自由選擇 **採用外部編輯** 或 **保留 Prism Markdown**。
+
+## 安全與隱私架構
+
+- **嚴格沙箱 `<iframe>` 隔離：** 編輯器完全運行於啟用嚴格 CSP 的非特權 `<iframe type="content">`，絕不暴露 `Zotero`、`Services`、`Components` 或 XPCOM，所有通訊經由嚴格驗證的 `postMessage` IPC 橋接。
+- **DOMPurify 與防 mXSS 強化：** 所有渲染 HTML 與圖表 SVG 皆通過 DOMPurify 淨化，全面剔除危險協議、`srcdoc` 與 `on*` 屬性。
+- **零遙測：** 不蒐集任何使用統計或個人資料。
+
+## 本機開發與參與貢獻
+
+歡迎前往 [GitHub](https://github.com/lemingshen/Prism-Notes) 回報問題或貢獻程式碼與範本！
+
+```bash
+git clone https://github.com/lemingshen/Prism-Notes.git
+cd Prism-Notes
+npm install
+npm run lint:fix && npm run lint:check && npm run build && npm test
+npm start
+
+# 本機預覽 Rspress 多語系文件站
+npm --prefix docs install
+npm run docs:dev
+```
+
+:::warning 開發用 Zotero 設定檔請勿置於雲端同步資料夾
+請將 `.env` 內的 `ZOTERO_PLUGIN_PROFILE_PATH` 與 `ZOTERO_PLUGIN_DATA_DIR` 指向本機目錄（如 `~/.zotero-dev/prism-notes/`），切勿放進 Google Drive、iCloud 或 Dropbox 以免 SQLite 資料庫損毀。
+:::

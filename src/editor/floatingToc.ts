@@ -1,3 +1,4 @@
+import { onI18nChange, t } from "../shared/i18n";
 import type { HeadingNode } from "../shared/types";
 
 export interface FloatingTocOptions {
@@ -50,6 +51,7 @@ export class FloatingTocController {
   private activeHeadingId: string | null = null;
   private updateTimer: number | null = null;
   private closeTimer: number | null = null;
+  private unsubscribeI18n: (() => void) | null = null;
 
   constructor(options: FloatingTocOptions) {
     this.rootEl = options.rootEl;
@@ -91,6 +93,11 @@ export class FloatingTocController {
 
     this.bindEvents();
     this.syncVisibility();
+    this.unsubscribeI18n = onI18nChange(() => {
+      const tocAria = t("mdnote-toc-aria", undefined, "Table of Contents");
+      this.railEl.setAttribute("aria-label", tocAria);
+      this.popoverEl.setAttribute("aria-label", tocAria);
+    });
   }
 
   private cancelCloseTimer(): void {
@@ -369,6 +376,8 @@ export class FloatingTocController {
   }
 
   destroy(): void {
+    this.unsubscribeI18n?.();
+    this.unsubscribeI18n = null;
     if (this.updateTimer !== null) {
       window.clearTimeout(this.updateTimer);
       this.updateTimer = null;

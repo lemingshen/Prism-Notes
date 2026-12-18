@@ -25,7 +25,12 @@ import type {
   PluginSettings,
   SurfaceColors,
 } from "../shared/types";
-import { getLocaleID } from "../utils/locale";
+import {
+  getEditorI18nBundle,
+  getLocaleID,
+  getStringWithFallback,
+  onLocaleChange,
+} from "../utils/locale";
 import { getPref } from "../utils/prefs";
 import { ChromeEmbedPortalHost, EMBED_LAYER_CLASS } from "./embedPortalHost";
 import {
@@ -38,6 +43,10 @@ import {
   openZoteroDeepLink as openZoteroDeepLinkShared,
   readPluginSettings,
 } from "./noteBridgeOps";
+import {
+  executeNoteExport,
+  saveMarkdownExportOptions,
+} from "./noteExportService";
 import {
   beginNoteSyncSave,
   endNoteSyncSave,
@@ -862,12 +871,38 @@ class NoteEditorBinding {
     if (this.destroyed || !this.iframeReady) {
       return;
     }
+    const i18nBundle = getEditorI18nBundle();
     this.postToIframe({
       channel: IPC_CHANNEL,
       instanceId: this.instanceId,
       type: "THEME_UPDATE",
-      payload: { theme, surfaceColors },
+      payload: {
+        theme,
+        surfaceColors,
+        locale: i18nBundle.locale,
+        i18n: i18nBundle.messages,
+      },
     });
+  }
+
+  refreshHostBannerLocale(): void {
+    if (this.destroyed || !this.hostBarEl) {
+      return;
+    }
+    const badge = this.hostBarEl.querySelector(".prismnotes-host-badge");
+    if (badge) {
+      badge.textContent = getStringWithFallback(
+        "host-native-banner",
+        "Viewing in Zotero Native Editor",
+      );
+    }
+    const returnBtn = this.hostBarEl.querySelector(".prismnotes-host-toggle");
+    if (returnBtn) {
+      returnBtn.textContent = getStringWithFallback(
+        "host-switch-prism",
+        "Return to Prism Notes",
+      );
+    }
   }
 
   updateSettings(settings: PluginSettings): void {
@@ -1319,7 +1354,10 @@ class NoteEditorBinding {
 
     const badge = doc.createElementNS("http://www.w3.org/1999/xhtml", "span");
     badge.className = "prismnotes-host-badge";
-    badge.textContent = "Viewing in Zotero Native Editor";
+    badge.textContent = getStringWithFallback(
+      "host-native-banner",
+      "Viewing in Zotero Native Editor",
+    );
     badge.setAttribute("data-l10n-id", getLocaleID("host-native-banner"));
 
     const returnBtn = doc.createElementNS(
@@ -1328,7 +1366,10 @@ class NoteEditorBinding {
     ) as unknown as HTMLButtonElement;
     returnBtn.type = "button";
     returnBtn.className = "prismnotes-host-toggle";
-    returnBtn.textContent = "Return to Prism Notes";
+    returnBtn.textContent = getStringWithFallback(
+      "host-switch-prism",
+      "Return to Prism Notes",
+    );
     returnBtn.setAttribute("data-l10n-id", getLocaleID("host-switch-prism"));
     returnBtn.addEventListener("click", this.handleReturnToPrismClick);
 
@@ -1437,6 +1478,7 @@ class NoteEditorBinding {
       this.lastPersistedHashByNoteId.delete(numericId);
       this.lastPersistedHtmlByNoteId.set(numericId, dbHtml);
     }
+    const i18nBundle = getEditorI18nBundle();
     const message: HostToIframeMessage = {
       channel: IPC_CHANNEL,
       instanceId: this.instanceId,
@@ -1449,6 +1491,8 @@ class NoteEditorBinding {
         surfaceColors: sampleZoteroSurfaceColors(this.win),
         settings: readPluginSettings(),
         embedPortalSupported: this.supportsRemoteEmbedPortals(),
+        locale: i18nBundle.locale,
+        i18n: i18nBundle.messages,
       },
     };
     this.loadSeq += 1;
@@ -2472,6 +2516,56 @@ class NoteEditorBinding {
         }
         break;
       }
+      case "EXPORT_NOTE": {
+        const fetchedItem =
+          message.payload.noteId > 0
+            ? Zotero.Items.get(message.payload.noteId)
+            : false;
+        const noteItem =
+          this.currentItem && this.currentItem.id === message.payload.noteId
+            ? this.currentItem
+            : fetchedItem || this.currentItem || null;
+        const outcome = await executeNoteExport({
+          win: this.win,
+          noteItem,
+          format: message.payload.format,
+          title: message.payload.title,
+          markdown: message.payload.markdown,
+          renderedHtml: message.payload.renderedHtml,
+          hasMath: message.payload.hasMath,
+          options: {
+            includeYamlFrontmatter: message.payload.includeYamlFrontmatter,
+            keepZoteroDeepLinks: message.payload.keepZoteroDeepLinks,
+          },
+          showToast: false,
+        });
+        if (!this.destroyed && this.iframeReady) {
+          this.postToIframe({
+            channel: IPC_CHANNEL,
+            instanceId: this.instanceId,
+            type: "EXPORT_NOTE_RESULT",
+            payload: {
+              requestId: message.payload.requestId,
+              noteId: message.payload.noteId,
+              format: outcome.format,
+              status: outcome.status,
+              fileName: outcome.fileName,
+              assetCount: outcome.assetCount,
+              message: outcome.message,
+            },
+          });
+        }
+        break;
+      }
+      case "EXPORT_OPTIONS_UPDATE": {
+        saveMarkdownExportOptions({
+          includeYamlFrontmatter: message.payload.includeYamlFrontmatter,
+          keepZoteroDeepLinks: message.payload.keepZoteroDeepLinks,
+        });
+        break;
+      }
+      case "RENDER_EXPORT_RESPONSE":
+        break;
       case "WINDOW_TITLE_UPDATE": {
         try {
           const winType =
@@ -2530,6 +2624,7 @@ export class NoteEditorHostManager {
 
   private stopThemeObserver: (() => void) | null = null;
   private stopAppearanceObserver: (() => void) | null = null;
+  private stopLocaleObserver: (() => void) | null = null;
   private stylesheetEl: HTMLLinkElement | null = null;
   private patchRafId: number | null = null;
   private destroyed = false;
@@ -2542,6 +2637,15 @@ export class NoteEditorHostManager {
     const theme = detectZoteroTheme(this.win);
     const surfaceColors = sampleZoteroSurfaceColors(this.win);
     for (const binding of this.bindings.values()) {
+      binding.updateTheme(theme, surfaceColors);
+    }
+  };
+
+  private handleLocaleChange = (): void => {
+    const theme = detectZoteroTheme(this.win);
+    const surfaceColors = sampleZoteroSurfaceColors(this.win);
+    for (const binding of this.bindings.values()) {
+      binding.refreshHostBannerLocale();
       binding.updateTheme(theme, surfaceColors);
     }
   };
@@ -2596,6 +2700,7 @@ export class NoteEditorHostManager {
     this.stopAppearanceObserver = observeAppearanceSettingsChanges(
       this.handleAppearanceChange,
     );
+    this.stopLocaleObserver = onLocaleChange(this.handleLocaleChange);
     this.win.addEventListener("beforeunload", this.handleWindowUnload);
     this.win.addEventListener("unload", this.handleWindowUnload);
 
@@ -2628,6 +2733,8 @@ export class NoteEditorHostManager {
     this.stopThemeObserver = null;
     this.stopAppearanceObserver?.();
     this.stopAppearanceObserver = null;
+    this.stopLocaleObserver?.();
+    this.stopLocaleObserver = null;
 
     const appShuttingDown = Boolean(
       (

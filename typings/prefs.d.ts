@@ -7,6 +7,7 @@
 declare namespace _ZoteroTypes {
   interface Prefs {
     PluginPrefsMap: {
+      "pluginLocale": string;
       "defaultViewMode": string;
       "openStandaloneOnDoubleClick": boolean;
       "defaultNewNoteTemplateId": string;
@@ -31,6 +32,8 @@ declare namespace _ZoteroTypes {
       "autoCheckUpdates": boolean;
       "lastUpdateCheckAt": string;
       "skippedUpdateVersion": string;
+      "exportIncludeYamlFrontmatter": boolean;
+      "exportKeepZoteroLinks": boolean;
     };
   }
 }

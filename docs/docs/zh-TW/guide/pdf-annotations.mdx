@@ -1,0 +1,48 @@
+---
+title: PDF 註解拖曳與回跳閃爍
+description: 從 Zotero PDF 閱讀器直接拖曳文字螢光標記與區域截圖至 Prism Notes，保留原色邊框並支援點擊引文平滑回跳與閃爍高亮。
+---
+
+import { DocScreenshot } from "../../../components/DocScreenshot";
+import { EditorPreviewMock } from "../../../components/EditorPreviewMock";
+
+# PDF 註解拖曳與回跳閃爍
+
+讓筆記中的每項論點都能直連原始文獻出處。Prism Notes 與 Zotero 內建 PDF 閱讀器深度整合，提供**螢光標記與區域截圖拖曳摘錄**、**原色保真呈現**以及**點擊引文平滑捲動與閃爍高亮**。
+
+<DocScreenshot
+  name="tour-pdf-annotations"
+  title="Prism Notes — PDF 註解雙向連結"
+  caption="從 Zotero PDF 閱讀器拖曳螢光標記或圖表框選截圖，保留原色邊框並支援點擊引文徽章平滑回跳與閃爍標示。"
+  fallbackVisual={<EditorPreviewMock kind="pdf-annotations" />}
+/>
+
+## 拖曳文字螢光標記與區域截圖
+
+1. 於 Zotero 內建 PDF 閱讀器選取一或多筆文字螢光標記、便條註解，或使用 **區域註解（Area Annotation）** 框選論文圖表。
+2. 直接拖曳至 Prism Notes（主視窗側邊欄或獨立視窗皆支援）。
+3. 移動時編輯器會即時顯示精準 **落點游標線**，放開即可插入規範 Markdown 引用區塊（區域註解會自動儲存為可隨 Zotero / WebDAV 同步的 `zotero://note-image/...` 圖片並支援燈箱放大）。
+
+## 保留 PDF 螢光標記原色
+
+於 **設定 → Prism Notes → PDF 註解** 開啟 **保留 PDF 螢光標記顏色**（預設開啟）後，拖入的引文會忠實保留 Zotero 的 8 種原色，以 `3.5 px` 彩色左側邊框、適配淺/深主題的半透明底色與引文色點徽章優雅呈現。
+
+## 點擊引文平滑捲動與閃爍高亮
+
+點擊筆記中任一 PDF 引文徽章（如 `(Vaswani et al., 2017, p. 4)`）：
+
+1. 自動切換至該 PDF 閱讀器分頁（若未開啟則自動開啟附件）。
+2. 平滑捲動至精確頁碼與註解垂直位置。
+3. 在目標螢光標記或區域框線上播放清晰的 **閃爍高亮動畫**，視線立刻鎖定原始段落。
+
+若該筆註解事後被刪除但 PDF 仍在，會自動跳至當時紀錄的頁碼並溫和提示；若 PDF 已移至垃圾桶或改用外部 PDF 閱讀器，亦會提供清楚的回饋與降級處理。
+
+## 自訂註解插入範本
+
+於 **設定 → Prism Notes → PDF 註解 → 註解插入範本** 自訂格式。預設範本為：
+
+```markdown
+> {{quote}} [({{citation}}, p. {{page}})]({{pdfLink}})
+```
+
+支援變數：`` `{{quote}}` ``、`` `{{citation}}` ``、`` `{{page}}` ``、`` `{{pdfLink}}` ``、`` `{{comment}}` ``、`` `{{color}}` ``、`` `{{colorName}}` `` 與 `` `{{tags}}` ``。

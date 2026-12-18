@@ -1,0 +1,77 @@
+[
+  {
+    "type": "section-header",
+    "label": "快速開始"
+  },
+  {
+    "type": "file",
+    "name": "getting-started",
+    "label": "安裝與自動更新"
+  },
+  {
+    "type": "section-header",
+    "label": "寫作與富媒體渲染"
+  },
+  {
+    "type": "file",
+    "name": "editor-and-rendering",
+    "label": "Markdown 編輯器與渲染"
+  },
+  {
+    "type": "file",
+    "name": "blocks-media-and-embeds",
+    "label": "Notion 區塊、圖片與網頁嵌入"
+  },
+  {
+    "type": "section-header",
+    "label": "範本與獨立工作區"
+  },
+  {
+    "type": "file",
+    "name": "templates-and-gallery",
+    "label": "範本市集與動態變數"
+  },
+  {
+    "type": "file",
+    "name": "standalone-and-outline",
+    "label": "獨立大綱視窗與專注寫作"
+  },
+  {
+    "type": "section-header",
+    "label": "PDF 註解、同步與匯出"
+  },
+  {
+    "type": "file",
+    "name": "pdf-annotations",
+    "label": "PDF 註解拖曳與回跳閃爍"
+  },
+  {
+    "type": "file",
+    "name": "sync-and-storage",
+    "label": "無損同步與原生相容"
+  },
+  {
+    "type": "file",
+    "name": "export-and-publishing",
+    "label": "多格式匯出（MD / HTML / PDF）"
+  },
+  {
+    "type": "section-header",
+    "label": "效率與說明"
+  },
+  {
+    "type": "file",
+    "name": "shortcuts-and-find",
+    "label": "快速鍵與正規表示式尋找取代"
+  },
+  {
+    "type": "file",
+    "name": "settings-and-languages",
+    "label": "偏好設定與 6 國語言"
+  },
+  {
+    "type": "file",
+    "name": "faq",
+    "label": "常見問題、安全架構與貢獻"
+  }
+]

@@ -1,439 +1,599 @@
-<linkset>
-  <html:link rel="localization" href="__addonRef__-preferences.ftl" />
-</linkset>
-<vbox
-  onload="Zotero.__addonInstance__?.hooks?.onPrefsEvent?.('load', { window })"
->
-  <groupbox>
-    <label><html:h2 data-l10n-id="pref-general-title"></html:h2></label>
-    <hbox align="center">
-      <html:label
-        for="zotero-prefpane-__addonRef__-defaultViewMode"
-        data-l10n-id="pref-default-view-mode"
-      ></html:label>
-      <menulist
-        id="zotero-prefpane-__addonRef__-defaultViewMode"
-        preference="defaultViewMode"
-      >
-        <menupopup>
-          <menuitem value="live" data-l10n-id="pref-view-mode-live" />
-          <menuitem value="split" data-l10n-id="pref-view-mode-split" />
-          <menuitem value="source" data-l10n-id="pref-view-mode-source" />
-        </menupopup>
-      </menulist>
-    </hbox>
-    <checkbox
-      id="zotero-prefpane-__addonRef__-openStandaloneOnDoubleClick"
-      preference="openStandaloneOnDoubleClick"
-      data-l10n-id="pref-open-standalone-dblclick"
-    />
-    <checkbox
-      id="zotero-prefpane-__addonRef__-autoCheckUpdates"
-      preference="autoCheckUpdates"
-      data-l10n-id="pref-auto-check-updates"
-    />
-    <html:div
-      id="zotero-prefpane-__addonRef__-updateStatusCard"
-      class="prism-pref-update-card"
-      data-state="idle"
-    >
-      <html:div class="prism-pref-sync-info">
-        <html:div class="prism-pref-sync-headline">
-          <html:span
-            class="prism-pref-update-dot"
-            aria-hidden="true"
-          ></html:span>
-          <html:span
-            id="zotero-prefpane-__addonRef__-updateStatusText"
-            class="prism-pref-sync-text"
-          >
-            Prism Notes v__buildVersion__
-          </html:span>
-        </html:div>
-        <html:div
-          id="zotero-prefpane-__addonRef__-updateStatusSub"
-          class="prism-pref-sync-sub"
-          data-l10n-id="pref-updates-schedule-note"
-        >
-          Automatically checks GitHub Releases on Zotero startup and once every
-          24 hours.
-        </html:div>
-      </html:div>
-      <html:div class="prism-pref-update-actions">
-        <html:button
-          type="button"
-          id="zotero-prefpane-__addonRef__-releaseNotesBtn"
-          class="prism-pref-btn"
-          data-l10n-id="pref-updates-release-notes"
-          hidden="hidden"
-        >
-          Release Notes
-        </html:button>
-        <html:button
-          type="button"
-          id="zotero-prefpane-__addonRef__-installUpdateBtn"
-          class="prism-pref-btn prism-pref-btn-primary"
-          data-l10n-id="pref-updates-install"
-          hidden="hidden"
-        >
-          Install Update
-        </html:button>
-        <html:button
-          type="button"
-          id="zotero-prefpane-__addonRef__-checkUpdatesNow"
-          class="prism-pref-btn"
-          data-l10n-id="pref-updates-check-now"
-        >
-          Check for Updates
-        </html:button>
-      </html:div>
-    </html:div>
-  </groupbox>
+<vbox id="zotero-prefpane-__addonRef__-root">
+  <linkset>
+    <html:link rel="localization" href="__addonRef__-preferences.ftl" />
+  </linkset>
 
-  <groupbox>
-    <label><html:h2 data-l10n-id="pref-templates-title"></html:h2></label>
-    <hbox align="center">
-      <html:label
-        for="zotero-prefpane-__addonRef__-defaultNewNoteTemplateId"
-        data-l10n-id="pref-default-template"
-      ></html:label>
-      <menulist id="zotero-prefpane-__addonRef__-defaultNewNoteTemplateId">
-        <menupopup></menupopup>
-      </menulist>
-    </hbox>
-    <checkbox
-      id="zotero-prefpane-__addonRef__-applyDefaultTemplateOnNewNote"
-      preference="applyDefaultTemplateOnNewNote"
-      data-l10n-id="pref-apply-default-template-auto"
-    />
-    <hbox align="center">
-      <html:label
-        for="zotero-prefpane-__addonRef__-standaloneVariableFallback"
-        data-l10n-id="pref-standalone-fallback"
-      ></html:label>
-      <html:input
-        type="text"
-        id="zotero-prefpane-__addonRef__-standaloneVariableFallback"
-        preference="standaloneVariableFallback"
-        data-l10n-id="pref-standalone-fallback-input"
-        flex="1"
-      ></html:input>
-    </hbox>
-    <checkbox
-      id="zotero-prefpane-__addonRef__-syncTemplatesViaZotero"
-      preference="syncTemplatesViaZotero"
-      data-l10n-id="pref-sync-templates"
-    />
-    <html:div
-      id="zotero-prefpane-__addonRef__-syncStatusCard"
-      class="prism-pref-sync-card"
-      data-state="disabled"
+  <vbox
+    id="zotero-prefpane-__addonRef__-section-general"
+    class="main-section"
+    data-search-strings-raw="general, language, locale, english, chinese, japanese, korean, 语言, 語言, 日本語, 한국어, editor, mode, markdown, typora, live, split, source, standalone, double click, window, update, github"
+  >
+    <html:nav
+      id="zotero-prefpane-__addonRef__-sectionNav"
+      class="prism-pref-jump-nav"
+      no-highlight="true"
+      aria-label="Prism Notes sections"
     >
-      <html:div class="prism-pref-sync-info">
-        <html:div class="prism-pref-sync-headline">
-          <html:span class="prism-pref-sync-dot" aria-hidden="true"></html:span>
-          <html:span
-            id="zotero-prefpane-__addonRef__-syncStatusText"
-            class="prism-pref-sync-text"
-          >
-            Local only
-          </html:span>
-        </html:div>
-        <html:div
-          class="prism-pref-sync-sub"
-          data-l10n-id="pref-sync-webdav-note"
-        >
-          Notes sync via Zotero Data Sync; embedded images sync natively via
-          Zotero Storage or WebDAV.
-        </html:div>
-      </html:div>
       <html:button
         type="button"
-        id="zotero-prefpane-__addonRef__-syncTemplatesNow"
-        class="prism-pref-btn"
-        data-l10n-id="pref-sync-now"
+        class="prism-pref-jump-btn is-active"
+        data-section-target="zotero-prefpane-__addonRef__-section-general"
+        data-l10n-id="pref-nav-general"
       >
-        Sync Now
+        General
       </html:button>
-    </html:div>
-    <html:div class="prism-pref-template-header">
-      <html:div class="prism-pref-template-heading-wrap">
-        <html:span
-          class="prism-pref-template-heading"
-          data-l10n-id="pref-template-pool-summary"
-        ></html:span>
-        <html:span
-          id="zotero-prefpane-__addonRef__-templateCount"
-          class="prism-pref-template-count"
-        ></html:span>
-      </html:div>
-      <html:div class="prism-pref-header-actions">
-        <html:button
-          type="button"
-          id="zotero-prefpane-__addonRef__-newTemplate"
-          class="prism-pref-btn prism-pref-btn-primary"
-          data-l10n-id="pref-template-new"
-        >
-          New Template
-        </html:button>
-        <html:button
-          type="button"
-          id="zotero-prefpane-__addonRef__-openTemplateGallery"
-          class="prism-pref-btn"
-          data-l10n-id="pref-template-open-gallery"
-        >
-          Open Template Manager
-        </html:button>
-        <html:button
-          type="button"
-          id="zotero-prefpane-__addonRef__-restoreAllBuiltins"
-          class="prism-pref-btn"
-          data-l10n-id="pref-template-restore-all"
-        >
-          Restore All Built-in Defaults
-        </html:button>
-      </html:div>
-    </html:div>
-    <html:div
-      id="zotero-prefpane-__addonRef__-templateList"
-      class="prism-pref-template-list"
-    ></html:div>
-  </groupbox>
-
-  <groupbox>
-    <label><html:h2 data-l10n-id="pref-annotations-title"></html:h2></label>
-    <checkbox
-      id="zotero-prefpane-__addonRef__-preserveHighlightColor"
-      preference="preserveHighlightColor"
-      data-l10n-id="pref-preserve-highlight-color"
-    />
-    <html:div
-      class="prism-pref-ann-note"
-      data-l10n-id="pref-preserve-highlight-color-note"
-    >
-      Displays a subtle 3–4 px colored left border and citation swatch matching
-      the Zotero highlight color while staying clean Markdown on export.
-    </html:div>
-    <html:div class="prism-pref-ann-template-wrap">
-      <html:div class="prism-pref-ann-header">
-        <html:label
-          for="zotero-prefpane-__addonRef__-annotationTemplate"
-          class="prism-pref-field-label"
-          data-l10n-id="pref-annotation-template"
-        ></html:label>
-        <html:div class="prism-pref-ann-presets">
-          <html:div
-            id="zotero-prefpane-__addonRef__-annotationPresetBar"
-            class="prism-pref-ann-preset-pills"
-          ></html:div>
+      <html:button
+        type="button"
+        class="prism-pref-jump-btn"
+        data-section-target="zotero-prefpane-__addonRef__-section-templates"
+        data-l10n-id="pref-nav-templates"
+      >
+        Templates
+      </html:button>
+      <html:button
+        type="button"
+        class="prism-pref-jump-btn"
+        data-section-target="zotero-prefpane-__addonRef__-section-annotations"
+        data-l10n-id="pref-nav-annotations"
+      >
+        PDF Annotations
+      </html:button>
+      <html:button
+        type="button"
+        class="prism-pref-jump-btn"
+        data-section-target="zotero-prefpane-__addonRef__-section-appearance"
+        data-l10n-id="pref-nav-appearance"
+      >
+        Appearance
+      </html:button>
+    </html:nav>
+    <groupbox aria-labelledby="zotero-prefpane-__addonRef__-general-heading">
+      <label>
+        <html:h2
+          id="zotero-prefpane-__addonRef__-general-heading"
+          data-l10n-id="pref-general-title"
+        ></html:h2>
+      </label>
+      <html:div
+        id="zotero-prefpane-__addonRef__-languageSection"
+        class="prism-pref-language-section"
+      >
+        <html:div class="prism-pref-language-head">
+          <html:span
+            class="prism-pref-language-title"
+            data-l10n-id="pref-language-label"
+          >
+            Plugin Language
+          </html:span>
           <html:button
             type="button"
-            id="zotero-prefpane-__addonRef__-resetAnnotationTemplate"
-            class="prism-pref-btn"
-            data-l10n-id="pref-annotation-template-reset"
+            id="zotero-prefpane-__addonRef__-languageAutoBtn"
+            class="prism-pref-lang-auto-btn"
+            aria-pressed="true"
+          ></html:button>
+        </html:div>
+        <html:div
+          id="zotero-prefpane-__addonRef__-languageGrid"
+          class="prism-pref-language-grid"
+          role="radiogroup"
+          aria-labelledby="zotero-prefpane-__addonRef__-general-heading"
+        ></html:div>
+        <html:div
+          class="prism-pref-control-note prism-pref-language-note"
+          data-l10n-id="pref-language-note"
+        >
+          Choose the display language for Prism Notes menus, editor, gallery,
+          and dialogs. Changes apply immediately across all open note windows.
+        </html:div>
+      </html:div>
+      <hbox align="center" class="prism-pref-row">
+        <html:label
+          for="zotero-prefpane-__addonRef__-defaultViewMode"
+          data-l10n-id="pref-default-view-mode"
+        ></html:label>
+        <menulist
+          id="zotero-prefpane-__addonRef__-defaultViewMode"
+          preference="defaultViewMode"
+        >
+          <menupopup>
+            <menuitem value="live" data-l10n-id="pref-view-mode-live" />
+            <menuitem value="split" data-l10n-id="pref-view-mode-split" />
+            <menuitem value="source" data-l10n-id="pref-view-mode-source" />
+          </menupopup>
+        </menulist>
+      </hbox>
+      <html:div
+        class="prism-pref-control-note"
+        data-l10n-id="pref-default-view-mode-note"
+      >
+        Switch modes anytime inside any note with Cmd/Ctrl+/ or the toolbar
+        switcher.
+      </html:div>
+      <checkbox
+        id="zotero-prefpane-__addonRef__-openStandaloneOnDoubleClick"
+        preference="openStandaloneOnDoubleClick"
+        data-l10n-id="pref-open-standalone-dblclick"
+      />
+      <html:div
+        class="prism-pref-control-note is-indented"
+        data-l10n-id="pref-open-standalone-dblclick-note"
+      >
+        Launches Prism Notes' Typora-style standalone window with live Outline
+        Sidebar when opening notes from the library list.
+      </html:div>
+      <checkbox
+        id="zotero-prefpane-__addonRef__-autoCheckUpdates"
+        preference="autoCheckUpdates"
+        data-l10n-id="pref-auto-check-updates"
+      />
+      <html:div
+        id="zotero-prefpane-__addonRef__-updateStatusCard"
+        class="prism-pref-update-card"
+        data-state="idle"
+      >
+        <html:div class="prism-pref-sync-info">
+          <html:div class="prism-pref-sync-headline">
+            <html:span
+              class="prism-pref-update-dot"
+              aria-hidden="true"
+            ></html:span>
+            <html:span
+              id="zotero-prefpane-__addonRef__-updateStatusText"
+              class="prism-pref-sync-text"
+            >
+              Prism Notes v__buildVersion__
+            </html:span>
+          </html:div>
+          <html:div
+            id="zotero-prefpane-__addonRef__-updateStatusSub"
+            class="prism-pref-sync-sub"
+            data-l10n-id="pref-updates-schedule-note"
           >
-            Reset Default
+            Automatically checks GitHub Releases on Zotero startup and once
+            every 24 hours.
+          </html:div>
+        </html:div>
+        <html:div class="prism-pref-update-actions">
+          <html:button
+            type="button"
+            id="zotero-prefpane-__addonRef__-releaseNotesBtn"
+            class="prism-pref-btn"
+            data-l10n-id="pref-updates-release-notes"
+            hidden="hidden"
+          >
+            Release Notes
+          </html:button>
+          <html:button
+            type="button"
+            id="zotero-prefpane-__addonRef__-installUpdateBtn"
+            class="prism-pref-btn prism-pref-btn-primary"
+            data-l10n-id="pref-updates-install"
+            hidden="hidden"
+          >
+            Install Update
+          </html:button>
+          <html:button
+            type="button"
+            id="zotero-prefpane-__addonRef__-checkUpdatesNow"
+            class="prism-pref-btn"
+            data-l10n-id="pref-updates-check-now"
+          >
+            Check for Updates
           </html:button>
         </html:div>
       </html:div>
-      <html:textarea
-        id="zotero-prefpane-__addonRef__-annotationTemplate"
-        class="prism-pref-textarea prism-pref-ann-textarea"
-        rows="3"
-        spellcheck="false"
-      ></html:textarea>
-      <html:div class="prism-pref-ann-vars">
-        <html:span
-          class="prism-pref-ann-vars-label"
-          data-l10n-id="pref-annotation-variables-label"
-        >
-          Variables (click to insert):
-        </html:span>
-        <html:div
-          id="zotero-prefpane-__addonRef__-annotationVarChips"
-          class="prism-pref-ann-var-chips"
-        ></html:div>
-      </html:div>
-      <html:div class="prism-pref-ann-preview">
-        <html:div class="prism-pref-typo-preview-header">
-          <html:span
-            class="prism-pref-typo-preview-label"
-            data-l10n-id="pref-annotation-preview-title"
+    </groupbox>
+  </vbox>
+
+  <vbox
+    id="zotero-prefpane-__addonRef__-section-templates"
+    class="main-section"
+    data-search-strings-raw="templates, template manager, gallery, default note, new note, variable, fallback, sync, webdav"
+  >
+    <groupbox aria-labelledby="zotero-prefpane-__addonRef__-templates-heading">
+      <label>
+        <html:h2
+          id="zotero-prefpane-__addonRef__-templates-heading"
+          data-l10n-id="pref-templates-title"
+        ></html:h2>
+      </label>
+      <hbox align="center" class="prism-pref-row">
+        <html:label
+          for="zotero-prefpane-__addonRef__-defaultNewNoteTemplateId"
+          data-l10n-id="pref-default-template"
+        ></html:label>
+        <menulist id="zotero-prefpane-__addonRef__-defaultNewNoteTemplateId">
+          <menupopup></menupopup>
+        </menulist>
+      </hbox>
+      <checkbox
+        id="zotero-prefpane-__addonRef__-applyDefaultTemplateOnNewNote"
+        preference="applyDefaultTemplateOnNewNote"
+        data-l10n-id="pref-apply-default-template-auto"
+      />
+      <hbox align="center" class="prism-pref-row">
+        <html:label
+          for="zotero-prefpane-__addonRef__-standaloneVariableFallback"
+          data-l10n-id="pref-standalone-fallback"
+        ></html:label>
+        <html:input
+          type="text"
+          id="zotero-prefpane-__addonRef__-standaloneVariableFallback"
+          class="prism-pref-input prism-pref-inline-input"
+          preference="standaloneVariableFallback"
+          data-l10n-id="pref-standalone-fallback-input"
+          flex="1"
+        ></html:input>
+      </hbox>
+      <checkbox
+        id="zotero-prefpane-__addonRef__-syncTemplatesViaZotero"
+        preference="syncTemplatesViaZotero"
+        data-l10n-id="pref-sync-templates"
+      />
+      <html:div
+        id="zotero-prefpane-__addonRef__-syncStatusCard"
+        class="prism-pref-sync-card"
+        data-state="disabled"
+      >
+        <html:div class="prism-pref-sync-info">
+          <html:div class="prism-pref-sync-headline">
+            <html:span
+              class="prism-pref-sync-dot"
+              aria-hidden="true"
+            ></html:span>
+            <html:span
+              id="zotero-prefpane-__addonRef__-syncStatusText"
+              class="prism-pref-sync-text"
+            >
+              Local only
+            </html:span>
+          </html:div>
+          <html:div
+            class="prism-pref-sync-sub"
+            data-l10n-id="pref-sync-webdav-note"
           >
-            Live Annotation Preview
+            Notes sync via Zotero Data Sync; embedded images sync natively via
+            Zotero Storage or WebDAV.
+          </html:div>
+        </html:div>
+        <html:button
+          type="button"
+          id="zotero-prefpane-__addonRef__-syncTemplatesNow"
+          class="prism-pref-btn"
+          data-l10n-id="pref-sync-now"
+        >
+          Sync Now
+        </html:button>
+      </html:div>
+      <html:div class="prism-pref-template-header">
+        <html:div class="prism-pref-template-heading-wrap">
+          <html:span
+            class="prism-pref-template-heading"
+            data-l10n-id="pref-template-pool-summary"
+          ></html:span>
+          <html:span
+            id="zotero-prefpane-__addonRef__-templateCount"
+            class="prism-pref-template-count"
+          ></html:span>
+        </html:div>
+        <html:div class="prism-pref-header-actions">
+          <html:button
+            type="button"
+            id="zotero-prefpane-__addonRef__-newTemplate"
+            class="prism-pref-btn prism-pref-btn-primary"
+            data-l10n-id="pref-template-new"
+          >
+            + New Template
+          </html:button>
+          <html:button
+            type="button"
+            id="zotero-prefpane-__addonRef__-openTemplateGallery"
+            class="prism-pref-btn"
+            data-l10n-id="pref-template-open-gallery"
+          >
+            Open Template Manager
+          </html:button>
+          <html:button
+            type="button"
+            id="zotero-prefpane-__addonRef__-restoreAllBuiltins"
+            class="prism-pref-btn"
+            data-l10n-id="pref-template-restore-all"
+          >
+            Restore All Built-in Defaults
+          </html:button>
+        </html:div>
+      </html:div>
+      <html:div class="prism-pref-template-filter-bar">
+        <html:input
+          type="search"
+          id="zotero-prefpane-__addonRef__-templateFilter"
+          class="prism-pref-input prism-pref-template-filter-input"
+          data-l10n-id="pref-template-filter-input"
+          placeholder="Filter templates by name or category…"
+        ></html:input>
+      </html:div>
+      <html:div
+        id="zotero-prefpane-__addonRef__-templateList"
+        class="prism-pref-template-list"
+      ></html:div>
+    </groupbox>
+  </vbox>
+
+  <vbox
+    id="zotero-prefpane-__addonRef__-section-annotations"
+    class="main-section"
+    data-search-strings-raw="pdf, annotations, highlight, color, quote, citation, drag, drop, blockquote, insertion, template"
+  >
+    <groupbox
+      aria-labelledby="zotero-prefpane-__addonRef__-annotations-heading"
+    >
+      <label>
+        <html:h2
+          id="zotero-prefpane-__addonRef__-annotations-heading"
+          data-l10n-id="pref-annotations-title"
+        ></html:h2>
+      </label>
+      <checkbox
+        id="zotero-prefpane-__addonRef__-preserveHighlightColor"
+        preference="preserveHighlightColor"
+        data-l10n-id="pref-preserve-highlight-color"
+      />
+      <html:div
+        class="prism-pref-ann-note"
+        data-l10n-id="pref-preserve-highlight-color-note"
+      >
+        Displays a subtle 3–4 px colored left border and citation swatch
+        matching the Zotero highlight color while staying clean Markdown on
+        export.
+      </html:div>
+      <html:div class="prism-pref-ann-template-wrap">
+        <html:div class="prism-pref-ann-header">
+          <html:label
+            for="zotero-prefpane-__addonRef__-annotationTemplate"
+            class="prism-pref-field-label"
+            data-l10n-id="pref-annotation-template"
+          ></html:label>
+          <html:div class="prism-pref-ann-presets">
+            <html:div
+              id="zotero-prefpane-__addonRef__-annotationPresetBar"
+              class="prism-pref-ann-preset-pills"
+            ></html:div>
+            <html:button
+              type="button"
+              id="zotero-prefpane-__addonRef__-resetAnnotationTemplate"
+              class="prism-pref-btn"
+              data-l10n-id="pref-annotation-template-reset"
+            >
+              Reset Default
+            </html:button>
+          </html:div>
+        </html:div>
+        <html:textarea
+          id="zotero-prefpane-__addonRef__-annotationTemplate"
+          class="prism-pref-textarea prism-pref-ann-textarea"
+          rows="3"
+          spellcheck="false"
+        ></html:textarea>
+        <html:div class="prism-pref-ann-vars">
+          <html:span
+            class="prism-pref-ann-vars-label"
+            data-l10n-id="pref-annotation-variables-label"
+          >
+            Variables (click to insert):
           </html:span>
           <html:div
-            id="zotero-prefpane-__addonRef__-annotationColorSwatches"
-            class="prism-pref-ann-swatches"
+            id="zotero-prefpane-__addonRef__-annotationVarChips"
+            class="prism-pref-ann-var-chips"
           ></html:div>
         </html:div>
-        <html:div class="prism-pref-ann-preview-body">
-          <html:div
-            id="zotero-prefpane-__addonRef__-annotationRenderedPreview"
-            class="prism-pref-ann-rendered"
-          ></html:div>
-          <html:div class="prism-pref-ann-md-wrap">
+        <html:div class="prism-pref-ann-preview">
+          <html:div class="prism-pref-typo-preview-header">
             <html:span
-              class="prism-pref-ann-md-label"
-              data-l10n-id="pref-annotation-preview-markdown"
+              class="prism-pref-typo-preview-label"
+              data-l10n-id="pref-annotation-preview-title"
             >
-              Markdown
+              Live Annotation Preview
             </html:span>
-            <html:pre
-              id="zotero-prefpane-__addonRef__-annotationMarkdownPreview"
-              class="prism-pref-ann-md"
-            ></html:pre>
+            <html:div
+              id="zotero-prefpane-__addonRef__-annotationColorSwatches"
+              class="prism-pref-ann-swatches"
+            ></html:div>
+          </html:div>
+          <html:div class="prism-pref-ann-preview-body">
+            <html:div
+              id="zotero-prefpane-__addonRef__-annotationRenderedPreview"
+              class="prism-pref-ann-rendered"
+            ></html:div>
+            <html:div class="prism-pref-ann-md-wrap">
+              <html:span
+                class="prism-pref-ann-md-label"
+                data-l10n-id="pref-annotation-preview-markdown"
+              >
+                Markdown Output
+              </html:span>
+              <html:pre
+                id="zotero-prefpane-__addonRef__-annotationMarkdownPreview"
+                class="prism-pref-ann-md"
+              ></html:pre>
+            </html:div>
           </html:div>
         </html:div>
       </html:div>
-    </html:div>
-  </groupbox>
+    </groupbox>
+  </vbox>
 
-  <groupbox>
-    <label><html:h2 data-l10n-id="pref-appearance-title"></html:h2></label>
-    <html:div
-      class="prism-pref-typo-note"
-      data-l10n-id="pref-theme-parity-note"
-    >
-      Theme automatically follows Zotero's active Light/Dark color scheme.
-    </html:div>
-    <hbox align="center">
-      <html:label
-        for="zotero-prefpane-__addonRef__-editorFontFamilyPreset"
-        data-l10n-id="pref-editor-font-family"
-      ></html:label>
-      <menulist id="zotero-prefpane-__addonRef__-editorFontFamilyPreset">
-        <menupopup>
-          <menuitem value="system" data-l10n-id="pref-font-preset-system" />
-          <menuitem value="serif" data-l10n-id="pref-font-preset-serif" />
-          <menuitem value="humanist" data-l10n-id="pref-font-preset-humanist" />
-          <menuitem
-            value="cjk-serif"
-            data-l10n-id="pref-font-preset-cjk-serif"
-          />
-          <menuitem value="mono" data-l10n-id="pref-font-preset-mono" />
-          <menuitem value="custom" data-l10n-id="pref-font-preset-custom" />
-        </menupopup>
-      </menulist>
-    </hbox>
-    <html:div
-      id="zotero-prefpane-__addonRef__-editorFontFamilyCustomRow"
-      class="prism-pref-custom-font-row"
-      hidden="hidden"
-    >
-      <html:label
-        for="zotero-prefpane-__addonRef__-editorFontFamilyCustom"
-        class="prism-pref-field-label"
-        data-l10n-id="pref-editor-font-family-custom"
-      ></html:label>
-      <html:input
-        type="text"
-        id="zotero-prefpane-__addonRef__-editorFontFamilyCustom"
-        class="prism-pref-input"
-        data-l10n-id="pref-editor-font-family-custom-input"
-      ></html:input>
-    </html:div>
-    <html:div class="prism-pref-typo-grid">
-      <html:div class="prism-pref-field">
+  <vbox
+    id="zotero-prefpane-__addonRef__-section-appearance"
+    class="main-section"
+    data-search-strings-raw="appearance, theme, dark, light, typography, font, family, size, line height, max width, focus mode, typewriter mode, F8, F9"
+  >
+    <groupbox aria-labelledby="zotero-prefpane-__addonRef__-appearance-heading">
+      <label>
+        <html:h2
+          id="zotero-prefpane-__addonRef__-appearance-heading"
+          data-l10n-id="pref-appearance-title"
+        ></html:h2>
+      </label>
+      <html:div
+        class="prism-pref-typo-note"
+        data-l10n-id="pref-theme-parity-note"
+      >
+        Light/Dark theme automatically follows Zotero's Color Scheme and updates
+        live across all note windows.
+      </html:div>
+      <hbox align="center" class="prism-pref-row">
         <html:label
-          for="zotero-prefpane-__addonRef__-editorFontSize"
+          for="zotero-prefpane-__addonRef__-editorFontFamilyPreset"
+          data-l10n-id="pref-editor-font-family"
+        ></html:label>
+        <menulist id="zotero-prefpane-__addonRef__-editorFontFamilyPreset">
+          <menupopup>
+            <menuitem value="system" data-l10n-id="pref-font-preset-system" />
+            <menuitem value="serif" data-l10n-id="pref-font-preset-serif" />
+            <menuitem
+              value="humanist"
+              data-l10n-id="pref-font-preset-humanist"
+            />
+            <menuitem
+              value="cjk-serif"
+              data-l10n-id="pref-font-preset-cjk-serif"
+            />
+            <menuitem value="mono" data-l10n-id="pref-font-preset-mono" />
+            <menuitem value="custom" data-l10n-id="pref-font-preset-custom" />
+          </menupopup>
+        </menulist>
+      </hbox>
+      <html:div
+        id="zotero-prefpane-__addonRef__-editorFontFamilyCustomRow"
+        class="prism-pref-custom-font-row"
+        hidden="hidden"
+      >
+        <html:label
+          for="zotero-prefpane-__addonRef__-editorFontFamilyCustom"
           class="prism-pref-field-label"
-          data-l10n-id="pref-editor-font-size"
+          data-l10n-id="pref-editor-font-family-custom"
         ></html:label>
         <html:input
-          type="number"
-          id="zotero-prefpane-__addonRef__-editorFontSize"
+          type="text"
+          id="zotero-prefpane-__addonRef__-editorFontFamilyCustom"
           class="prism-pref-input"
-          preference="editorFontSize"
-          min="12"
-          max="28"
-          step="1"
+          data-l10n-id="pref-editor-font-family-custom-input"
         ></html:input>
       </html:div>
-      <html:div class="prism-pref-field">
-        <html:label
-          for="zotero-prefpane-__addonRef__-editorLineHeight"
-          class="prism-pref-field-label"
-          data-l10n-id="pref-editor-line-height"
-        ></html:label>
-        <html:input
-          type="number"
-          id="zotero-prefpane-__addonRef__-editorLineHeight"
-          class="prism-pref-input"
-          min="1.2"
-          max="2.6"
-          step="0.05"
-        ></html:input>
-      </html:div>
-      <html:div class="prism-pref-field">
-        <html:label
-          for="zotero-prefpane-__addonRef__-editorMaxWidth"
-          class="prism-pref-field-label"
-          data-l10n-id="pref-editor-max-width"
-        ></html:label>
-        <html:input
-          type="number"
-          id="zotero-prefpane-__addonRef__-editorMaxWidth"
-          class="prism-pref-input"
-          preference="editorMaxWidth"
-          min="480"
-          max="1600"
-          step="20"
-        ></html:input>
-      </html:div>
-    </html:div>
-    <html:div class="prism-pref-typo-preview">
-      <html:div class="prism-pref-typo-preview-header">
-        <html:span
-          class="prism-pref-typo-preview-label"
-          data-l10n-id="pref-typo-preview-title"
-        >
-          Live Typography Preview
-        </html:span>
-        <html:div class="prism-pref-typo-preview-right">
-          <html:span
-            id="zotero-prefpane-__addonRef__-typoMetrics"
-            class="prism-pref-typo-metrics"
-          >
-            14 px · 1.75× · 800 px max
-          </html:span>
-          <html:button
-            type="button"
-            id="zotero-prefpane-__addonRef__-resetTypography"
-            class="prism-pref-btn"
-            data-l10n-id="pref-typo-reset"
-          >
-            Reset Defaults
-          </html:button>
+      <html:div class="prism-pref-typo-grid">
+        <html:div class="prism-pref-field">
+          <html:label
+            for="zotero-prefpane-__addonRef__-editorFontSize"
+            class="prism-pref-field-label"
+            data-l10n-id="pref-editor-font-size"
+          ></html:label>
+          <html:input
+            type="number"
+            id="zotero-prefpane-__addonRef__-editorFontSize"
+            class="prism-pref-input"
+            min="12"
+            max="28"
+            step="1"
+          ></html:input>
+        </html:div>
+        <html:div class="prism-pref-field">
+          <html:label
+            for="zotero-prefpane-__addonRef__-editorLineHeight"
+            class="prism-pref-field-label"
+            data-l10n-id="pref-editor-line-height"
+          ></html:label>
+          <html:input
+            type="number"
+            id="zotero-prefpane-__addonRef__-editorLineHeight"
+            class="prism-pref-input"
+            min="1.2"
+            max="2.6"
+            step="0.05"
+          ></html:input>
+        </html:div>
+        <html:div class="prism-pref-field">
+          <html:label
+            for="zotero-prefpane-__addonRef__-editorMaxWidth"
+            class="prism-pref-field-label"
+            data-l10n-id="pref-editor-max-width"
+          ></html:label>
+          <html:input
+            type="number"
+            id="zotero-prefpane-__addonRef__-editorMaxWidth"
+            class="prism-pref-input"
+            min="480"
+            max="1600"
+            step="20"
+          ></html:input>
         </html:div>
       </html:div>
-      <html:div
-        id="zotero-prefpane-__addonRef__-typoSample"
-        class="prism-pref-typo-sample"
-      >
-        <html:div class="prism-pref-typo-sample-h">Research Synthesis</html:div>
-        <html:p class="prism-pref-typo-sample-p">
-          Clear typography makes long reading and writing sessions effortless —
-          focus on ideas while Prism Notes keeps your layout calm and readable.
-        </html:p>
+      <html:div class="prism-pref-typo-preview">
+        <html:div class="prism-pref-typo-preview-header">
+          <html:span
+            class="prism-pref-typo-preview-label"
+            data-l10n-id="pref-typo-preview-title"
+          >
+            Live Typography Preview
+          </html:span>
+          <html:div class="prism-pref-typo-preview-right">
+            <html:span
+              id="zotero-prefpane-__addonRef__-typoMetrics"
+              class="prism-pref-typo-metrics"
+            >
+              14 px · 1.75× · 800 px max
+            </html:span>
+            <html:button
+              type="button"
+              id="zotero-prefpane-__addonRef__-resetTypography"
+              class="prism-pref-btn"
+              data-l10n-id="pref-typo-reset"
+            >
+              Reset Defaults
+            </html:button>
+          </html:div>
+        </html:div>
+        <html:div
+          id="zotero-prefpane-__addonRef__-typoSample"
+          class="prism-pref-typo-sample"
+        >
+          <html:div class="prism-pref-typo-sample-h"
+            >Research Synthesis</html:div
+          >
+          <html:p class="prism-pref-typo-sample-p">
+            Clear typography makes long reading and writing sessions effortless
+            — focus on ideas while Prism Notes keeps your layout calm and
+            readable.
+          </html:p>
+        </html:div>
       </html:div>
-    </html:div>
-    <checkbox
-      id="zotero-prefpane-__addonRef__-focusModeDefault"
-      preference="focusModeDefault"
-      data-l10n-id="pref-focus-mode-default"
-    />
-    <checkbox
-      id="zotero-prefpane-__addonRef__-typewriterModeDefault"
-      preference="typewriterModeDefault"
-      data-l10n-id="pref-typewriter-mode-default"
-    />
-  </groupbox>
+      <checkbox
+        id="zotero-prefpane-__addonRef__-focusModeDefault"
+        preference="focusModeDefault"
+        data-l10n-id="pref-focus-mode-default"
+      />
+      <checkbox
+        id="zotero-prefpane-__addonRef__-typewriterModeDefault"
+        preference="typewriterModeDefault"
+        data-l10n-id="pref-typewriter-mode-default"
+      />
+    </groupbox>
+  </vbox>
 
-  <vbox>
-    <html:label
-      data-l10n-id="pref-build-info"
-      data-l10n-args='{"time": "__buildTime__", "name": "__addonName__", "version": "__buildVersion__"}'
-    ></html:label>
+  <vbox class="main-section prism-pref-footer-section">
+    <html:div class="prism-pref-footer-row">
+      <html:label
+        class="prism-pref-build-info"
+        data-l10n-id="pref-build-info"
+        data-l10n-args='{"time": "__buildTime__", "name": "__addonName__", "version": "__buildVersion__"}'
+      ></html:label>
+      <html:button
+        type="button"
+        id="zotero-prefpane-__addonRef__-resetAllPrefs"
+        class="prism-pref-btn"
+        data-l10n-id="pref-reset-all-settings"
+      >
+        Reset All Settings…
+      </html:button>
+    </html:div>
   </vbox>
 </vbox>

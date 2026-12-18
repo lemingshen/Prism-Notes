@@ -1,0 +1,282 @@
+{
+  "languagesText": {
+    "en": "Languages",
+    "en-GB": "Languages",
+    "zh-CN": "语言",
+    "zh-TW": "語言",
+    "ja-JP": "言語",
+    "ko-KR": "언어"
+  },
+  "themeText": {
+    "en": "Theme",
+    "en-GB": "Theme",
+    "zh-CN": "主题",
+    "zh-TW": "佈景主題",
+    "ja-JP": "テーマ",
+    "ko-KR": "테마"
+  },
+  "versionsText": {
+    "en": "Versions",
+    "en-GB": "Versions",
+    "zh-CN": "版本",
+    "zh-TW": "版本",
+    "ja-JP": "バージョン",
+    "ko-KR": "버전"
+  },
+  "menuTitle": {
+    "en": "Menu",
+    "en-GB": "Menu",
+    "zh-CN": "菜单",
+    "zh-TW": "選單",
+    "ja-JP": "メニュー",
+    "ko-KR": "메뉴"
+  },
+  "outlineTitle": {
+    "en": "On This Page",
+    "en-GB": "On This Page",
+    "zh-CN": "本页目录",
+    "zh-TW": "本頁目錄",
+    "ja-JP": "このページの目次",
+    "ko-KR": "이 페이지 목차"
+  },
+  "scrollToTopText": {
+    "en": "Back to top",
+    "en-GB": "Back to top",
+    "zh-CN": "回到顶部",
+    "zh-TW": "返回頂部",
+    "ja-JP": "トップへ戻る",
+    "ko-KR": "맨 위로"
+  },
+  "lastUpdatedText": {
+    "en": "Last updated",
+    "en-GB": "Last updated",
+    "zh-CN": "最后更新于",
+    "zh-TW": "最後更新於",
+    "ja-JP": "最終更新",
+    "ko-KR": "마지막 업데이트"
+  },
+  "lastUpdatedAuthorText": {
+    "en": "by",
+    "en-GB": "by",
+    "zh-CN": "作者",
+    "zh-TW": "作者",
+    "ja-JP": "更新者",
+    "ko-KR": "작성자"
+  },
+  "prevPageText": {
+    "en": "Previous",
+    "en-GB": "Previous",
+    "zh-CN": "上一页",
+    "zh-TW": "上一頁",
+    "ja-JP": "前へ",
+    "ko-KR": "이전"
+  },
+  "nextPageText": {
+    "en": "Next",
+    "en-GB": "Next",
+    "zh-CN": "下一页",
+    "zh-TW": "下一頁",
+    "ja-JP": "次へ",
+    "ko-KR": "다음"
+  },
+  "sourceCodeText": {
+    "en": "Source",
+    "en-GB": "Source",
+    "zh-CN": "源码",
+    "zh-TW": "原始碼",
+    "ja-JP": "ソース",
+    "ko-KR": "소스"
+  },
+  "searchPlaceholderText": {
+    "en": "Search Prism Notes docs…",
+    "en-GB": "Search Prism Notes docs…",
+    "zh-CN": "搜索 Prism Notes 文档…",
+    "zh-TW": "搜尋 Prism Notes 文件…",
+    "ja-JP": "Prism Notes ドキュメントを検索…",
+    "ko-KR": "Prism Notes 문서 검색…"
+  },
+  "searchPanelCancelText": {
+    "en": "Cancel",
+    "en-GB": "Cancel",
+    "zh-CN": "取消",
+    "zh-TW": "取消",
+    "ja-JP": "キャンセル",
+    "ko-KR": "취소"
+  },
+  "searchNoResultsText": {
+    "en": "No matching results",
+    "en-GB": "No matching results",
+    "zh-CN": "未找到匹配结果",
+    "zh-TW": "找不到符合的結果",
+    "ja-JP": "一致する結果が見つかりません",
+    "ko-KR": "일치하는 결과가 없습니다"
+  },
+  "searchSuggestedQueryText": {
+    "en": "Try searching for KaTeX, templates, PDF export, or shortcuts",
+    "en-GB": "Try searching for KaTeX, templates, PDF export, or shortcuts",
+    "zh-CN": "尝试搜索 KaTeX、模板、PDF 导出或快捷键",
+    "zh-TW": "嘗試搜尋 KaTeX、範本、PDF 匯出或快速鍵",
+    "ja-JP": "KaTeX、テンプレート、PDF エクスポート、ショートカットなどで検索",
+    "ko-KR": "KaTeX, 템플릿, PDF 내보내기 또는 단축키로 검색해 보세요"
+  },
+  "overview.filterNameText": {
+    "en": "Filter",
+    "en-GB": "Filter",
+    "zh-CN": "筛选",
+    "zh-TW": "篩選",
+    "ja-JP": "フィルター",
+    "ko-KR": "필터"
+  },
+  "overview.filterPlaceholderText": {
+    "en": "Filter items…",
+    "en-GB": "Filter items…",
+    "zh-CN": "筛选项目…",
+    "zh-TW": "篩選項目…",
+    "ja-JP": "項目を絞り込む…",
+    "ko-KR": "항목 필터링…"
+  },
+  "overview.filterNoResultText": {
+    "en": "No matching items",
+    "en-GB": "No matching items",
+    "zh-CN": "没有匹配项",
+    "zh-TW": "沒有符合項目",
+    "ja-JP": "該当する項目がありません",
+    "ko-KR": "일치하는 항목이 없습니다"
+  },
+  "openInText": {
+    "en": "Open in",
+    "en-GB": "Open in",
+    "zh-CN": "打开方式",
+    "zh-TW": "開啟方式",
+    "ja-JP": "開く",
+    "ko-KR": "열기"
+  },
+  "copyMarkdownText": {
+    "en": "Copy Markdown",
+    "en-GB": "Copy Markdown",
+    "zh-CN": "复制 Markdown",
+    "zh-TW": "複製 Markdown",
+    "ja-JP": "Markdown をコピー",
+    "ko-KR": "Markdown 복사"
+  },
+  "copyMarkdownLinkText": {
+    "en": "Copy Markdown link",
+    "en-GB": "Copy Markdown link",
+    "zh-CN": "复制 Markdown 链接",
+    "zh-TW": "複製 Markdown 連結",
+    "ja-JP": "Markdown リンクをコピー",
+    "ko-KR": "Markdown 링크 복사"
+  },
+  "viewMarkdownText": {
+    "en": "View Markdown",
+    "en-GB": "View Markdown",
+    "zh-CN": "查看 Markdown",
+    "zh-TW": "檢視 Markdown",
+    "ja-JP": "Markdown を表示",
+    "ko-KR": "Markdown 보기"
+  },
+  "editLinkText": {
+    "en": "Edit this page on GitHub",
+    "en-GB": "Edit this page on GitHub",
+    "zh-CN": "在 GitHub 上编辑此页",
+    "zh-TW": "在 GitHub 上編輯此頁",
+    "ja-JP": "GitHub でこのページを編集",
+    "ko-KR": "GitHub에서 이 페이지 편집"
+  },
+  "codeButtonGroupCopyButtonText": {
+    "en": "Copy code",
+    "en-GB": "Copy code",
+    "zh-CN": "复制代码",
+    "zh-TW": "複製程式碼",
+    "ja-JP": "コードをコピー",
+    "ko-KR": "코드 복사"
+  },
+  "codeButtonGroupWrapButtonText": {
+    "en": "Toggle word wrap",
+    "en-GB": "Toggle word wrap",
+    "zh-CN": "切换自动换行",
+    "zh-TW": "切換自動換行",
+    "ja-JP": "折り返し切替",
+    "ko-KR": "자동 줄바꿈 전환"
+  },
+  "notFoundText": {
+    "en": "Page not found",
+    "en-GB": "Page not found",
+    "zh-CN": "页面未找到",
+    "zh-TW": "找不到頁面",
+    "ja-JP": "ページが見つかりません",
+    "ko-KR": "페이지를 찾을 수 없습니다"
+  },
+  "takeMeHomeText": {
+    "en": "Back to Home",
+    "en-GB": "Back to Home",
+    "zh-CN": "返回首页",
+    "zh-TW": "返回首頁",
+    "ja-JP": "ホームへ戻る",
+    "ko-KR": "홈으로 돌아가기"
+  },
+  "errorTitleText": {
+    "en": "Something went wrong",
+    "en-GB": "Something went wrong",
+    "zh-CN": "页面加载出错",
+    "zh-TW": "頁面載入發生錯誤",
+    "ja-JP": "エラーが発生しました",
+    "ko-KR": "오류가 발생했습니다"
+  },
+  "errorDescriptionText": {
+    "en": "An unexpected rendering error occurred.",
+    "en-GB": "An unexpected rendering error occurred.",
+    "zh-CN": "发生了意外的渲染错误。",
+    "zh-TW": "發生未預期的算繪錯誤。",
+    "ja-JP": "予期しないレンダリングエラーが発生しました。",
+    "ko-KR": "예기치 않은 렌더링 오류가 발생했습니다."
+  },
+  "reloadPageText": {
+    "en": "Reload page",
+    "en-GB": "Reload page",
+    "zh-CN": "重新加载",
+    "zh-TW": "重新載入",
+    "ja-JP": "再読み込み",
+    "ko-KR": "새로고침"
+  },
+  "errorDetailsText": {
+    "en": "Error details",
+    "en-GB": "Error details",
+    "zh-CN": "错误详情",
+    "zh-TW": "錯誤詳情",
+    "ja-JP": "エラー詳細",
+    "ko-KR": "오류 상세"
+  },
+  "promptCopyText": {
+    "en": "Copy prompt",
+    "en-GB": "Copy prompt",
+    "zh-CN": "复制提示词",
+    "zh-TW": "複製提示詞",
+    "ja-JP": "プロンプトをコピー",
+    "ko-KR": "프롬프트 복사"
+  },
+  "promptCopiedText": {
+    "en": "Copied",
+    "en-GB": "Copied",
+    "zh-CN": "已复制",
+    "zh-TW": "已複製",
+    "ja-JP": "コピーしました",
+    "ko-KR": "복사됨"
+  },
+  "promptExpandText": {
+    "en": "Expand",
+    "en-GB": "Expand",
+    "zh-CN": "展开",
+    "zh-TW": "展開",
+    "ja-JP": "展開",
+    "ko-KR": "펼치기"
+  },
+  "promptCollapseText": {
+    "en": "Collapse",
+    "en-GB": "Collapse",
+    "zh-CN": "收起",
+    "zh-TW": "收合",
+    "ja-JP": "折りたたむ",
+    "ko-KR": "접기"
+  }
+}

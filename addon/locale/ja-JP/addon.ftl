@@ -1,0 +1,3 @@
+startup-begin = Prism Notes を読み込み中...
+startup-finish = Prism Notes の準備ができました
+prefs-title = Prism Notes

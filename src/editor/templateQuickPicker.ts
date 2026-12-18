@@ -1,3 +1,4 @@
+import { t } from "../shared/i18n";
 import { createTemplateIconElement } from "../shared/templateIcons";
 import {
   searchTemplatesFuzzy,
@@ -246,7 +247,11 @@ export class TemplateQuickPickerController {
     input.type = "text";
     input.id = "prism-tpl-picker-search";
     input.className = "prism-tpl-picker-search";
-    input.placeholder = "Search templates (e.g. paper, rfc, cornell)…";
+    input.placeholder = t(
+      "mdnote-picker-search-placeholder",
+      undefined,
+      "Search templates (e.g. paper, rfc, cornell)…",
+    );
     input.setAttribute("role", "combobox");
     input.setAttribute("aria-autocomplete", "list");
     input.setAttribute("aria-expanded", "true");
@@ -309,7 +314,11 @@ export class TemplateQuickPickerController {
     galleryBtn.className = "prism-tpl-picker-gallery-btn";
     galleryBtn.appendChild(createGalleryGridSvg(doc));
     const galleryLabel = doc.createElement("span");
-    galleryLabel.textContent = "Browse Gallery & Manage…";
+    galleryLabel.textContent = t(
+      "mdnote-picker-manage",
+      undefined,
+      "Browse Gallery & Manage…",
+    );
     galleryBtn.appendChild(galleryLabel);
     galleryBtn.addEventListener("click", () => {
       this.close("gallery");
@@ -370,8 +379,8 @@ export class TemplateQuickPickerController {
       const empty = doc.createElement("div");
       empty.className = "prism-tpl-picker-empty";
       empty.textContent = this.query.trim()
-        ? `No templates matching "${this.query.trim()}"`
-        : "No templates available";
+        ? `${t("mdnote-picker-empty", undefined, "No templates matching")} "${this.query.trim()}"`
+        : t("mdnote-picker-empty", undefined, "No templates available");
       list.appendChild(empty);
       this.searchInputEl?.removeAttribute("aria-activedescendant");
       return;
@@ -412,7 +421,11 @@ export class TemplateQuickPickerController {
       if (tpl.id === this.defaultTemplateId) {
         const defPill = doc.createElement("span");
         defPill.className = "prism-tpl-picker-pill is-default";
-        defPill.textContent = "Default";
+        defPill.textContent = t(
+          "mdnote-picker-default-badge",
+          undefined,
+          "Default",
+        );
         badges.appendChild(defPill);
       }
       if (tpl.category) {

@@ -1,0 +1,94 @@
+---
+title: Markdown 編輯器與渲染
+description: 掌握即時、雙欄與原始碼三種檢視模式，以及 GFM、KaTeX 數學公式、Highlight.js 程式碼高亮、Mermaid 圖表與格式工具列。
+---
+
+import { DocScreenshot } from "../../../components/DocScreenshot";
+import { EditorPreviewMock } from "../../../components/EditorPreviewMock";
+
+# Markdown 編輯器與渲染
+
+Prism Notes 的核心為深度客製化的 **CodeMirror 6** 編輯器，專為 Typora 風格的流暢即時渲染而生，兼顧精緻學術排版與長篇文獻回顧的穩定編輯效能。
+
+<DocScreenshot
+  name="tour-live-editor"
+  title="Prism Notes — 即時渲染數學公式、程式碼與 Mermaid 圖表"
+  caption="即時模式直接呈現標題、KaTeX 公式、語法高亮程式碼與 Mermaid 圖表，同時保留純文字 Markdown 的精準掌控力。"
+  fallbackVisual={<EditorPreviewMock kind="live-editor" />}
+/>
+
+## 三種檢視模式（`Cmd/Ctrl + /`）
+
+可由工具列分段切換器或快速鍵 `Cmd/Ctrl + /` 循環切換：
+
+| 模式                        | 適用情境           | 行為特色                                                                    |
+| :-------------------------- | :----------------- | :-------------------------------------------------------------------------- |
+| **即時（Live）** _（預設）_ | 日常閱讀與撰寫     | 於編輯器內直接渲染標題、表格、公式、程式碼、圖表、連結與圖片。              |
+| **雙欄（Split）**           | 語法對照與版面校對 | 左側顯示原始 Markdown，右側即時同步顯示經過安全淨化的 HTML 預覽並連動捲動。 |
+| **原始碼（Source）**        | 大量文字重構與貼上 | 純等寬 Markdown 語法高亮編輯，不進行任何區塊元件替換。                      |
+
+可在 **設定 → Prism Notes → 一般 → 預設檢視模式** 中設定每次開啟筆記時的偏好模式。
+
+## 穩定克制的即時編輯體驗
+
+許多混合式 Markdown 編輯器在單擊或拖曳選取文字時會突然展開原始碼，導致畫面劇烈跳動。Prism Notes 嚴格遵守下列體驗原則：
+
+- **單擊與選取文字絕不誤展開：** 點擊或拖曳選取已渲染的段落、標題、表格、程式碼區塊、公式、圖表或 HTML 區塊時，皆保持渲染狀態，方便自由複製貼上。
+- **僅在明確操作時展開原始碼：** 複雜區塊只會在以下情境展開原始 Markdown：
+  - 滑鼠懸停區塊並點擊 **編輯（Edit）**；
+  - 游標位於區塊時按 `F2` 或 `Cmd/Ctrl + Shift + E`；
+  - 雙擊行內數學公式；
+  - 於區塊內主動輸入內容。
+- **自然的標題輸入節奏：** 輸入 `#`、`##`、`### ` 時，井號會保持純文字顯示，直到空白後輸入實際標題內容才轉為標題外觀。
+- **一致的選取反白色彩：** 跨越內文、引用與行內程式碼選取文字時，統一採用柔和半透明選取反白，在淺色與深色主題中皆清晰一致。
+
+## 支援的 Markdown 與學術擴充語法
+
+完整支援 **GitHub Flavored Markdown（GFM）** 與常用 **Editor.md** 擴充：
+
+### 基礎與 GFM 擴充
+
+- 1–6 級標題（`#` – `######`）與 `[TOC]` 自動行內目錄
+- **粗體**（`**文字**`）、_斜體_（`*文字*`）、~~刪除線~~（`~~文字~~`）、`行內程式碼` 與 `==螢光標記==`
+- 多層項目清單、編號清單與可於即時/雙欄模式直接勾選的待辦清單（`- [ ]` / `- [x]`）
+- 支援對齊設定的 GFM 管線表格
+- 學術註腳（`[^1]` 與 `[^1]: 註腳內容`）
+- Emoji 短碼（如 `:rocket:`、`:bulb:`）與水平分隔線（`---`）
+
+### 100% 離線 KaTeX 數學公式
+
+全套 KaTeX 字型與渲染核心皆隨外掛離線打包：
+
+- **行內公式：** 以單個錢字號包覆，如 `$E = mc^2$`。
+- **區塊公式：** 以 `$$ ... $$` 或 ` ```math ` / ` ```latex ` 圍欄包覆：
+
+```markdown
+$$
+\operatorname{Attention}(Q, K, V) = \operatorname{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right) V
+$$
+```
+
+### 語法高亮程式碼區塊（Highlight.js）
+
+圍欄程式碼區塊（` ```python `、` ```typescript `、` ```cpp `、` ```bash `、` ```sql `、` ```tex ` 等）內建 Highlight.js 語法高亮，附帶語言標籤、一鍵 **複製** 與 **編輯** 按鈕。
+
+### 離線圖表（Mermaid、Flowchart 與 Sequence）
+
+完全離線繪製流程圖、系統架構圖、循序圖與甘特圖：
+
+````markdown
+```mermaid
+flowchart LR
+  PDF["Zotero PDF 註解"] --> Note["Prism Notes 筆記"]
+  Note --> Sync["無損 Zotero / WebDAV 同步"]
+  Note --> Export["Markdown / HTML / 向量 PDF"]
+```
+````
+
+除 ` ```mermaid ` 外，也支援 Editor.md 風格的 ` ```flow ` / ` ```flowchart ` 與 ` ```seq ` / ` ```sequence ` 區塊。
+
+## 頂部標題欄、格式列與語法提示
+
+- **可編輯筆記標題：** 修改標題立即同步至 Zotero 項目清單與獨立視窗標題列；在標題列按 `Enter` 可直接將游標移至正文。
+- **可摺疊格式工具列：** 涵蓋復原/重做、標題選單、粗斜體、刪除線、程式碼、螢光標記、連結、各式清單、引用、程式碼/數學區塊、表格、Mermaid 骨架、插入圖片、摺疊 `<details>` 與分隔線；點擊右側 `^` 即可收合。
+- **? 語法提示卡：** 點擊 **提示（Hints）** 即可瀏覽分類 Markdown 範例，點擊任一範例即刻插入游標處。

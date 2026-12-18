@@ -1,0 +1,22 @@
+---
+title: 내보내기 (MD / HTML / PDF)
+description: YAML 프런트매터와 assets/ 폴더를 포함한 깔끔한 Markdown, 오프라인 단일 HTML, KaTeX·Mermaid 지원 벡터 PDF 내보내기를 안내합니다.
+---
+
+import { DocScreenshot } from "../../../components/DocScreenshot";
+import { EditorPreviewMock } from "../../../components/EditorPreviewMock";
+
+# 내보내기 (MD / HTML / PDF)
+
+도구 모음 **내보내기(Export)** 팝오버 또는 라이브러리 우클릭 메뉴 **Prism 노트 내보내기**에서 3가지 형식으로 한 번에 내보낼 수 있습니다:
+
+1. **깔끔한 Markdown (`.md` + `assets/`):** 내부 저장 메타데이터를 제거하고 선택적으로 상위 문헌의 **YAML 프런트매터**를 추가합니다. 내장 이미지와 PDF 영역 스냅샷은 인접한 `assets/` 폴더로 자동 추출해 상대 경로(`./assets/...`)로 변환하며, 외부 공유 시 `zotero://` PDF 링크를 일반 학술 인용문으로 변환할 수 있습니다.
+2. **오프라인 단일 HTML (`.html`):** 타이포그래피, KaTeX 수식, Highlight.js, Mermaid SVG, 색상 PDF 인용 테두리, 인라인 이미지를 DOMPurify 검증 후 단일 파일로 묶습니다.
+3. **인쇄 품질 벡터 PDF (`.pdf`):** macOS·Windows·Linux에서 Zotero 기본 Gecko 인쇄 파이프라인으로 수식·코드·Mermaid 다이어그램이 선명한 벡터 PDF를 추가 설치 없이 생성합니다.
+
+<DocScreenshot
+  name="tour-export-sync"
+  title="Prism Notes — 내보내기 (Markdown / HTML / PDF)"
+  caption="팝오버에서 YAML 프런트매터와 zotero:// 링크 유지 여부를 선택하고 원클릭으로 저장합니다."
+  fallbackVisual={<EditorPreviewMock kind="export-sync" />}
+/>

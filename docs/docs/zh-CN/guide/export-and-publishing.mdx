@@ -1,0 +1,64 @@
+---
+title: 多格式导出（MD / HTML / PDF）
+description: 一键将 Prism Notes 导出为干净的 Markdown（含 YAML 元数据与 assets/ 图片文件夹）、离线自包含 HTML 或印刷级矢量 PDF。
+---
+
+import { DocScreenshot } from "../../../components/DocScreenshot";
+import { EditorPreviewMock } from "../../../components/EditorPreviewMock";
+
+# 多格式导出（MD / HTML / PDF）
+
+需要将文献笔记迁移至 Obsidian、Typora、Git 仓库、学术论文草稿，或直接发给导师与合作者审阅？Prism Notes 提供**一键多格式导出**，原生支持 **Markdown（`.md`）**、**离线单文件 HTML（`.html`）** 与 **矢量 PDF（`.pdf`）**。
+
+## 两种导出入口
+
+1. **编辑器工具栏导出弹窗：** 点击右侧边栏或独立窗口顶部的 **导出（Export）** 按钮，可即时勾选 YAML Frontmatter 与链接选项并选择导出格式。
+2. **文献列表右键菜单：** 右键点击 Zotero 条目列表中的任意笔记 → **导出 Prism 笔记** → 选择 **Markdown (.md)…**、**HTML (.html)…** 或 **PDF (.pdf)…**。
+
+## 1. 纯净 Markdown 导出（`.md` + `assets/`）
+
+专为无缝对接 Obsidian、Notion、GitHub、Quarto 与 Pandoc 打造：
+
+- **剥离内部存储信封：** 输出彻底干净的标准 Markdown 文件，不含任何 Zotero 存储注释或 HTML 包装。
+- **可选 YAML Frontmatter 元数据：** 勾选 **包含 YAML Frontmatter** 后，自动从父文献条目提取结构化题录头部：
+
+```yaml
+---
+title: "Attention Is All You Need"
+authors:
+  - "Ashish Vaswani"
+  - "Noam Shazeer"
+year: 2017
+publication: "Advances in Neural Information Processing Systems"
+doi: "10.48550/arXiv.1706.03762"
+tags:
+  - "transformers"
+  - "deep-learning"
+exported_at: "2026-12-18"
+---
+```
+
+- **相邻 `assets/` 图片自动提取：** 笔记中引用的全部 Zotero 内嵌图片（`zotero://note-image/...`）与 PDF 区域截图会自动提取至 `.md` 文件同级的 `assets/` 目录中，并自动改写为通用相对路径（`./assets/...`）。
+- **可选剔除 `zotero://` 内部链接：** 对外分享时关闭 **保留 `zotero://` PDF 引用链接**，插件会自动将 PDF 跳转链接转化为清爽的纯文本学术引文 `(Vaswani et al., 2017, p. 4)`，同时完整保留所有常规 `https://` 网页链接。
+
+## 2. 离线自包含 HTML（`.html`）
+
+适合发送无需安装任何工具即可在任意浏览器离线完美打开的富媒体阅读笔记：
+
+- 将精致排版样式、KaTeX 公式样式、Highlight.js 代码配色、Mermaid / Flowchart / Sequence 矢量 SVG、带颜色边框的 PDF 引用块及内嵌图片全部打包进单一 `.html` 文件。
+- 导出前全程经过 **DOMPurify** 安全清洗。
+
+## 3. 印刷级矢量 PDF（`.pdf`）
+
+在 macOS、Windows 与 Linux 上直接由 Zotero 原生生成文字清晰可选、公式与图表无损缩放的矢量 PDF —— 无需配置 LaTeX 或额外浏览器：
+
+- 完整保留 **KaTeX 数学公式**、**Highlight.js 代码高亮**、**Mermaid 矢量图**、**GFM 表格**、**PDF 高亮色边框** 与 **插图**。
+- 内置专属 `@media print` 印刷排版规则：优雅页边距、自动避免代码块/插图/引用块跨页截断（`break-inside: avoid`）与高对比度印刷字体。
+- 自动等待内置字体、图片与图表排版就绪后再生成 PDF，并按笔记标题自动建议干净的默认文件名。
+
+<DocScreenshot
+  name="tour-export-sync"
+  title="Prism Notes — 多格式导出面板（Markdown / HTML / PDF）"
+  caption="在导出弹窗中灵活切换 YAML 元数据与 zotero:// 链接策略，一键输出 Markdown、离线 HTML 或印刷级矢量 PDF。"
+  fallbackVisual={<EditorPreviewMock kind="export-sync" />}
+/>

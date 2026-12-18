@@ -1,0 +1,77 @@
+[
+  {
+    "type": "section-header",
+    "label": "시작하기"
+  },
+  {
+    "type": "file",
+    "name": "getting-started",
+    "label": "설치 및 자동 업데이트"
+  },
+  {
+    "type": "section-header",
+    "label": "글쓰기 및 리치 Markdown"
+  },
+  {
+    "type": "file",
+    "name": "editor-and-rendering",
+    "label": "Markdown 편집기 및 렌더링"
+  },
+  {
+    "type": "file",
+    "name": "blocks-media-and-embeds",
+    "label": "Notion 블록, 이미지 및 임베드"
+  },
+  {
+    "type": "section-header",
+    "label": "템플릿 및 워크스페이스"
+  },
+  {
+    "type": "file",
+    "name": "templates-and-gallery",
+    "label": "템플릿 갤러리 및 동적 변수"
+  },
+  {
+    "type": "file",
+    "name": "standalone-and-outline",
+    "label": "독립 창 및 실시간 개요"
+  },
+  {
+    "type": "section-header",
+    "label": "PDF 주석, 동기화 및 내보내기"
+  },
+  {
+    "type": "file",
+    "name": "pdf-annotations",
+    "label": "PDF 주석 및 클릭 점프"
+  },
+  {
+    "type": "file",
+    "name": "sync-and-storage",
+    "label": "무손실 동기화 및 호환성"
+  },
+  {
+    "type": "file",
+    "name": "export-and-publishing",
+    "label": "내보내기 (MD / HTML / PDF)"
+  },
+  {
+    "type": "section-header",
+    "label": "생산성 및 도움말"
+  },
+  {
+    "type": "file",
+    "name": "shortcuts-and-find",
+    "label": "단축키 및 찾기/바꾸기"
+  },
+  {
+    "type": "file",
+    "name": "settings-and-languages",
+    "label": "설정 및 6개 언어 지원"
+  },
+  {
+    "type": "file",
+    "name": "faq",
+    "label": "FAQ, 보안 및 기여 가이드"
+  }
+]

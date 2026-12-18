@@ -21,6 +21,8 @@ import {
 } from "./pdfAnnotationJump";
 
 const APPEARANCE_PREF_KEYS = [
+  "pluginLocale",
+  "defaultViewMode",
   "editorMaxWidth",
   "editorFontFamily",
   "editorFontSize",
@@ -29,6 +31,8 @@ const APPEARANCE_PREF_KEYS = [
   "typewriterModeDefault",
   "preserveHighlightColor",
   "annotationTemplate",
+  "exportIncludeYamlFrontmatter",
+  "exportKeepZoteroLinks",
 ] as const;
 
 /**
@@ -103,6 +107,10 @@ export function readPluginSettings(): PluginSettings {
     editorLineHeight,
     focusModeDefault: Boolean(getPref("focusModeDefault")),
     typewriterModeDefault: Boolean(getPref("typewriterModeDefault")),
+    exportIncludeYamlFrontmatter: Boolean(
+      getPref("exportIncludeYamlFrontmatter") ?? true,
+    ),
+    exportKeepZoteroLinks: Boolean(getPref("exportKeepZoteroLinks") ?? true),
   };
 }
 

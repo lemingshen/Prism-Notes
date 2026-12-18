@@ -1,0 +1,66 @@
+---
+title: Export (Markdown, HTML & PDF)
+description: Export Prism Notes as clean Markdown (.md + YAML frontmatter + assets/ folder), self-contained offline HTML, or print-ready vector PDF with KaTeX math and Mermaid diagrams.
+---
+
+import { DocScreenshot } from "../../../components/DocScreenshot";
+import { EditorPreviewMock } from "../../../components/EditorPreviewMock";
+
+# Export (Markdown, HTML & PDF)
+
+When it is time to move research notes into a manuscript, Obsidian vault, Git repository, course handout, or advisor email, Prism Notes gives you clean, one-click export in **three formats**: **Markdown (`.md`)**, **Self-Contained HTML (`.html`)**, and **Vector PDF (`.pdf`)**.
+
+## Where to Trigger Export
+
+Export any note from two convenient entry points:
+
+1. **Editor Toolbar Popover:** Click **Export** in the top toolbar of either the embedded note pane or a standalone window to configure quick options and pick your target format.
+2. **Zotero Library Context Menu:** Right-click any note in Zotero's item list → **Export Prism Note** → choose **Markdown (.md)…**, **HTML (.html)…**, or **PDF (.pdf)…**.
+
+## 1. Clean Markdown Export (`.md` + `assets/`)
+
+Designed for seamless handoff to Obsidian, Notion, Typora, GitHub, Quarto, or Pandoc:
+
+- **Strips internal envelopes:** Outputs pure, human-readable Markdown with zero Zotero storage metadata or HTML wrapper artifacts.
+- **Optional YAML Frontmatter:** When enabled (**Include YAML frontmatter** in the Export popover or Settings), automatically prepends structured bibliographic frontmatter pulled from the parent Zotero item:
+
+```yaml
+---
+title: "Attention Is All You Need"
+authors:
+  - "Ashish Vaswani"
+  - "Noam Shazeer"
+year: 2017
+publication: "Advances in Neural Information Processing Systems"
+doi: "10.48550/arXiv.1706.03762"
+tags:
+  - "transformers"
+  - "deep-learning"
+exported_at: "2026-12-18"
+---
+```
+
+- **Adjacent `assets/` Image Extraction:** Any embedded Zotero images (`zotero://note-image/...`) or PDF area snapshots referenced in the note are automatically copied into a clean adjacent `assets/` directory next to the `.md` file, with all image paths rewritten to portable relative links (`./assets/...`).
+- **Optional `zotero://` Link Stripping:** Toggle **Keep `zotero://` PDF citation links** off when sharing externally with collaborators who don't use your local Zotero library — Prism Notes converts `[ (Vaswani et al., 2017, p. 4) ](zotero://open-pdf/...)` cleanly into plain academic citations `(Vaswani et al., 2017, p. 4)` while leaving normal `https://` web links untouched.
+
+## 2. Self-Contained Offline HTML (`.html`)
+
+Ideal for sharing interactive, publication-styled reading notes that open identically in any web browser with **zero internet connection**:
+
+- Embeds clean print-friendly typography, KaTeX math styling, Highlight.js syntax themes, rendered Mermaid/Flowchart/Sequence SVGs, color-coded PDF quote borders, and inlined image assets into a single portable `.html` file.
+- Every HTML document passes through **DOMPurify** before serialization.
+
+## 3. Print-Ready Vector PDF (`.pdf`)
+
+Generate crisp, searchable, vector-sharp PDFs directly from Zotero on macOS, Windows, and Linux — no headless Chrome install or LaTeX toolchain required:
+
+- Uses Zotero's built-in Gecko print-to-PDF pipeline with full support for **KaTeX math**, **Highlight.js code blocks**, **Mermaid SVG diagrams**, **GFM tables**, **color-coded PDF highlight quotes**, and **embedded images**.
+- Applies dedicated `@media print` typography rules: sensible page margins, clean pagination (`break-inside: avoid` on code blocks, figures, and callouts), high-contrast text, and crisp vector outlines.
+- **Reliable completion & diagnostics:** Automatically waits for bundled fonts, images, and SVG diagrams to finish layout before printing, and opens a native file picker with a clean default filename derived from the note's title.
+
+<DocScreenshot
+  name="tour-export-sync"
+  title="Prism Notes — Export Popover (Markdown, HTML & PDF)"
+  caption="Configure YAML frontmatter and zotero:// link handling right in the export popover and save Markdown, offline HTML, or vector PDF in one click."
+  fallbackVisual={<EditorPreviewMock kind="export-sync" />}
+/>

@@ -10,6 +10,7 @@ export default zotero({
         "build/**",
         "coverage/**",
         "dist/**",
+        "docs/**",
         "node_modules/**",
         "typings/i10n.d.ts",
         "typings/prefs.d.ts",

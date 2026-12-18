@@ -1,0 +1,81 @@
+---
+title: Shortcuts & Find / Replace
+description: Complete keyboard shortcut reference for formatting, headings, block manipulation, view modes, undo/redo, and Prism Notes' floating regex Find & Replace bar.
+---
+
+import { DocScreenshot } from "../../../components/DocScreenshot";
+import { EditorPreviewMock } from "../../../components/EditorPreviewMock";
+
+# Shortcuts & Find / Replace
+
+Keep your hands on the keyboard from first draft to final edit. Prism Notes ships with intuitive cross-platform shortcuts (using `Cmd` on macOS and `Ctrl` on Windows/Linux) plus a fast floating **Find & Replace** bar with regular expression support and single-undo **Replace All**.
+
+<DocScreenshot
+  name="tour-find-languages"
+  title="Prism Notes — Floating Find & Replace Bar"
+  caption="Search with Match Case (Aa), Whole Word (\\b), and Regular Expression (.*) toggles — complete with live match counters and $1 capture group replacement."
+  fallbackVisual={<EditorPreviewMock kind="find-languages" />}
+/>
+
+## Floating Find & Replace Bar
+
+Open the floating search overlay inside any embedded or standalone Prism Note:
+
+| Action                  | macOS                                               | Windows / Linux                                      |
+| :---------------------- | :-------------------------------------------------- | :--------------------------------------------------- |
+| **Open Find**           | `Cmd + F`                                           | `Ctrl + F`                                           |
+| **Open Find & Replace** | `Cmd + H` or `Cmd + Option + F`                     | `Ctrl + H` or `Ctrl + Alt + F`                       |
+| **Next Match**          | `Enter`, `Cmd + G`, or `F3`                         | `Enter`, `Ctrl + G`, or `F3`                         |
+| **Previous Match**      | `Shift + Enter`, `Cmd + Shift + G`, or `Shift + F3` | `Shift + Enter`, `Ctrl + Shift + G`, or `Shift + F3` |
+| **Close Find Bar**      | `Esc`                                               | `Esc`                                                |
+
+### Search Options & Live-Mode Intelligence
+
+- **Match Case (`Aa`):** Toggle case-sensitive matching.
+- **Whole Word (`\b`):** Match complete word boundaries only.
+- **Regular Expressions (`.*`):** Full JavaScript regex matching, including capture group substitution (`$1`, `$2`, `$&`) in the Replace field. Invalid regex patterns display a gentle inline error indicator without disrupting the editor.
+- **Live Block Auto-Unfolding:** When you step onto a match located inside a collapsed Live Mode block (such as a code block, table, or math formula), Prism Notes automatically unfolds that block so you can see and edit the exact match highlight in context.
+- **Atomic Replace All:** Clicking **Replace All** performs every substitution in a single CodeMirror transaction, so pressing `Cmd/Ctrl + Z` once reverts the entire batch cleanly.
+
+## Complete Keyboard Shortcut Reference
+
+### View Modes & Workspace
+
+| Action                                           | macOS                      | Windows / Linux            |
+| :----------------------------------------------- | :------------------------- | :------------------------- |
+| **Cycle View Mode (Live → Split → Source)**      | `Cmd + /`                  | `Ctrl + /`                 |
+| **Toggle Outline Sidebar** _(Standalone Window)_ | `Cmd + Shift + L`          | `Ctrl + Shift + L`         |
+| **Toggle Focus Mode**                            | `F8`                       | `F8`                       |
+| **Toggle Typewriter Mode**                       | `F9`                       | `F9`                       |
+| **Open Template Quick Picker**                   | Type `/template` or `/tpl` | Type `/template` or `/tpl` |
+
+### Inline Formatting & Links
+
+| Action                         | macOS             | Windows / Linux    |
+| :----------------------------- | :---------------- | :----------------- |
+| **Bold** (`**text**`)          | `Cmd + B`         | `Ctrl + B`         |
+| **Italic** (`*text*`)          | `Cmd + I`         | `Ctrl + I`         |
+| **Inline Code** (`` `code` ``) | `Cmd + E`         | `Ctrl + E`         |
+| **Strikethrough** (`~~text~~`) | `Cmd + Shift + X` | `Ctrl + Shift + X` |
+| **Highlight** (`==text==`)     | `Cmd + Shift + M` | `Ctrl + Shift + M` |
+| **Insert / Wrap Link**         | `Cmd + K`         | `Ctrl + K`         |
+
+### Headings & Paragraphs
+
+| Action                          | macOS                 | Windows / Linux         |
+| :------------------------------ | :-------------------- | :---------------------- |
+| **Heading 1 – 6**               | `Cmd + 1` … `Cmd + 6` | `Ctrl + 1` … `Ctrl + 6` |
+| **Convert to Normal Paragraph** | `Cmd + 0`             | `Ctrl + 0`              |
+
+### Block Controls, Lists & History
+
+| Action                                 | macOS                       | Windows / Linux                  |
+| :------------------------------------- | :-------------------------- | :------------------------------- |
+| **Unfold / Edit Current Block Source** | `F2` or `Cmd + Shift + E`   | `F2` or `Ctrl + Shift + E`       |
+| **Move Current Block Up / Down**       | `Option + ↑` / `Option + ↓` | `Alt + ↑` / `Alt + ↓`            |
+| **Duplicate Current Block**            | `Cmd + Shift + D`           | `Ctrl + Shift + D`               |
+| **Insert Block Below**                 | `Cmd + Shift + B`           | `Ctrl + Shift + B`               |
+| **Toggle Task Checkbox**               | `Cmd + Enter`               | `Ctrl + Enter`                   |
+| **Indent / Outdent List Item**         | `Tab` / `Shift + Tab`       | `Tab` / `Shift + Tab`            |
+| **Undo**                               | `Cmd + Z`                   | `Ctrl + Z`                       |
+| **Redo**                               | `Cmd + Shift + Z`           | `Ctrl + Shift + Z` or `Ctrl + Y` |

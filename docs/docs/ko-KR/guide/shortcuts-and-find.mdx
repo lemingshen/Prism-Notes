@@ -1,0 +1,45 @@
+---
+title: 단축키 및 찾기/바꾸기
+description: 서식, 제목, 블록 조작, 보기 모드 단축키와 정규식 캡처 그룹 및 단일 실행 취소 모두 바꾸기를 지원하는 플로팅 찾기/바꾸기 바를 안내합니다.
+---
+
+import { DocScreenshot } from "../../../components/DocScreenshot";
+import { EditorPreviewMock } from "../../../components/EditorPreviewMock";
+
+# 단축키 및 찾기/바꾸기
+
+<DocScreenshot
+  name="tour-find-languages"
+  title="Prism Notes — 플로팅 찾기 및 바꾸기 바"
+  caption="대소문자 구분(Aa), 단어 단위(\\b), 정규식(.*) 및 $1 캡처 그룹 치환과 실시간 블록 자동 펼치기를 지원합니다."
+  fallbackVisual={<EditorPreviewMock kind="find-languages" />}
+/>
+
+## 플로팅 찾기 및 바꾸기
+
+| 동작                      | macOS                                        | Windows / Linux                               |
+| :------------------------ | :------------------------------------------- | :-------------------------------------------- |
+| **찾기 열기**             | `Cmd + F`                                    | `Ctrl + F`                                    |
+| **찾기 및 바꾸기 열기**   | `Cmd + H` / `Cmd + Option + F`               | `Ctrl + H` / `Ctrl + Alt + F`                 |
+| **다음 / 이전 일치 항목** | `Enter` / `Shift + Enter` (`Cmd + G` / `F3`) | `Enter` / `Shift + Enter` (`Ctrl + G` / `F3`) |
+| **닫기**                  | `Esc`                                        | `Esc`                                         |
+
+- `Aa`(대소문자), `\b`(단어 일치), `.*`(정규식 및 `$1` 치환) 토글 지원.
+- 실시간 모드에서 접힌 블록 내부의 일치 항목으로 이동하면 자동으로 펼쳐 보여줍니다.
+- **모두 바꾸기**는 단일 트랜잭션으로 실행되어 `Cmd/Ctrl + Z` 한 번으로 일괄 되돌릴 수 있습니다.
+
+## 주요 키보드 단축키
+
+| 동작                                      | macOS                               | Windows / Linux                              |
+| :---------------------------------------- | :---------------------------------- | :------------------------------------------- |
+| **보기 모드 순환 (실시간 → 분할 → 소스)** | `Cmd + /`                           | `Ctrl + /`                                   |
+| **개요 사이드바 토글** _(독립 창)_        | `Cmd + Shift + L`                   | `Ctrl + Shift + L`                           |
+| **포커스 / 타자기 모드**                  | `F8` / `F9`                         | `F8` / `F9`                                  |
+| **굵게 / 기울임 / 인라인 코드**           | `Cmd + B` / `I` / `E`               | `Ctrl + B` / `I` / `E`                       |
+| **취소선 / 형광펜 / 링크**                | `Cmd + Shift + X` / `M` / `Cmd + K` | `Ctrl + Shift + X` / `M` / `Ctrl + K`        |
+| **제목 1–6 / 일반 문단**                  | `Cmd + 1..6` / `Cmd + 0`            | `Ctrl + 1..6` / `Ctrl + 0`                   |
+| **현재 블록 원본 펼치기**                 | `F2` / `Cmd + Shift + E`            | `F2` / `Ctrl + Shift + E`                    |
+| **블록 위/아래 이동**                     | `Option + ↑` / `↓`                  | `Alt + ↑` / `↓`                              |
+| **블록 복제 / 아래에 블록 삽입**          | `Cmd + Shift + D` / `B`             | `Ctrl + Shift + D` / `B`                     |
+| **할 일 체크박스 토글**                   | `Cmd + Enter`                       | `Ctrl + Enter`                               |
+| **실행 취소 / 다시 실행**                 | `Cmd + Z` / `Cmd + Shift + Z`       | `Ctrl + Z` / `Ctrl + Shift + Z` · `Ctrl + Y` |

@@ -1,5 +1,6 @@
 import type { Text } from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
+import { t } from "../shared/i18n";
 import { closeBlockEditEffect, openBlockEditEffect } from "./livePreview";
 import {
   buildDeleteBlockChange,
@@ -1435,7 +1436,9 @@ export class NotionBlockHandlesController {
     menu.appendChild(
       makeActionItem({
         id: "edit",
-        label: canEditSource ? "Edit Markdown source" : "Edit block",
+        label: canEditSource
+          ? t("mdnote-block-edit", undefined, "Edit Markdown source")
+          : t("mdnote-block-edit", undefined, "Edit block"),
         shortcut: canEditSource ? "F2" : undefined,
         icon: createSvgElement(this.doc, "0 0 16 16", 13, 13, [
           {
@@ -1505,7 +1508,7 @@ export class NotionBlockHandlesController {
     menu.appendChild(
       makeActionItem({
         id: "duplicate",
-        label: "Duplicate",
+        label: t("mdnote-block-duplicate", undefined, "Duplicate"),
         shortcut: mac ? "⌘⇧D" : "Ctrl+Shift+D",
         icon: createSvgElement(this.doc, "0 0 16 16", 13, 13, [
           {
@@ -1543,7 +1546,7 @@ export class NotionBlockHandlesController {
     menu.appendChild(
       makeActionItem({
         id: "copy",
-        label: "Copy Markdown",
+        label: t("mdnote-block-copy", undefined, "Copy Markdown"),
         icon: createSvgElement(this.doc, "0 0 16 16", 13, 13, [
           {
             tag: "rect",
@@ -1587,7 +1590,7 @@ export class NotionBlockHandlesController {
     menu.appendChild(
       makeActionItem({
         id: "move-up",
-        label: "Move up",
+        label: t("mdnote-block-move-up", undefined, "Move up"),
         shortcut: mac ? "⌥↑" : "Alt+↑",
         disabled: block.index === 0,
         icon: createSvgElement(this.doc, "0 0 16 16", 13, 13, [
@@ -1621,7 +1624,7 @@ export class NotionBlockHandlesController {
     menu.appendChild(
       makeActionItem({
         id: "move-down",
-        label: "Move down",
+        label: t("mdnote-block-move-down", undefined, "Move down"),
         shortcut: mac ? "⌥↓" : "Alt+↓",
         disabled: block.index >= blocks.length - 1,
         icon: createSvgElement(this.doc, "0 0 16 16", 13, 13, [
@@ -1658,7 +1661,7 @@ export class NotionBlockHandlesController {
     menu.appendChild(
       makeActionItem({
         id: "delete",
-        label: "Delete",
+        label: t("mdnote-block-delete", undefined, "Delete"),
         danger: true,
         icon: createSvgElement(this.doc, "0 0 16 16", 13, 13, [
           {

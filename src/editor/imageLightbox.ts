@@ -1,3 +1,5 @@
+import { t } from "../shared/i18n";
+
 export interface LightboxImageInfo {
   src: string;
   alt?: string;
@@ -89,25 +91,41 @@ export class ImageLightboxController {
     const controls = this.doc.createElement("div");
     controls.className = "prism-lightbox-controls";
 
-    const zoomOutBtn = this.createControlBtn("−", "Zoom out (-)", () => {
-      this.setZoom(this.zoom - ZOOM_STEP);
-    });
+    const zoomOutBtn = this.createControlBtn(
+      "−",
+      t("mdnote-lightbox-zoom-out", undefined, "Zoom out (-)"),
+      () => {
+        this.setZoom(this.zoom - ZOOM_STEP);
+      },
+    );
     zoomOutBtn.dataset.lightboxAction = "zoom-out";
 
-    const zoomResetBtn = this.createControlBtn("100%", "Reset zoom (0)", () => {
-      this.resetTransform();
-    });
+    const zoomResetBtn = this.createControlBtn(
+      "100%",
+      t("mdnote-lightbox-reset", undefined, "Reset zoom (0)"),
+      () => {
+        this.resetTransform();
+      },
+    );
     zoomResetBtn.classList.add("prism-lightbox-zoom-readout");
     zoomResetBtn.dataset.lightboxAction = "zoom-reset";
 
-    const zoomInBtn = this.createControlBtn("+", "Zoom in (+)", () => {
-      this.setZoom(this.zoom + ZOOM_STEP);
-    });
+    const zoomInBtn = this.createControlBtn(
+      "+",
+      t("mdnote-lightbox-zoom-in", undefined, "Zoom in (+)"),
+      () => {
+        this.setZoom(this.zoom + ZOOM_STEP);
+      },
+    );
     zoomInBtn.dataset.lightboxAction = "zoom-in";
 
-    const closeBtn = this.createControlBtn("×", "Close (Esc)", () => {
-      this.close();
-    });
+    const closeBtn = this.createControlBtn(
+      "×",
+      t("mdnote-lightbox-close", undefined, "Close (Esc)"),
+      () => {
+        this.close();
+      },
+    );
     closeBtn.classList.add("prism-lightbox-close");
     closeBtn.dataset.lightboxAction = "close";
 

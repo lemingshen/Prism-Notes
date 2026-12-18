@@ -12,6 +12,7 @@ import {
   type UpdateCheckerController,
   type UpdateStatusListener,
 } from "../shared/updateChecker";
+import { getStringWithFallback } from "../utils/locale";
 import { PREFS_PREFIX, getPref, setPref } from "../utils/prefs";
 
 export type {
@@ -341,8 +342,15 @@ function createZoteroUpdateAdapter(): UpdateCheckerController {
         `Update available (${trigger}): v${update.version} (${update.updateLink})`,
       );
       showUpdateProgressToast({
-        headline: `Prism Notes v${update.version} Available`,
-        description: "Click here to install the update or view release notes.",
+        headline: getStringWithFallback(
+          "mdnote-update-available-title",
+          `Prism Notes v${update.version} Available`,
+        ),
+        description: getStringWithFallback(
+          "mdnote-update-available-desc",
+          `Version ${update.version} is available (current: ${currentVersion}). Open Settings → Prism Notes to update.`,
+          { version: update.version, current: currentVersion },
+        ),
         durationMs: 8000,
         onClick: () => {
           promptUpdateAvailableDialog(update);
@@ -357,8 +365,15 @@ function createZoteroUpdateAdapter(): UpdateCheckerController {
         promptUpdateAvailableDialog(status.availableUpdate);
       } else if (status.state === "up-to-date") {
         showUpdateProgressToast({
-          headline: "Prism Notes is Up to Date",
-          description: `You are running the latest version (v${status.currentVersion}).`,
+          headline: getStringWithFallback(
+            "mdnote-update-up-to-date-title",
+            "Prism Notes is Up to Date",
+          ),
+          description: getStringWithFallback(
+            "mdnote-update-up-to-date-desc",
+            `You are running the latest version (v${status.currentVersion}).`,
+            { version: status.currentVersion },
+          ),
           durationMs: 3600,
         });
       } else if (status.state === "error") {

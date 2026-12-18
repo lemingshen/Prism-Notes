@@ -1,0 +1,32 @@
+[
+  {
+    "text": "ガイド",
+    "link": "/guide/getting-started",
+    "activeMatch": "/guide/"
+  },
+  {
+    "text": "リリース",
+    "link": "https://github.com/lemingshen/Prism-Notes/releases"
+  },
+  {
+    "text": "GitHub",
+    "link": "https://github.com/lemingshen/Prism-Notes"
+  },
+  {
+    "text": "☕ サポート",
+    "items": [
+      {
+        "text": "⭐ GitHub で Star を付ける",
+        "link": "https://github.com/lemingshen/Prism-Notes"
+      },
+      {
+        "text": "☕ Buy Me a Coffee",
+        "link": "https://buymeacoffee.com/lemingshen"
+      },
+      {
+        "text": "⚡ Aifadian (爱发电)",
+        "link": "https://afdian.com/a/jamesleming?utm_source=copylink&utm_medium=link"
+      }
+    ]
+  }
+]

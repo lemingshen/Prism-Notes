@@ -1,0 +1,79 @@
+---
+title: Settings & 6 Languages
+description: Configure every Prism Notes preference in Zotero Settings, match Zotero Light/Dark themes, and switch live between 6 built-in languages with vector flags.
+---
+
+import { DocScreenshot } from "../../../components/DocScreenshot";
+import { EditorPreviewMock } from "../../../components/EditorPreviewMock";
+
+# Settings & 6 Languages
+
+Every setting in Prism Notes takes effect immediately across open embedded panes, standalone windows, dialogues, and menus — no Zotero restart required. Open settings via **Zotero → Settings / Preferences → Prism Notes**.
+
+## 6 Built-In Languages with Offline Vector Flags
+
+Prism Notes is localised using **Mozilla Fluent (`.ftl`)** across **6 complete languages**, plus an **Auto (Follow Zotero)** mode that adapts automatically to Zotero's UI locale:
+
+| Flag | Language                             | Locale Code | Auto-Match Coverage                         |
+| :--: | :----------------------------------- | :---------- | :------------------------------------------ |
+|  🇺🇸  | **English (US)**                     | `en-US`     | `en`, `en-US`, `en-CA`, fallback            |
+|  🇬🇧  | **English (UK)**                     | `en-GB`     | `en-GB`, `en-AU`, `en-NZ`, `en-IE`, `en-ZA` |
+|  🇨🇳  | **简体中文** _(Simplified Chinese)_  | `zh-CN`     | `zh`, `zh-CN`, `zh-SG`, `zh-Hans`           |
+|  🇹🇼  | **繁體中文** _(Traditional Chinese)_ | `zh-TW`     | `zh-TW`, `zh-HK`, `zh-MO`, `zh-Hant`        |
+|  🇯🇵  | **日本語** _(Japanese)_              | `ja-JP`     | `ja`, `ja-JP`                               |
+|  🇰🇷  | **한국어** _(Korean)_                | `ko-KR`     | `ko`, `ko-KR`                               |
+
+### How to Switch Languages Instantly
+
+1. **Settings Flag Grid:** Open **Settings → Prism Notes → General** and click any language card in the visual flag selector (`🌐 Auto` + the 6 crisp offline SVG flag cards).
+2. **Tools Menu Shortcut:** Open **Tools → Prism Notes Language** in Zotero's main menu bar and select any language directly.
+
+Every open note editor, standalone window, formatting toolbar, Template Gallery, Find & Replace bar, and Zotero context menu re-translates instantaneously without restarting Zotero. Because all flags are rendered as inline vector SVGs (`createElementNS`), they stay razor-sharp on macOS, Windows (where system colour flag emojis are absent), and Linux alike.
+
+## Complete Preferences Reference
+
+### General
+
+| Setting                             | Default | Description                                                                                                                                    |
+| :---------------------------------- | :------ | :--------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Interface Language**              | `auto`  | Follow Zotero's language or lock Prism Notes to one of the 6 shipped locales.                                                                  |
+| **Default View Mode**               | `live`  | Choose whether notes open in **Live**, **Split**, or **Source** mode by default.                                                               |
+| **Open Standalone on Double-Click** | `false` | When enabled, double-clicking a note in Zotero's item list opens Prism Notes' Typora-style standalone window instead of Zotero's native popup. |
+| **Check for Updates Automatically** | `true`  | Checks GitHub Releases once on Zotero startup and once every 24 hours. Includes a manual **Check for Updates…** button right in Settings.      |
+
+### Templates
+
+| Setting                                 | Default              | Description                                                                                                                                           |
+| :-------------------------------------- | :------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Default New Note Template**           | `Paper Reading Note` | Template used when creating templated notes or auto-populating new notes.                                                                             |
+| **Apply Default Template to New Notes** | `false`              | Automatically inserts the default template whenever you create a fresh note.                                                                          |
+| **Standalone Variable Fallback**        | _(empty)_            | Text substituted for bibliographic variables (`{{title}}`, `{{authors}}`, etc.) when applying a template to a standalone note without a parent paper. |
+| **Sync Custom Templates via Zotero**    | `false`              | Synchronises your custom Template Pool across devices via Zotero Sync / WebDAV.                                                                       |
+| **Open Template Gallery…**              | —                    | Launches the visual 30-template Market Gallery & Studio window.                                                                                       |
+
+### PDF Annotations
+
+| Setting                            | Default                                                  | Description                                                                                                                |
+| :--------------------------------- | :------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------- |
+| **Preserve PDF Highlight Colours** | `true`                                                   | Renders dropped PDF highlights with matching `3.5 px` coloured borders, translucent backgrounds, and citation swatch dots. |
+| **Annotation Insertion Template**  | `> {{quote}} [({{citation}}, p. {{page}})]({{pdfLink}})` | Customisable Markdown pattern for dropped PDF highlights and area snapshots.                                               |
+
+### Appearance & Export
+
+| Setting                                     | Default           | Description                                                                             |
+| :------------------------------------------ | :---------------- | :-------------------------------------------------------------------------------------- |
+| **Editor Max Width**                        | `800 px`          | Maximum horizontal line measure inside the note canvas (`600`–`1200 px` or full width). |
+| **Font Family**                             | `system`          | Choose between System UI, Editorial Serif, Clean Sans, or Monospace.                    |
+| **Font Size**                               | `14 px`           | Base body font size (`12`–`22 px`).                                                     |
+| **Line Height**                             | `1.75`            | Comfortable academic line spacing (`1.4`–`2.1`).                                        |
+| **Focus Mode / Typewriter Mode by Default** | `false` / `false` | Automatically start standalone sessions in Focus Mode (`F8`) or Typewriter Mode (`F9`). |
+| **Export: Include YAML Frontmatter**        | `true`            | Prepend parent Zotero metadata as YAML frontmatter during Markdown export.              |
+| **Export: Keep `zotero://` Links**          | `true`            | Preserve internal PDF jump links in exported Markdown (disable for external sharing).   |
+
+### Reset to Factory Defaults
+
+Click **Reset All Settings to Defaults** at the bottom of **Settings → Prism Notes** to restore all preferences safely (note content and custom templates remain untouched unless explicitly cleared).
+
+## Zotero Light & Dark Theme Parity
+
+Prism Notes listens dynamically to Zotero's active appearance (`--color-background`, `--color-toolbar`, `--color-border50`) and transitions automatically when you switch macOS/Windows/Zotero between Light and Dark mode — updating editor chrome, syntax highlighting, KaTeX ink, Mermaid diagrams, scrollbars, and PDF quote tints seamlessly.

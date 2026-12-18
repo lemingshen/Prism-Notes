@@ -1,0 +1,35 @@
+---
+title: 無損同步與原生相容
+description: 深入了解 Prism Notes 的雙載荷 HTML + Gzip Markdown 儲存封包、Zotero 與 WebDAV 同步、舊版筆記保護與外部編輯衝突 Diff 比對。
+---
+
+import { DocScreenshot } from "../../../components/DocScreenshot";
+import { EditorPreviewMock } from "../../../components/EditorPreviewMock";
+
+# 無損同步與原生相容
+
+Prism Notes 採用 **雙載荷無損儲存封包（Dual-Payload Envelope）**，將全部資料儲存在 Zotero 原生筆記 HTML 欄位中 —— 在桌面端完整保留每一字元 Markdown 原始碼，同時於 Zotero iOS、Android、網頁版及原生桌面端皆可無障礙閱讀與搜尋。
+
+<DocScreenshot
+  name="tour-export-sync"
+  title="Prism Notes — 雙載荷無損儲存封包與同步"
+  caption="每次儲存同步寫入標準 Zotero HTML 與確定性 Gzip 壓縮 Markdown 原始碼，並透過規範化 SHA-256 雜湊即時偵測外部變更。"
+  fallbackVisual={<EditorPreviewMock kind="export-sync" />}
+/>
+
+## 雙載荷儲存架構
+
+1. **標準可見 HTML 正文：** 經安全淨化的標準 HTML（標題、清單、表格、引用、連結與內嵌圖片），直接供 Zotero 全文檢索、行動端、網頁版與未安裝外掛的桌面端閱讀。
+2. **內嵌無損 Markdown 載荷：** 經確定性 `gzip`（`level: 6`, `mtime: 0`）壓縮的精準 Markdown 原文與同步 **SHA-256** 規範雜湊。即使未來移除外掛，所有筆記在原生 Zotero 中依舊完好無缺。
+
+## Zotero Data Sync 與 WebDAV 完整支援
+
+- **文字與 Markdown 載荷：** 隨 Zotero Data Sync 自動加密同步。
+- **貼上圖片與 PDF 區域截圖：** 以原生 `zotero://note-image/...` 附件儲存，完整支援 **Zotero Storage** 與第三方 **WebDAV**。
+- **自訂範本池：** 於設定啟用 **透過 Zotero 同步自訂範本** 即可自動跨裝置同步。
+
+## 舊筆記保護、原生切換與外部衝突 Diff
+
+- **舊版 Zotero HTML 零改動：** 開啟既有筆記時僅以橫幅提示 **舊版 Zotero HTML · 編輯前原始筆記保持不變**；隨時可點擊右上角 **原生（Native）** 切回 Zotero 內建編輯器。
+- **外部編輯衝突 Diff 抽屜：** 若筆記曾在 Zotero 行動版、網頁版或原生編輯器被修改，開啟時會比對規範 SHA-256 雜湊並顯示非阻斷衝突橫幅，開啟 **視覺化 Diff 抽屜** 並排對照後，自由選擇 **採用外部編輯** 或 **保留 Prism Markdown**。
+- **關閉前同步落盤：** 切換文獻、關閉獨立視窗或退出 Zotero 時同步完成雜湊與壓縮寫入，同時安全靜默隱藏的原生 `EditorInstance`，徹底防止背景定時器覆寫。

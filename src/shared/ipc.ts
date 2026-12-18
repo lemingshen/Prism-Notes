@@ -1,3 +1,5 @@
+import { isI18nMessagesMap } from "./i18n";
+import type { NoteExportFormat } from "./noteExport";
 import {
   ITEM_METADATA_FIELDS,
   type ItemMetadataContext,
@@ -54,6 +56,8 @@ export type HostToIframeMessage = IpcEnvelopeBase &
           parentTitle?: string;
           sidebarWidth?: number;
           sidebarCollapsed?: boolean;
+          locale?: string;
+          i18n?: Record<string, string>;
         };
       }
     | {
@@ -82,6 +86,29 @@ export type HostToIframeMessage = IpcEnvelopeBase &
         payload: {
           noteId: number;
           status: "saved" | "canceled" | "error";
+        };
+      }
+    | {
+        type: "EXPORT_NOTE_RESULT";
+        payload: {
+          requestId?: string;
+          noteId: number;
+          format: NoteExportFormat;
+          status: "saved" | "canceled" | "error";
+          fileName?: string;
+          assetCount?: number;
+          message?: string;
+        };
+      }
+    | {
+        type: "RENDER_EXPORT_REQUEST";
+        payload: {
+          requestId: string;
+          rawHtml: string;
+          preserveHighlightColor: boolean;
+          keepZoteroDeepLinks?: boolean;
+          forPdf?: boolean;
+          theme: EditorTheme;
         };
       }
     | {
@@ -123,6 +150,8 @@ export type HostToIframeMessage = IpcEnvelopeBase &
         payload: {
           theme: EditorTheme;
           surfaceColors?: SurfaceColors;
+          locale?: string;
+          i18n?: Record<string, string>;
         };
       }
     | {
@@ -322,6 +351,37 @@ export type IframeToHostMessage = IpcEnvelopeBase &
         };
       }
     | {
+        type: "EXPORT_NOTE";
+        payload: {
+          requestId?: string;
+          noteId: number;
+          title: string;
+          format: NoteExportFormat;
+          markdown: string;
+          renderedHtml?: string;
+          hasMath?: boolean;
+          includeYamlFrontmatter: boolean;
+          keepZoteroDeepLinks: boolean;
+        };
+      }
+    | {
+        type: "EXPORT_OPTIONS_UPDATE";
+        payload: {
+          includeYamlFrontmatter: boolean;
+          keepZoteroDeepLinks: boolean;
+        };
+      }
+    | {
+        type: "RENDER_EXPORT_RESPONSE";
+        payload: {
+          requestId: string;
+          markdown: string;
+          title?: string;
+          renderedHtml: string;
+          hasMath: boolean;
+        };
+      }
+    | {
         type: "STORE_IMAGE_ATTACHMENT";
         payload: {
           requestId: string;
@@ -374,6 +434,8 @@ export type HostToSaveDialogMessage = IpcEnvelopeBase &
           categories: string[];
           theme: EditorTheme;
           surfaceColors?: SurfaceColors;
+          locale?: string;
+          i18n?: Record<string, string>;
         };
       }
     | {
@@ -381,6 +443,8 @@ export type HostToSaveDialogMessage = IpcEnvelopeBase &
         payload: {
           theme: EditorTheme;
           surfaceColors?: SurfaceColors;
+          locale?: string;
+          i18n?: Record<string, string>;
         };
       }
     | {
@@ -439,6 +503,8 @@ export type HostToGalleryMessage = IpcEnvelopeBase &
           selectedTemplateId?: string;
           initialAction?: GalleryInitialAction;
           contextItem?: ItemMetadataContext | null;
+          locale?: string;
+          i18n?: Record<string, string>;
         };
       }
     | {
@@ -446,6 +512,8 @@ export type HostToGalleryMessage = IpcEnvelopeBase &
         payload: {
           theme: EditorTheme;
           surfaceColors?: SurfaceColors;
+          locale?: string;
+          i18n?: Record<string, string>;
         };
       }
   );
@@ -761,7 +829,9 @@ export function isHostToIframeMessage(
         (payload.sidebarWidth === undefined ||
           isFiniteNumber(payload.sidebarWidth)) &&
         (payload.sidebarCollapsed === undefined ||
-          typeof payload.sidebarCollapsed === "boolean")
+          typeof payload.sidebarCollapsed === "boolean") &&
+        (payload.locale === undefined || typeof payload.locale === "string") &&
+        (payload.i18n === undefined || isI18nMessagesMap(payload.i18n))
       );
     case "SETTINGS_UPDATE":
       return isPlainRecord(payload.settings);
@@ -784,6 +854,34 @@ export function isHostToIframeMessage(
         (payload.status === "saved" ||
           payload.status === "canceled" ||
           payload.status === "error")
+      );
+    case "EXPORT_NOTE_RESULT":
+      return (
+        (payload.requestId === undefined ||
+          typeof payload.requestId === "string") &&
+        typeof payload.noteId === "number" &&
+        (payload.format === "markdown" ||
+          payload.format === "html" ||
+          payload.format === "pdf") &&
+        (payload.status === "saved" ||
+          payload.status === "canceled" ||
+          payload.status === "error") &&
+        (payload.fileName === undefined ||
+          typeof payload.fileName === "string") &&
+        (payload.assetCount === undefined ||
+          isFiniteNumber(payload.assetCount)) &&
+        (payload.message === undefined || typeof payload.message === "string")
+      );
+    case "RENDER_EXPORT_REQUEST":
+      return (
+        typeof payload.requestId === "string" &&
+        payload.requestId.length > 0 &&
+        typeof payload.rawHtml === "string" &&
+        typeof payload.preserveHighlightColor === "boolean" &&
+        (payload.keepZoteroDeepLinks === undefined ||
+          typeof payload.keepZoteroDeepLinks === "boolean") &&
+        (payload.forPdf === undefined || typeof payload.forPdf === "boolean") &&
+        (payload.theme === "light" || payload.theme === "dark")
       );
     case "EMBED_STATUS":
       return (
@@ -827,7 +925,9 @@ export function isHostToIframeMessage(
     case "THEME_UPDATE":
       return (
         (payload.theme === "light" || payload.theme === "dark") &&
-        isValidSurfaceColors(payload.surfaceColors)
+        isValidSurfaceColors(payload.surfaceColors) &&
+        (payload.locale === undefined || typeof payload.locale === "string") &&
+        (payload.i18n === undefined || isI18nMessagesMap(payload.i18n))
       );
     case "TEMPLATE_INSERT":
       return (
@@ -1060,6 +1160,37 @@ export function isIframeToHostMessage(
         typeof payload.title === "string" &&
         typeof payload.markdown === "string"
       );
+    case "EXPORT_NOTE":
+      return (
+        (payload.requestId === undefined ||
+          typeof payload.requestId === "string") &&
+        typeof payload.noteId === "number" &&
+        typeof payload.title === "string" &&
+        (payload.format === "markdown" ||
+          payload.format === "html" ||
+          payload.format === "pdf") &&
+        typeof payload.markdown === "string" &&
+        (payload.renderedHtml === undefined ||
+          typeof payload.renderedHtml === "string") &&
+        (payload.hasMath === undefined ||
+          typeof payload.hasMath === "boolean") &&
+        typeof payload.includeYamlFrontmatter === "boolean" &&
+        typeof payload.keepZoteroDeepLinks === "boolean"
+      );
+    case "EXPORT_OPTIONS_UPDATE":
+      return (
+        typeof payload.includeYamlFrontmatter === "boolean" &&
+        typeof payload.keepZoteroDeepLinks === "boolean"
+      );
+    case "RENDER_EXPORT_RESPONSE":
+      return (
+        typeof payload.requestId === "string" &&
+        payload.requestId.length > 0 &&
+        typeof payload.markdown === "string" &&
+        (payload.title === undefined || typeof payload.title === "string") &&
+        typeof payload.renderedHtml === "string" &&
+        typeof payload.hasMath === "boolean"
+      );
     case "STORE_IMAGE_ATTACHMENT":
       return (
         typeof payload.requestId === "string" &&
@@ -1147,12 +1278,16 @@ export function isHostToGalleryMessage(
           payload.initialAction === "edit") &&
         (payload.contextItem === undefined ||
           payload.contextItem === null ||
-          isValidContextItem(payload.contextItem))
+          isValidContextItem(payload.contextItem)) &&
+        (payload.locale === undefined || typeof payload.locale === "string") &&
+        (payload.i18n === undefined || isI18nMessagesMap(payload.i18n))
       );
     case "GALLERY_THEME_UPDATE":
       return (
         (payload.theme === "light" || payload.theme === "dark") &&
-        isValidSurfaceColors(payload.surfaceColors)
+        isValidSurfaceColors(payload.surfaceColors) &&
+        (payload.locale === undefined || typeof payload.locale === "string") &&
+        (payload.i18n === undefined || isI18nMessagesMap(payload.i18n))
       );
     default:
       return false;
@@ -1235,12 +1370,16 @@ export function isHostToSaveDialogMessage(
         Array.isArray(payload.categories) &&
         payload.categories.every((c) => typeof c === "string") &&
         (payload.theme === "light" || payload.theme === "dark") &&
-        isValidSurfaceColors(payload.surfaceColors)
+        isValidSurfaceColors(payload.surfaceColors) &&
+        (payload.locale === undefined || typeof payload.locale === "string") &&
+        (payload.i18n === undefined || isI18nMessagesMap(payload.i18n))
       );
     case "SAVE_DIALOG_THEME_UPDATE":
       return (
         (payload.theme === "light" || payload.theme === "dark") &&
-        isValidSurfaceColors(payload.surfaceColors)
+        isValidSurfaceColors(payload.surfaceColors) &&
+        (payload.locale === undefined || typeof payload.locale === "string") &&
+        (payload.i18n === undefined || isI18nMessagesMap(payload.i18n))
       );
     case "SAVE_DIALOG_SUBMIT_RESULT":
       return (

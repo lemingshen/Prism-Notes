@@ -33,6 +33,7 @@ import {
   placeholder,
 } from "@codemirror/view";
 import { tags } from "@lezer/highlight";
+import { onI18nChange, t } from "../shared/i18n";
 import { computeMinimalTextChange } from "../shared/multiWindowSync";
 import {
   classifyExternalEditorDrag,
@@ -57,6 +58,7 @@ import type {
 } from "../shared/types";
 import { NotionBlockHandlesController } from "./blockHandles";
 import { prismBlockKeymap } from "./blockKeymap";
+import { FindReplaceController, findHighlightField } from "./findReplace";
 import { ImageLightboxController } from "./imageLightbox";
 import { LinkPasteMenuController } from "./linkPasteMenu";
 import {
@@ -341,6 +343,8 @@ export class CodeMirrorEditorAdapter implements IMarkdownEditorAdapter {
   private linkPasteMenu: LinkPasteMenuController | null = null;
   private blockHandles: NotionBlockHandlesController | null = null;
   private imageLightbox: ImageLightboxController | null = null;
+  private findReplace: FindReplaceController | null = null;
+  private unsubscribeI18n: (() => void) | null = null;
   private linkPreviewFetcher?: (url: string) => Promise<LinkPreviewMetadata>;
   private noteImageResolver?: (attachmentKey: string) => Promise<string | null>;
   private imageUploader?: ImageAttachmentUploader;
@@ -355,6 +359,7 @@ export class CodeMirrorEditorAdapter implements IMarkdownEditorAdapter {
   private focusModeCompartment = new Compartment();
   private typewriterModeCompartment = new Compartment();
   private highlightColorCompartment = new Compartment();
+  private placeholderCompartment = new Compartment();
   private viewMode: EditorViewMode = "live";
   private focusMode = false;
   private typewriterMode = false;
@@ -452,12 +457,86 @@ export class CodeMirrorEditorAdapter implements IMarkdownEditorAdapter {
       drawSelection(),
       dropCursor(),
       bracketMatching(),
+      findHighlightField,
       EditorView.lineWrapping,
       markdown({ base: markdownLanguage, addKeymap: false }),
       syntaxHighlighting(prismHighlightStyle),
       prismSelectionTheme,
-      placeholder("Start writing with Markdown..."),
+      this.placeholderCompartment.of(
+        placeholder(
+          t("mdnote-placeholder", undefined, "Start writing with Markdown..."),
+        ),
+      ),
       keymap.of([
+        {
+          key: "Mod-f",
+          run: () => {
+            this.openFindReplace(false);
+            return true;
+          },
+        },
+        {
+          key: "Mod-h",
+          run: () => {
+            this.openFindReplace(true);
+            return true;
+          },
+        },
+        {
+          key: "Mod-Alt-f",
+          run: () => {
+            this.openFindReplace(true);
+            return true;
+          },
+        },
+        {
+          key: "Mod-g",
+          run: () => {
+            if (this.findReplace?.isBarOpen()) {
+              return this.findReplace.stepMatch(1);
+            }
+            return false;
+          },
+        },
+        {
+          key: "Mod-Shift-g",
+          run: () => {
+            if (this.findReplace?.isBarOpen()) {
+              return this.findReplace.stepMatch(-1);
+            }
+            return false;
+          },
+        },
+        {
+          key: "F3",
+          run: () => {
+            if (this.findReplace?.isBarOpen()) {
+              return this.findReplace.stepMatch(1);
+            }
+            return false;
+          },
+        },
+        {
+          key: "Shift-F3",
+          run: () => {
+            if (this.findReplace?.isBarOpen()) {
+              return this.findReplace.stepMatch(-1);
+            }
+            return false;
+          },
+        },
+        {
+          key: "Mod-z",
+          run: undo,
+        },
+        {
+          key: "Mod-Shift-z",
+          run: redo,
+        },
+        {
+          key: "Ctrl-y",
+          run: redo,
+        },
         {
           key: "Mod-/",
           run: () => {
@@ -467,7 +546,11 @@ export class CodeMirrorEditorAdapter implements IMarkdownEditorAdapter {
         },
         {
           key: "Escape",
-          run(view) {
+          run: (view) => {
+            if (this.findReplace?.isBarOpen()) {
+              this.findReplace.close(true);
+              return true;
+            }
             if (view.state.field(activeEditBlockField, false) !== null) {
               const prevScrollTop = view.scrollDOM.scrollTop;
               view.dispatch({ effects: closeBlockEditEffect.of(undefined) });
@@ -525,6 +608,14 @@ export class CodeMirrorEditorAdapter implements IMarkdownEditorAdapter {
               return wrapOrToggleInline(view, "[", "](https://)");
             }
             const selected = view.state.doc.sliceString(from, to);
+            if (/^https?:\/\/\S+$/i.test(selected.trim())) {
+              const url = selected.trim();
+              view.dispatch({
+                changes: { from, to, insert: `[](${url})` },
+                selection: { anchor: from + 1 },
+              });
+              return true;
+            }
             const insertText = `[${selected}](https://)`;
             const urlStart = from + selected.length + 3;
             view.dispatch({
@@ -684,6 +775,7 @@ export class CodeMirrorEditorAdapter implements IMarkdownEditorAdapter {
           tr.isUserEvent("input.type"),
         );
         this.blockHandles?.notifyDocumentChanged(fromTyping);
+        this.findReplace?.handleDocumentChanged();
         if (this.linkPasteMenu?.isOpen()) {
           this.linkPasteMenu.close();
         }
@@ -848,6 +940,30 @@ export class CodeMirrorEditorAdapter implements IMarkdownEditorAdapter {
           listener(open);
         }
       },
+    });
+
+    this.findReplace = new FindReplaceController(shell, {
+      getView: () => this.view,
+      isLiveMode: () => this.viewMode === "live",
+      isReadOnly: () => this.readOnly,
+      onOpenChange: () => this.emitOverlayChange(),
+      onToast: (msg, tone) => this.showToast(msg, tone),
+    });
+
+    this.unsubscribeI18n = onI18nChange(() => {
+      if (this.view) {
+        this.view.dispatch({
+          effects: this.placeholderCompartment.reconfigure(
+            placeholder(
+              t(
+                "mdnote-placeholder",
+                undefined,
+                "Start writing with Markdown...",
+              ),
+            ),
+          ),
+        });
+      }
     });
 
     // REQ-07 AC1: Drag-and-drop image overlay & hidden file picker
@@ -1112,6 +1228,10 @@ export class CodeMirrorEditorAdapter implements IMarkdownEditorAdapter {
     this.blockHandles = null;
     this.imageLightbox?.destroy();
     this.imageLightbox = null;
+    this.findReplace?.destroy();
+    this.findReplace = null;
+    this.unsubscribeI18n?.();
+    this.unsubscribeI18n = null;
     this.dropZoneEl = null;
     this.annotationDropCursorEl = null;
     this.annotationDropBadgeEl = null;
@@ -1284,8 +1404,26 @@ export class CodeMirrorEditorAdapter implements IMarkdownEditorAdapter {
 
   hasOpenOverlay(): boolean {
     return Boolean(
-      this.linkPasteMenu?.isOpen() || this.blockHandles?.hasOpenOverlay(),
+      this.linkPasteMenu?.isOpen() ||
+      this.blockHandles?.hasOpenOverlay() ||
+      this.findReplace?.isBarOpen(),
     );
+  }
+
+  openFindReplace(withReplace = false): void {
+    this.findReplace?.open(withReplace);
+  }
+
+  closeFindReplace(focusEditor = false): void {
+    this.findReplace?.close(focusEditor);
+  }
+
+  isFindReplaceOpen(): boolean {
+    return Boolean(this.findReplace?.isBarOpen());
+  }
+
+  getFindReplaceController(): FindReplaceController | null {
+    return this.findReplace;
   }
 
   onOverlayOpenChange(cb: (open: boolean) => void): () => void {
@@ -1347,6 +1485,7 @@ export class CodeMirrorEditorAdapter implements IMarkdownEditorAdapter {
     }
     this.linkPasteMenu?.close();
     this.imageLightbox?.close();
+    this.findReplace?.close(false);
     this.blockHandles?.notifyDocumentChanged(false);
     const freshState = EditorState.create({
       doc: markdownText,
@@ -1448,6 +1587,7 @@ export class CodeMirrorEditorAdapter implements IMarkdownEditorAdapter {
     if (readOnly) {
       this.linkPasteMenu?.close();
     }
+    this.findReplace?.setReadOnly();
     this.blockHandles?.setEnabled(this.viewMode === "live" && !readOnly);
     if (this.view) {
       this.view.dispatch({

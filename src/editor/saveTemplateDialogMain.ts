@@ -1,3 +1,4 @@
+import { applyI18nToDom, setI18nBundle } from "../shared/i18n";
 import {
   IPC_CHANNEL,
   isHostToSaveDialogMessage,
@@ -46,6 +47,14 @@ function applyAppearance(
 function handleHostMessage(message: HostToSaveDialogMessage): void {
   switch (message.type) {
     case "SAVE_DIALOG_INIT": {
+      if (message.payload.i18n) {
+        setI18nBundle(message.payload.locale ?? "en-US", message.payload.i18n);
+        applyI18nToDom(document);
+      }
+      if (message.payload.i18n) {
+        setI18nBundle(message.payload.locale ?? "en-US", message.payload.i18n);
+        applyI18nToDom(document);
+      }
       applyAppearance(message.payload.theme, message.payload.surfaceColors);
       const markdown =
         typeof message.payload.markdown === "string"
@@ -64,6 +73,10 @@ function handleHostMessage(message: HostToSaveDialogMessage): void {
     }
     case "SAVE_DIALOG_THEME_UPDATE": {
       applyAppearance(message.payload.theme, message.payload.surfaceColors);
+      if (message.payload.i18n) {
+        setI18nBundle(message.payload.locale ?? "en-US", message.payload.i18n);
+        applyI18nToDom(document);
+      }
       break;
     }
     case "SAVE_DIALOG_SUBMIT_RESULT": {

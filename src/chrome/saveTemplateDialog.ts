@@ -4,6 +4,7 @@ import {
   type HostToSaveDialogMessage,
   type SaveDialogToHostMessage,
 } from "../shared/ipc";
+import { getEditorI18nBundle, onLocaleChange } from "../utils/locale";
 import { createTemplate, getTemplatePool } from "./templateStore";
 import { openTemplateGalleryWindow } from "./templateGalleryWindow";
 import { detectZoteroTheme, sampleZoteroSurfaceColors } from "./zoteroTheme";
@@ -91,6 +92,7 @@ export function openSaveTemplateDialogWindow(
   const instanceId = createDialogInstanceId();
   let disposed = false;
   let initialized = false;
+  let unsubscribeLocale: (() => void) | null = null;
   let themeQuery: MediaQueryList | null = null;
 
   const session: ActiveSaveDialogSession = {
@@ -119,6 +121,7 @@ export function openSaveTemplateDialogWindow(
     }
     const pool = getTemplatePool();
     const themeWin = getThemeSourceWindow(session);
+    const i18nBundle = getEditorI18nBundle();
     postToDialog({
       channel: IPC_CHANNEL,
       instanceId,
@@ -130,6 +133,8 @@ export function openSaveTemplateDialogWindow(
         categories: pool.templates.map((t) => t.category),
         theme: detectZoteroTheme(themeWin),
         surfaceColors: sampleZoteroSurfaceColors(themeWin),
+        locale: i18nBundle.locale,
+        i18n: i18nBundle.messages,
       },
     });
   };
@@ -139,6 +144,7 @@ export function openSaveTemplateDialogWindow(
       return;
     }
     const themeWin = getThemeSourceWindow(session);
+    const i18nBundle = getEditorI18nBundle();
     postToDialog({
       channel: IPC_CHANNEL,
       instanceId,
@@ -146,6 +152,8 @@ export function openSaveTemplateDialogWindow(
       payload: {
         theme: detectZoteroTheme(themeWin),
         surfaceColors: sampleZoteroSurfaceColors(themeWin),
+        locale: i18nBundle.locale,
+        i18n: i18nBundle.messages,
       },
     });
   };
@@ -282,6 +290,8 @@ export function openSaveTemplateDialogWindow(
     } catch {
       // Ignore dead window errors
     }
+    unsubscribeLocale?.();
+    unsubscribeLocale = null;
     if (themeQuery) {
       try {
         themeQuery.removeEventListener("change", handleThemeMediaChange);
@@ -354,6 +364,9 @@ export function openSaveTemplateDialogWindow(
     } catch {
       themeQuery = null;
     }
+    unsubscribeLocale = onLocaleChange(() => {
+      pushThemeUpdate();
+    });
   };
 
   const tryInitializeOnLoad = (candidateWin?: Window): void => {

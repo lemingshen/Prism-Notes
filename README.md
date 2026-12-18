@@ -1,8 +1,10 @@
 # Prism Notes
 
-Enhanced Markdown note editor, user-managed template pool, Typora-style standalone window with live outline navigation, and bidirectional PDF annotation linking for Zotero Desktop (Zotero 7 / 8 / 10+).
+Enhanced Markdown note editor, 30-template Market Gallery, Typora-style standalone window with live outline navigation, bidirectional PDF annotation linking, clean Markdown/HTML/PDF export, 6-language UI with offline vector flags, and 100% lossless Zotero & WebDAV sync for Zotero Desktop (Zotero 7 / 8 / 10+).
 
-See [requirements.md](./requirements.md) for the full Software Requirements Specification and Agile sprint roadmap.
+- **Documentation:** [lemingshen.github.io/Prism-Notes](https://lemingshen.github.io/Prism-Notes/) (built with Rspress in 6 languages: `en-US`, `en-GB`, `zh-CN`, `zh-TW`, `ja-JP`, `ko-KR`)
+- **Releases:** [GitHub Releases](https://github.com/lemingshen/Prism-Notes/releases/latest)
+- **Specification:** See [requirements.md](./requirements.md) for the full Software Requirements Specification and Agile sprint roadmap.
 
 ## Quick Start
 
@@ -37,6 +39,14 @@ See [requirements.md](./requirements.md) for the full Software Requirements Spec
 
    > **Note:** `npm start` (`zotero-plugin serve`) restarts Zotero using the profile configured in `.env`. Close your production Zotero instance first or set a dedicated `ZOTERO_PLUGIN_PROFILE_PATH` + `ZOTERO_PLUGIN_DATA_DIR`.
 
+5. Preview or build the Rspress documentation site locally:
+
+   ```bash
+   npm --prefix docs install
+   npm run docs:dev     # Live Rspress dev server
+   npm run docs:build   # Production static build -> docs/doc_build/
+   ```
+
 ## Project Structure
 
 ```text
@@ -50,8 +60,17 @@ addon/
 │   ├── preferences.xhtml     # Zotero Preferences pane UI
 │   └── zoteroPane.css        # Main window styles
 └── locale/
-    ├── en-US/                # English Fluent (.ftl) strings
-    └── zh-CN/                # Simplified Chinese Fluent (.ftl) strings
+    ├── en-US/                # English (US) Fluent (.ftl) strings
+    ├── en-GB/                # English (UK) Fluent (.ftl) strings
+    ├── zh-CN/                # Simplified Chinese Fluent (.ftl) strings
+    ├── zh-TW/                # Traditional Chinese Fluent (.ftl) strings
+    ├── ja-JP/                # Japanese Fluent (.ftl) strings
+    └── ko-KR/                # Korean Fluent (.ftl) strings
+docs/                         # Standalone Rspress v2 multi-language docs site
+├── components/               # Landing page showcase, flags, previews & support card
+├── theme/                    # Custom Rspress theme layout
+├── styles/                   # Editorial Light/Dark CSS & flag sprites
+└── docs/{en,en-GB,zh-CN,zh-TW,ja-JP,ko-KR}/
 src/
 ├── index.ts                  # Sandbox bootstrap & global registration
 ├── addon.ts                  # Plugin runtime state container
@@ -77,4 +96,7 @@ test/                         # Zotero runtime E2E smoke tests
 | `npm run test:watch`        | Run Vitest in watch mode                                                       |
 | `npm run test:coverage`     | Run Vitest with V8 coverage                                                    |
 | `npm run test:e2e`          | Run Mocha E2E smoke test inside Zotero                                         |
+| `npm run docs:dev`          | Start local Rspress documentation dev server                                   |
+| `npm run docs:build`        | Build production Rspress static site to `docs/doc_build/`                      |
+| `npm run docs:preview`      | Preview built Rspress documentation site locally                               |
 | `npm run release`           | Package and publish a release via `zotero-plugin-scaffold`                     |

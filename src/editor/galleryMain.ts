@@ -3,6 +3,7 @@ import {
   createBuiltinTemplates,
   isBuiltinTemplateModified,
 } from "../shared/builtinTemplates";
+import { applyI18nToDom, setI18nBundle } from "../shared/i18n";
 import {
   IPC_CHANNEL,
   isHostToGalleryMessage,
@@ -1408,6 +1409,10 @@ function ensureTemplateVisibleInFilter(targetId: string): void {
 function handleHostMessage(message: HostToGalleryMessage): void {
   switch (message.type) {
     case "GALLERY_STATE": {
+      if (message.payload.i18n) {
+        setI18nBundle(message.payload.locale ?? "en-US", message.payload.i18n);
+        applyI18nToDom(document);
+      }
       allTemplates = message.payload.templates;
       defaultTemplateId = message.payload.defaultNewNoteTemplateId;
       galleryMode = message.payload.mode;
@@ -1450,6 +1455,11 @@ function handleHostMessage(message: HostToGalleryMessage): void {
     }
     case "GALLERY_THEME_UPDATE": {
       applyTheme(message.payload.theme, message.payload.surfaceColors);
+      if (message.payload.i18n) {
+        setI18nBundle(message.payload.locale ?? "en-US", message.payload.i18n);
+        applyI18nToDom(document);
+        renderAll();
+      }
       break;
     }
   }

@@ -1,0 +1,38 @@
+---
+title: PDF 주석 및 클릭 점프
+description: Zotero PDF 리더에서 텍스트 하이라이트와 영역 이미지 스냅샷을 드래그 앤 드롭하고, 하이라이트 색상 보존 및 클릭 시 부드러운 스크롤과 깜박임 강조로 원문에 복귀합니다.
+---
+
+import { DocScreenshot } from "../../../components/DocScreenshot";
+import { EditorPreviewMock } from "../../../components/EditorPreviewMock";
+
+# PDF 주석 및 클릭 점프
+
+노트의 모든 인용을 원문 PDF 페이지와 양방향으로 연결하세요.
+
+<DocScreenshot
+  name="tour-pdf-annotations"
+  title="Prism Notes — 양방향 PDF 주석 연결"
+  caption="Zotero PDF 리더에서 하이라이트나 그림 영역 스냅샷을 드래그해 삽입하고, 인용 배지를 클릭해 부드러운 스크롤과 깜박임 강조로 원문 위치로 점프합니다."
+  fallbackVisual={<EditorPreviewMock kind="pdf-annotations" />}
+/>
+
+## 하이라이트 및 영역 이미지 스냅샷 드래그 앤 드롭
+
+1. Zotero 내장 PDF 리더에서 텍스트 하이라이트, 메모 주석, 또는 그림·수식을 선택한 **영역 주석(Area Annotation)**을 드래그합니다.
+2. Prism Notes(메인 사이드바·독립 창 모두 지원)에 놓으면 라이브 드롭 커서 위치에 깔끔한 Markdown 인용 블록과 클릭 가능한 페이지 배지가 삽입됩니다. 영역 스냅샷은 WebDAV 동기화와 라이트박스 확대를 지원하는 `zotero://note-image/...` 첨부로 저장됩니다.
+
+## 하이라이트 색상 보존 및 클릭 점프 깜박임 강조
+
+- **색상 보존:** Zotero의 8가지 하이라이트 색상을 `3.5 px` 컬러 왼쪽 테두리, 테마 대응 반투명 배경, 인용 배지 컬러 도트로 그대로 표현합니다.
+- **클릭 점프:** 인용 배지(예: `(Vaswani et al., 2017, p. 4)`)를 클릭하면 해당 PDF 탭으로 전환해 정확한 위치로 부드럽게 스크롤하고 **깜박이는 하이라이트 애니메이션**으로 즉시 시선을 안내합니다. 삭제된 주석, 휴지통 PDF, 외부 PDF 리더 환경에서도 명확한 폴백을 제공합니다.
+
+## 주석 삽입 템플릿 사용자화
+
+**설정 → Prism Notes → PDF 주석**에서 형식을 자유롭게 지정할 수 있습니다(기본값):
+
+```markdown
+> {{quote}} [({{citation}}, p. {{page}})]({{pdfLink}})
+```
+
+지원 변수: `` `{{quote}}` ``, `` `{{citation}}` ``, `` `{{page}}` ``, `` `{{pdfLink}}` ``, `` `{{comment}}` ``, `` `{{color}}` ``, `` `{{colorName}}` ``, `` `{{tags}}` ``.
