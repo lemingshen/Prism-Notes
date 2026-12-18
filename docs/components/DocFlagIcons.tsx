@@ -130,11 +130,17 @@ export function DocFlagIcon({
           viewBox="0 0 18 12"
           aria-hidden="true"
         >
-          <rect width="18" height="12" rx="2" fill="#fe0000" />
-          <rect width="9" height="6" rx="0.5" fill="#000095" />
-          <circle cx="4.5" cy="3" r="1.65" fill="#ffffff" />
-          <circle cx="4.5" cy="3" r="1.25" fill="#000095" />
-          <circle cx="4.5" cy="3" r="0.95" fill="#ffffff" />
+          <rect width="18" height="12" rx="2" fill="#de2910" />
+          {[0, 72, 144, 216, 288].map((deg) => (
+            <g key={deg} transform={`rotate(${deg} 9 6)`}>
+              <path
+                d="M9 6 C7.65 4.85 7.8 2.8 9.22 2.15 C10.48 2.78 10.28 4.85 9 6 Z"
+                fill="#ffffff"
+              />
+              <circle cx="9.08" cy="3.55" r="0.34" fill="#de2910" />
+            </g>
+          ))}
+          <circle cx="9" cy="6" r="0.32" fill="#de2910" />
         </svg>
       );
 

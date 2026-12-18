@@ -157,14 +157,14 @@ html[lang="zh-CN"]
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 12'%3E%3Crect width='18' height='12' rx='2' fill='%23de2910'/%3E%3Cpolygon fill='%23ffde00' points='3.4,1.65 3.85,3.05 5.3,3.05 4.12,3.9 4.57,5.3 3.4,4.45 2.23,5.3 2.68,3.9 1.5,3.05 2.95,3.05'/%3E%3Cg fill='%23ffde00'%3E%3Ccircle cx='6.5' cy='1.8' r='.52'/%3E%3Ccircle cx='7.45' cy='3.05' r='.52'/%3E%3Ccircle cx='7.45' cy='4.65' r='.52'/%3E%3Ccircle cx='6.5' cy='5.85' r='.52'/%3E%3C/g%3E%3C/svg%3E");
 }
 
-/* Traditional Chinese (zh-TW) */
+/* Traditional Chinese (zh-TW — Hong Kong SAR Bauhinia flag) */
 html[lang="zh-TW"]
   .rp-nav__others
   > .rp-nav-menu__item
   > .rp-nav-menu__item__container::before,
 .rp-hover-group__item__link[lang="zh-TW"]::before,
 .rp-nav-screen-langs-group__item[lang="zh-TW"]::before {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 12'%3E%3Crect width='18' height='12' rx='2' fill='%23fe0000'/%3E%3Crect width='9' height='6' fill='%23000095'/%3E%3Ccircle cx='4.5' cy='3' r='1.65' fill='%23fff'/%3E%3Ccircle cx='4.5' cy='3' r='1.25' fill='%23000095'/%3E%3Ccircle cx='4.5' cy='3' r='.95' fill='%23fff'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 12'%3E%3Crect width='18' height='12' rx='2' fill='%23de2910'/%3E%3Cg transform='rotate(0 9 6)'%3E%3Cpath d='M9 6 C7.65 4.85 7.8 2.8 9.22 2.15 C10.48 2.78 10.28 4.85 9 6 Z' fill='%23fff'/%3E%3Ccircle cx='9.08' cy='3.55' r='.34' fill='%23de2910'/%3E%3C/g%3E%3Cg transform='rotate(72 9 6)'%3E%3Cpath d='M9 6 C7.65 4.85 7.8 2.8 9.22 2.15 C10.48 2.78 10.28 4.85 9 6 Z' fill='%23fff'/%3E%3Ccircle cx='9.08' cy='3.55' r='.34' fill='%23de2910'/%3E%3C/g%3E%3Cg transform='rotate(144 9 6)'%3E%3Cpath d='M9 6 C7.65 4.85 7.8 2.8 9.22 2.15 C10.48 2.78 10.28 4.85 9 6 Z' fill='%23fff'/%3E%3Ccircle cx='9.08' cy='3.55' r='.34' fill='%23de2910'/%3E%3C/g%3E%3Cg transform='rotate(216 9 6)'%3E%3Cpath d='M9 6 C7.65 4.85 7.8 2.8 9.22 2.15 C10.48 2.78 10.28 4.85 9 6 Z' fill='%23fff'/%3E%3Ccircle cx='9.08' cy='3.55' r='.34' fill='%23de2910'/%3E%3C/g%3E%3Cg transform='rotate(288 9 6)'%3E%3Cpath d='M9 6 C7.65 4.85 7.8 2.8 9.22 2.15 C10.48 2.78 10.28 4.85 9 6 Z' fill='%23fff'/%3E%3Ccircle cx='9.08' cy='3.55' r='.34' fill='%23de2910'/%3E%3C/g%3E%3Ccircle cx='9' cy='6' r='.32' fill='%23de2910'/%3E%3C/svg%3E");
 }
 
 /* Japanese (ja-JP) */

@@ -422,7 +422,7 @@ describe("REQ-28: Keyboard Shortcuts, Undo/Redo, Find-and-Replace & Fluent Local
         "🇺🇸",
         "🇬🇧",
         "🇨🇳",
-        "🇹🇼",
+        "🇭🇰",
         "🇯🇵",
         "🇰🇷",
       ]);

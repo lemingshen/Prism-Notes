@@ -52,7 +52,7 @@ export const LOCALE_METADATA: readonly LocaleMetadata[] = Object.freeze([
   },
   {
     code: "zh-TW",
-    flagEmoji: "🇹🇼",
+    flagEmoji: "🇭🇰",
     nativeName: "繁體中文",
     englishName: "Chinese (Traditional)",
     shortLabel: "繁中",
@@ -203,24 +203,6 @@ function buildFivePointStarPoints(
   const pts: string[] = [];
   for (let i = 0; i < 10; i += 1) {
     const angle = -Math.PI / 2 + (i * Math.PI) / 5;
-    const r = i % 2 === 0 ? outerR : innerR;
-    pts.push(
-      `${(cx + Math.cos(angle) * r).toFixed(2)},${(cy + Math.sin(angle) * r).toFixed(2)}`,
-    );
-  }
-  return pts.join(" ");
-}
-
-function buildSunPoints(
-  cx: number,
-  cy: number,
-  outerR: number,
-  innerR: number,
-  rays: number,
-): string {
-  const pts: string[] = [];
-  for (let i = 0; i < rays * 2; i += 1) {
-    const angle = -Math.PI / 2 + (i * Math.PI) / rays;
     const r = i % 2 === 0 ? outerR : innerR;
     pts.push(
       `${(cx + Math.cos(angle) * r).toFixed(2)},${(cy + Math.sin(angle) * r).toFixed(2)}`,
@@ -436,38 +418,49 @@ export function createLocaleFlagSvg(
     }
 
     case "zh-TW": {
-      appendChildren(g, [
+      // Hong Kong SAR flag (crimson field with stylized 5-petal white Bauhinia)
+      g.appendChild(
         svgEl(doc, "rect", {
           x: "0",
           y: "0",
           width: "28",
           height: "20",
-          fill: "#FE0000",
+          fill: "#DE2910",
         }),
-        svgEl(doc, "rect", {
-          x: "0",
-          y: "0",
-          width: "14",
-          height: "10",
-          fill: "#000095",
-        }),
-        svgEl(doc, "polygon", {
-          points: buildSunPoints(7, 5, 3.6, 1.9, 12),
-          fill: "#FFFFFF",
-        }),
+      );
+      for (let i = 0; i < 5; i += 1) {
+        const petalGroup = svgEl(doc, "g", {
+          transform: `rotate(${i * 72} 14 10)`,
+        });
+        appendChildren(petalGroup, [
+          svgEl(doc, "path", {
+            d: "M 14 10 C 11.7 8.1 11.9 4.7 14.35 3.6 C 16.4 4.65 16.1 8.05 14 10 Z",
+            fill: "#FFFFFF",
+          }),
+          svgEl(doc, "path", {
+            d: "M 14 9.5 Q 13.5 7.4 14.15 6.0",
+            fill: "none",
+            stroke: "#DE2910",
+            "stroke-width": "0.42",
+            "stroke-linecap": "round",
+          }),
+          svgEl(doc, "circle", {
+            cx: "14.18",
+            cy: "5.75",
+            r: "0.52",
+            fill: "#DE2910",
+          }),
+        ]);
+        g.appendChild(petalGroup);
+      }
+      g.appendChild(
         svgEl(doc, "circle", {
-          cx: "7",
-          cy: "5",
-          r: "2.05",
-          fill: "#000095",
+          cx: "14",
+          cy: "10",
+          r: "0.48",
+          fill: "#DE2910",
         }),
-        svgEl(doc, "circle", {
-          cx: "7",
-          cy: "5",
-          r: "1.65",
-          fill: "#FFFFFF",
-        }),
-      ]);
+      );
       break;
     }
 
