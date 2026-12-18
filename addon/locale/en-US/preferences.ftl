@@ -98,3 +98,5 @@ pref-typewriter-mode-default =
     .label = Enable Typewriter Mode by default (F9)
 pref-reset-all-settings = Reset All Settings…
 pref-build-info = { $name } v{ $version } (built { $time })
+pref-hero-subtitle = Typora-style Markdown workspace, 30 templates & PDF annotation linking for Zotero.
+pref-hero-docs-btn = Documentation

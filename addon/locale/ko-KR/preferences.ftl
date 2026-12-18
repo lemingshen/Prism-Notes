@@ -98,3 +98,5 @@ pref-typewriter-mode-default =
     .label = 기본적으로 타자기 모드 활성화 (F9)
 pref-reset-all-settings = 모든 설정 초기화…
 pref-build-info = { $name } v{ $version } (빌드: { $time })
+pref-hero-subtitle = Zotero를 위한 Typora 스타일 실시간 Markdown 워크스페이스, 30종 템플릿 및 PDF 주석 양방향 링크.
+pref-hero-docs-btn = 사용 문서

@@ -8,7 +8,7 @@ export const PRISM_PREFERENCE_PANE_SCRIPT_PATH =
 export const PRISM_PREFERENCE_PANE_STYLESHEET_PATH = "content/preferences.css";
 export const PRISM_PREFERENCE_PANE_XHTML_PATH = "content/preferences.xhtml";
 export const PRISM_PREFERENCE_PANE_HELP_URL =
-  "https://github.com/lemingshen/Prism-Notes";
+  "https://lemingshen.github.io/Prism-Notes/";
 
 export function getPreferencePaneId(addonRef: string): string {
   return `zotero-prefpane-${addonRef}`;

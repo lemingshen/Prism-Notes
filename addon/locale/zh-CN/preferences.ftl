@@ -98,3 +98,5 @@ pref-typewriter-mode-default =
     .label = 默认启用打字机模式（F9）
 pref-reset-all-settings = 恢复全部默认设置…
 pref-build-info = { $name } v{ $version }（构建于 { $time }）
+pref-hero-subtitle = 面向 Zotero 的 Typora 风格实时 Markdown 工作区、30 款模板与 PDF 批注双向跳转。
+pref-hero-docs-btn = 使用文档

@@ -16,6 +16,7 @@ import {
 } from "../shared/pdfAnnotations";
 import {
   FACTORY_RESET_PREFERENCES,
+  PRISM_PREFERENCE_PANE_HELP_URL,
   buildPreferencePaneRegistrationOptions,
   filterTemplatesForPreferences,
   getPreferencePaneId,
@@ -259,6 +260,9 @@ export function registerPrefsScripts(
   const prefL10n = (key: string): string => `${ref}-${key}`;
 
   const sectionNav = doc.getElementById(`zotero-prefpane-${ref}-sectionNav`);
+  const openDocsBtn = doc.getElementById(
+    `zotero-prefpane-${ref}-openDocsBtn`,
+  ) as HTMLButtonElement | null;
   const paneRootEl = doc.getElementById(`zotero-prefpane-${ref}-root`);
   const languageAutoBtn = doc.getElementById(
     `zotero-prefpane-${ref}-languageAutoBtn`,
@@ -542,6 +546,9 @@ export function registerPrefsScripts(
     });
     actions.appendChild(dupBtn);
 
+    const reorderGroup = createHtmlEl(doc, "div");
+    reorderGroup.className = "prism-pref-reorder-group";
+
     const upBtn = createHtmlEl(doc, "button");
     upBtn.type = "button";
     upBtn.className = "prism-pref-btn prism-pref-btn-icon";
@@ -553,7 +560,7 @@ export function registerPrefsScripts(
         moveTemplateRelative(tpl.id, prevTpl.id, "before");
       }
     });
-    actions.appendChild(upBtn);
+    reorderGroup.appendChild(upBtn);
 
     const downBtn = createHtmlEl(doc, "button");
     downBtn.type = "button";
@@ -568,7 +575,8 @@ export function registerPrefsScripts(
         moveTemplateRelative(tpl.id, nextTpl.id, "after");
       }
     });
-    actions.appendChild(downBtn);
+    reorderGroup.appendChild(downBtn);
+    actions.appendChild(reorderGroup);
 
     if (tpl.isBuiltin && modified) {
       const restoreBtn = createHtmlEl(doc, "button");
@@ -1235,6 +1243,38 @@ export function registerPrefsScripts(
       renderPool(getTemplatePool());
     }
   };
+  const handleOpenDocsClick = (): void => {
+    const { locale } = getPreferencesI18nBundle();
+    const base = PRISM_PREFERENCE_PANE_HELP_URL.replace(/\/+$/, "");
+    const docsUrl = locale === "en-US" ? `${base}/` : `${base}/${locale}/`;
+    try {
+      if (typeof Zotero.launchURL === "function") {
+        Zotero.launchURL(docsUrl);
+        return;
+      }
+    } catch {
+      // Fall back to releases/open below
+    }
+    try {
+      win.open?.(docsUrl, "_blank", "noopener,noreferrer");
+    } catch {
+      // Ignore if popup blocked in preferences chrome
+    }
+  };
+  const setActiveNavSection = (sectionId: string): void => {
+    if (!sectionNav) {
+      return;
+    }
+    const buttons = Array.from(
+      sectionNav.querySelectorAll(".prism-pref-jump-btn"),
+    ) as Element[];
+    for (const item of buttons) {
+      item.classList.toggle(
+        "is-active",
+        item.getAttribute("data-section-target") === sectionId,
+      );
+    }
+  };
   const handleSectionNavClick = (event: Event): void => {
     const target = event.target as HTMLElement | null;
     const btn = target?.closest?.(
@@ -1251,15 +1291,50 @@ export function registerPrefsScripts(
     if (sectionEl) {
       sectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
     }
-    if (sectionNav) {
-      const buttons = Array.from(
-        sectionNav.querySelectorAll(".prism-pref-jump-btn"),
-      ) as Element[];
-      for (const item of buttons) {
-        item.classList.toggle("is-active", item === btn);
+    setActiveNavSection(sectionId);
+  };
+  let sectionObserver: IntersectionObserver | null = null;
+  const IntersectionObserverCtor = (
+    win as unknown as {
+      IntersectionObserver?: typeof IntersectionObserver;
+    }
+  ).IntersectionObserver;
+  if (sectionNav && typeof IntersectionObserverCtor === "function") {
+    const sectionEls = [
+      `zotero-prefpane-${ref}-section-general`,
+      `zotero-prefpane-${ref}-section-templates`,
+      `zotero-prefpane-${ref}-section-annotations`,
+      `zotero-prefpane-${ref}-section-appearance`,
+    ]
+      .map((id) => doc.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el));
+    if (sectionEls.length > 0) {
+      try {
+        const observer = new IntersectionObserverCtor(
+          (entries: IntersectionObserverEntry[]) => {
+            const visible = entries
+              .filter(
+                (entry: IntersectionObserverEntry) => entry.isIntersecting,
+              )
+              .sort(
+                (a: IntersectionObserverEntry, b: IntersectionObserverEntry) =>
+                  a.boundingClientRect.top - b.boundingClientRect.top,
+              );
+            if (visible[0]?.target?.id) {
+              setActiveNavSection(visible[0].target.id);
+            }
+          },
+          { rootMargin: "-15% 0px -65% 0px", threshold: 0 },
+        );
+        for (const el of sectionEls) {
+          observer.observe(el);
+        }
+        sectionObserver = observer;
+      } catch {
+        sectionObserver = null;
       }
     }
-  };
+  }
   const handleResetAllPrefsClick = (): void => {
     if (
       !confirmChromeAction(
@@ -1478,6 +1553,7 @@ export function registerPrefsScripts(
     applyPreferencesPaneLocale();
   };
 
+  openDocsBtn?.addEventListener("click", handleOpenDocsClick);
   sectionNav?.addEventListener("click", handleSectionNavClick);
   languageAutoBtn?.addEventListener("click", handleLanguageAutoClick);
   defaultSelect?.addEventListener("command", handleDefaultChange);
@@ -1557,6 +1633,9 @@ export function registerPrefsScripts(
     unsubscribeUpdateStatus();
     unsubscribeLocale();
     unsubscribeAppearancePrefs();
+    sectionObserver?.disconnect();
+    sectionObserver = null;
+    openDocsBtn?.removeEventListener("click", handleOpenDocsClick);
     sectionNav?.removeEventListener("click", handleSectionNavClick);
     languageAutoBtn?.removeEventListener("click", handleLanguageAutoClick);
     defaultSelect?.removeEventListener("command", handleDefaultChange);

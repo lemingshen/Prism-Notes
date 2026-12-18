@@ -362,6 +362,8 @@ export type FluentMessageId =
   | 'pref-font-preset-serif'
   | 'pref-font-preset-system'
   | 'pref-general-title'
+  | 'pref-hero-docs-btn'
+  | 'pref-hero-subtitle'
   | 'pref-language-auto'
   | 'pref-language-auto-detected'
   | 'pref-language-label'

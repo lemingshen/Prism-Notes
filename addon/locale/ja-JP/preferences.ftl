@@ -98,3 +98,5 @@ pref-typewriter-mode-default =
     .label = デフォルトでタイプライターモードを有効にする（F9）
 pref-reset-all-settings = すべての設定をリセット…
 pref-build-info = { $name } v{ $version }（ビルド：{ $time }）
+pref-hero-subtitle = Zotero のための Typora 風ライブ Markdown ワークスペース、30 種のテンプレート、PDF 注釈双方向リンク。
+pref-hero-docs-btn = ドキュメント
